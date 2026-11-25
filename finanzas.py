@@ -351,8 +351,15 @@ with st.sidebar:
 
     st.divider()
     st.subheader("📲 Notificaciones Telegram (Opcional)")
-    TELEGRAM_TOKEN = st.text_input("Bot Token", type="password")
-    TELEGRAM_CHAT_ID = st.text_input("Chat ID")
+    try:
+        token_guardado = st.secrets.get("TELEGRAM_TOKEN", "")
+        chat_guardado = str(st.secrets.get("TELEGRAM_CHAT_ID", ""))
+    except Exception:
+        token_guardado = ""
+        chat_guardado = ""
+
+    TELEGRAM_TOKEN = st.text_input("Bot Token", value=token_guardado, type="password")
+    TELEGRAM_CHAT_ID = st.text_input("Chat ID", value=chat_guardado)
 
     ejecutar = st.toggle("🟢 Activar Monitor en Tiempo Real", value=False)
 
