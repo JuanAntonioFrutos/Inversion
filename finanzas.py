@@ -352,14 +352,20 @@ with st.sidebar:
     st.divider()
     st.subheader("📲 Notificaciones Telegram (Opcional)")
     try:
-        token_guardado = st.secrets.get("TELEGRAM_TOKEN", "")
-        chat_guardado = str(st.secrets.get("TELEGRAM_CHAT_ID", ""))
+        token_secreto = st.secrets.get("TELEGRAM_TOKEN", "")
+        chat_secreto = str(st.secrets.get("TELEGRAM_CHAT_ID", ""))
     except Exception:
-        token_guardado = ""
-        chat_guardado = ""
+        token_secreto = ""
+        chat_secreto = ""
 
-    TELEGRAM_TOKEN = st.text_input("Bot Token", value=token_guardado, type="password")
-    TELEGRAM_CHAT_ID = st.text_input("Chat ID", value=chat_guardado)
+    if token_secreto and chat_secreto:
+        st.success("🔒 Credenciales cargadas de forma segura desde Secrets")
+
+    token_manual = st.text_input("Bot Token (opcional si usas Secrets)", type="password")
+    chat_manual = st.text_input("Chat ID (opcional si usas Secrets)")
+
+    TELEGRAM_TOKEN = token_manual if token_manual else token_secreto
+    TELEGRAM_CHAT_ID = chat_manual if chat_manual else chat_secreto
 
     if st.button("🧪 Enviar mensaje de prueba", use_container_width=True):
         if TELEGRAM_TOKEN and TELEGRAM_CHAT_ID:
@@ -383,7 +389,6 @@ with st.sidebar:
             st.warning("Falta el Bot Token o el Chat ID.")
 
     ejecutar = st.toggle("🟢 Activar Monitor en Tiempo Real", value=False)
-
 
 # ==========================================
 # DESPLEGABLE EDUCATIVO Y DINÁMICO DE ESTRATEGIA
