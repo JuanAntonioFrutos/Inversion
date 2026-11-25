@@ -361,6 +361,27 @@ with st.sidebar:
     TELEGRAM_TOKEN = st.text_input("Bot Token", value=token_guardado, type="password")
     TELEGRAM_CHAT_ID = st.text_input("Chat ID", value=chat_guardado)
 
+    if st.button("🧪 Enviar mensaje de prueba", use_container_width=True):
+        if TELEGRAM_TOKEN and TELEGRAM_CHAT_ID:
+            url_prueba = f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/sendMessage"
+            try:
+                resp = requests.post(
+                    url_prueba,
+                    json={
+                        "chat_id": TELEGRAM_CHAT_ID,
+                        "text": "✅ Conexión exitosa: Tu Monitor Trade Republic en Streamlit está conectado a Telegram."
+                    },
+                    timeout=10
+                )
+                if resp.status_code == 200:
+                    st.success("¡Mensaje enviado! Revisa tu Telegram.")
+                else:
+                    st.error(f"Error de Telegram ({resp.status_code}): {resp.json().get('description', 'Revisa Token o Chat ID')}")
+            except Exception as e:
+                st.error(f"Error de red: {e}")
+        else:
+            st.warning("Falta el Bot Token o el Chat ID.")
+
     ejecutar = st.toggle("🟢 Activar Monitor en Tiempo Real", value=False)
 
 
