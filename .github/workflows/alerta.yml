@@ -1,0 +1,21 @@
+name: Vigilante Bolsa Trade Republic
+on:
+  schedule:
+    # Cada 15 minutos, de lunes a viernes, entre las 08:00 y las 22:00 UTC
+    - cron: '*/15 8-22 * * 1-5'
+  workflow_dispatch:
+
+jobs:
+  vigilar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install yfinance pandas numpy requests
+      - name: Ejecutar análisis
+        env:
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python vigilante.py
