@@ -5,39 +5,61 @@ import yfinance as yf
 import pandas as pd
 import numpy as np
 
-TOKEN = os.environ.get("TELEGRAM_TOKEN", "")
-CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "")
+TOKEN = os.environ.get("TELEGRAM_TOKEN", "").strip().strip('"').strip("'")
+CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "").strip().strip('"').strip("'")
 ES_PRUEBA_MANUAL = os.environ.get("GITHUB_EVENT_NAME") == "workflow_dispatch"
 
 def enviar_telegram(mensaje):
     if not TOKEN or not CHAT_ID:
-        print("Faltan credenciales de Telegram.")
+        print("❌ ERROR: Faltan TELEGRAM_TOKEN o TELEGRAM_CHAT_ID en GitHub Secrets.")
         return
     url = f"https://api.telegram.org/bot{TOKEN}/sendMessage"
     resp = requests.post(url, json={"chat_id": CHAT_ID, "text": mensaje}, timeout=10)
-    print(f"Respuesta Telegram: {resp.status_code}")
+    print(f"📲 Respuesta Telegram: {resp.status_code} - {resp.text}")
 
 def analizar():
     if not os.path.exists("cartera_guardada.json"):
-        print("No se encontró cartera_guardada.json")
-        if ES_PRUEBA_MANUAL:
-            enviar_telegram("⚠️ Prueba GitHub Actions: No se encontró el archivo cartera_guardada.json.")
+        print("❌ No se encontró cartera_guardada.json")
         return
 
     with open("cartera_guardada.json", "r", encoding="utf-8") as f:
         datos = json.load(f)
 
-    activos = datos.get("activos", datos) if isinstance(datos, dict) else datos
+    # Extraer diccionario o lista de activos desde TICKERS_PERSONALIZADOS
+    if isinstance(datos, dict) and "TICKERS_PERSONALIZADOS" in datos:
+        raw = datos["TICKERS_PERSONALIZADOS"]
+    elif isinstance(datos, dict):
+        raw = datos.get("activos") or datos.get("cartera") or datos
+    else:
+        raw = datos
+
+    # Normalizar a pares (nombre, ticker)
+    pares = []
+    if isinstance(raw, dict):
+        for k, v in raw.items():
+            # Soporta tanto {"Nombre": "TICKER.DE"} como {"TICKER.DE": "Nombre"}
+            if "." in str(k) or str(k).isupper() and len(str(k)) <= 10:
+                pares.append((str(v), str(k)))
+            else:
+                pares.append((str(k), str(v)))
+    elif isinstance(raw, list):
+        for item in raw:
+            if isinstance(item, dict):
+                t = item.get("ticker") or item.get("simbolo") or item.get("symbol")
+                n = item.get("nombre") or item.get("name") or t
+                if t:
+                    pares.append((n, t))
+            else:
+                pares.append((str(item), str(item)))
+
+    print(f"📋 Activos detectados: {pares}")
     alertas_enviadas = 0
 
-    for item in activos:
-        ticker = item.get("ticker") if isinstance(item, dict) else item
-        nombre = item.get("nombre", ticker) if isinstance(item, dict) else ticker
-        if not ticker:
-            continue
-
+    for nombre, ticker in pares:
+        print(f"🔍 Analizando {nombre} ({ticker})...")
         df = yf.download(ticker, period="3mo", interval="1d", progress=False)
         if df.empty or len(df) < 25:
+            print(f"⚠️ Sin datos suficientes para {ticker}")
             continue
 
         if isinstance(df.columns, pd.MultiIndex):
@@ -78,7 +100,7 @@ def analizar():
             alertas_enviadas += 1
 
     if ES_PRUEBA_MANUAL and alertas_enviadas == 0:
-        enviar_telegram(f"✅ Prueba manual correcta: se han analizado {len(activos)} activos de tu cartera y no hay señales activas en este momento.")
+        enviar_telegram(f"✅ Prueba manual correcta: se han analizado {len(pares)} activos de tu cartera y no hay señales activas.")
 
 if __name__ == "__main__":
     analizar()
