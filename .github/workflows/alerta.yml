@@ -2,7 +2,10 @@ name: Vigilante Bolsa Trade Republic
 on:
   schedule:
     # Cada 15 minutos, de lunes a viernes, entre las 08:00 y las 22:00 UTC
-    - cron: '*/15 8-22 * * 1-5'
+   # - cron: '*/15 8-22 * * 1-5'
+# Cada 15 minutos, las 24 horas, los 7 días de la semana
+    - cron: '*/15 * * * *'
+   
   workflow_dispatch:
 
 jobs:
