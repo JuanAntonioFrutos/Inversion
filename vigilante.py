@@ -9,6 +9,10 @@ TOKEN = os.environ.get("TELEGRAM_TOKEN", "").strip().strip('"').strip("'")
 CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "").strip().strip('"').strip("'")
 ES_PRUEBA_MANUAL = os.environ.get("GITHUB_EVENT_NAME") == "workflow_dispatch"
 
+# Temporalidad intradía igual que en la web ("15m" o "1h")
+INTERVALO = "15m"
+PERIODO = "5d"
+
 def enviar_telegram(mensaje):
     if not TOKEN or not CHAT_ID:
         print("ERROR: Faltan credenciales en GitHub Secrets.")
@@ -16,6 +20,40 @@ def enviar_telegram(mensaje):
     url = f"https://api.telegram.org/bot{TOKEN}/sendMessage"
     resp = requests.post(url, json={"chat_id": CHAT_ID, "text": mensaje}, timeout=10)
     print(f"Respuesta Telegram: {resp.status_code} - {resp.text}")
+
+def evaluar_vela(df, idx):
+    close = df["Close"].squeeze()
+    vol = df["Volume"].squeeze()
+
+    sma20 = close.rolling(20).mean()
+    std20 = close.rolling(20).std()
+    bb_sup = sma20 + 2 * std20
+    bb_inf = sma20 - 2 * std20
+    vol_med = vol.rolling(20).mean()
+
+    delta = close.diff()
+    gain = delta.clip(lower=0).rolling(14).mean()
+    loss = (-delta.clip(upper=0)).rolling(14).mean()
+    rs = gain / loss.replace(0, np.nan)
+    rsi = 100 - (100 / (1 + rs))
+
+    c = float(close.iloc[idx])
+    r = float(rsi.iloc[idx])
+    r_prev = float(rsi.iloc[idx - 1])
+    v = float(vol.iloc[idx])
+    vm = float(vol_med.iloc[idx])
+    inf = float(bb_inf.iloc[idx])
+    sup = float(bb_sup.iloc[idx])
+    sma = float(sma20.iloc[idx])
+    hora = str(df.index[idx])
+
+    if r <= 30 and c <= inf and v > vm:
+        return f"🟢 COMPRA", c, r, hora
+    elif c >= sup and r > 50 and v > vm:
+        return f"🔴 VENTA", c, r, hora
+    elif r_prev <= 50 and r > 50 and c > sma:
+        return f"🟡 MOMENTUM RSI 50", c, r, hora
+    return None
 
 def analizar():
     if not os.path.exists("cartera_guardada.json"):
@@ -25,7 +63,6 @@ def analizar():
     with open("cartera_guardada.json", "r", encoding="utf-8") as f:
         datos = json.load(f)
 
-    # Extraer activos de seleccion_activa y tickers_personalizados
     lista_cruda = []
     if isinstance(datos, dict):
         lista_cruda.extend(datos.get("seleccion_activa", []))
@@ -35,26 +72,23 @@ def analizar():
         elif isinstance(pers, list):
             lista_cruda.extend(pers)
 
-    # Limpiar pares (nombre, ticker) evitando duplicados
     pares = []
     vistos = set()
     for item in lista_cruda:
         texto = str(item).strip()
         if not texto:
             continue
-        # De 'EUNL.DE (iShares Core MSCI World EUR)' extrae ticker='EUNL.DE'
         ticker = texto.split(" ")[0].strip()
         if ticker not in vistos:
             vistos.add(ticker)
             pares.append((texto, ticker))
 
-    print(f"Activos limpios a analizar ({len(pares)}): {[t for _, t in pares]}")
+    print(f"Analizando {len(pares)} activos en temporalidad {INTERVALO}...")
     alertas = 0
 
     for nombre, ticker in pares:
         try:
-            print(f"Analizando {nombre}...")
-            df = yf.download(ticker, period="3mo", interval="1d", progress=False)
+            df = yf.download(ticker, period=PERIODO, interval=INTERVALO, progress=False)
             if df.empty or len(df) < 25:
                 print(f"Sin datos suficientes: {ticker}")
                 continue
@@ -62,44 +96,27 @@ def analizar():
             if isinstance(df.columns, pd.MultiIndex):
                 df.columns = df.columns.get_level_values(0)
 
-            close = df["Close"].squeeze()
-            vol = df["Volume"].squeeze()
-
-            sma20 = close.rolling(20).mean()
-            std20 = close.rolling(20).std()
-            bb_sup = sma20 + 2 * std20
-            bb_inf = sma20 - 2 * std20
-            vol_med = vol.rolling(20).mean()
-
-            delta = close.diff()
-            gain = delta.clip(lower=0).rolling(14).mean()
-            loss = (-delta.clip(upper=0)).rolling(14).mean()
-            rs = gain / loss.replace(0, np.nan)
-            rsi = 100 - (100 / (1 + rs))
-
-            c_hoy = float(close.iloc[-1])
-            rsi_hoy = float(rsi.iloc[-1])
-            rsi_ayer = float(rsi.iloc[-2])
-            v_hoy = float(vol.iloc[-1])
-            vm_hoy = float(vol_med.iloc[-1])
-            inf_hoy = float(bb_inf.iloc[-1])
-            sup_hoy = float(bb_sup.iloc[-1])
-            sma_hoy = float(sma20.iloc[-1])
-
-            if rsi_hoy <= 30 and c_hoy <= inf_hoy and v_hoy > vm_hoy:
-                enviar_telegram(f"🟢 COMPRA: {nombre}\nPrecio: {c_hoy:.2f} € | RSI: {rsi_hoy:.1f}")
+            # Revisar tanto la última vela cerrada (-2) como la vela en curso (-1)
+            senal = evaluar_vela(df, -1) or evaluar_vela(df, -2)
+            if senal:
+                tipo, precio, rsi_val, hora_vela = senal
+                enviar_telegram(
+                    f"{tipo}: {nombre}\n"
+                    f"Precio: {precio:.2f} € | RSI: {rsi_val:.1f}\n"
+                    f"Vela ({INTERVALO}): {hora_vela}"
+                )
                 alertas += 1
-            elif c_hoy >= sup_hoy and rsi_hoy > 50 and v_hoy > vm_hoy:
-                enviar_telegram(f"🔴 VENTA: {nombre}\nPrecio: {c_hoy:.2f} € | RSI: {rsi_hoy:.1f}")
-                alertas += 1
-            elif rsi_ayer <= 50 and rsi_hoy > 50 and c_hoy > sma_hoy:
-                enviar_telegram(f"🟡 MOMENTUM RSI 50: {nombre}\nPrecio: {c_hoy:.2f} € | RSI: {rsi_hoy:.1f}")
-                alertas += 1
+            else:
+                c_actual = float(df["Close"].squeeze().iloc[-1])
+                print(f"{ticker}: sin señal (Precio: {c_actual:.2f} €)")
         except Exception as e:
             print(f"Error analizando {ticker}: {e}")
 
     if ES_PRUEBA_MANUAL and alertas == 0:
-        enviar_telegram(f"✅ Prueba manual OK: analizados {len(pares)} activos ({', '.join([t for _, t in pares])}) sin señales activas.")
+        enviar_telegram(
+            f"✅ Prueba manual ({INTERVALO}) OK: analizados {len(pares)} activos "
+            f"({', '.join([t for _, t in pares])}) sin señales activas."
+        )
 
 if __name__ == "__main__":
     analizar()
