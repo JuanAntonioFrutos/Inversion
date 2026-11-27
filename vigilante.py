@@ -9,9 +9,13 @@ TOKEN = os.environ.get("TELEGRAM_TOKEN", "").strip().strip('"').strip("'")
 CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "").strip().strip('"').strip("'")
 ES_PRUEBA_MANUAL = os.environ.get("GITHUB_EVENT_NAME") == "workflow_dispatch"
 
-# Temporalidad intradía igual que en la web ("15m" o "1h")
-INTERVALO = "15m"
-PERIODO = "5d"
+# Las 4 temporalidades exactas de tu desplegable en Streamlit
+TEMPORALIDADES = [
+    ("5 MIN", "5m", "5d"),
+    ("15 MIN", "15m", "5d"),
+    ("1 HORA", "1h", "1mo"),
+    ("1 DÍA", "1d", "3mo"),
+]
 
 def enviar_telegram(mensaje):
     if not TOKEN or not CHAT_ID:
@@ -19,7 +23,7 @@ def enviar_telegram(mensaje):
         return
     url = f"https://api.telegram.org/bot{TOKEN}/sendMessage"
     resp = requests.post(url, json={"chat_id": CHAT_ID, "text": mensaje}, timeout=10)
-    print(f"Respuesta Telegram: {resp.status_code} - {resp.text}")
+    print(f"Respuesta Telegram: {resp.status_code}")
 
 def evaluar_vela(df, idx):
     close = df["Close"].squeeze()
@@ -45,14 +49,14 @@ def evaluar_vela(df, idx):
     inf = float(bb_inf.iloc[idx])
     sup = float(bb_sup.iloc[idx])
     sma = float(sma20.iloc[idx])
-    hora = str(df.index[idx])
+    hora = str(df.index[idx])[:16]
 
     if r <= 30 and c <= inf and v > vm:
-        return f"🟢 COMPRA", c, r, hora
+        return "🟢 COMPRA", c, r, hora
     elif c >= sup and r > 50 and v > vm:
-        return f"🔴 VENTA", c, r, hora
+        return "🔴 VENTA", c, r, hora
     elif r_prev <= 50 and r > 50 and c > sma:
-        return f"🟡 MOMENTUM RSI 50", c, r, hora
+        return "🟡 MOMENTUM RSI 50", c, r, hora
     return None
 
 def analizar():
@@ -83,39 +87,38 @@ def analizar():
             vistos.add(ticker)
             pares.append((texto, ticker))
 
-    print(f"Analizando {len(pares)} activos en temporalidad {INTERVALO}...")
     alertas = 0
 
     for nombre, ticker in pares:
-        try:
-            df = yf.download(ticker, period=PERIODO, interval=INTERVALO, progress=False)
-            if df.empty or len(df) < 25:
-                print(f"Sin datos suficientes: {ticker}")
-                continue
+        senales_activo = []
+        for etiqueta, intervalo, periodo in TEMPORALIDADES:
+            try:
+                df = yf.download(ticker, period=periodo, interval=intervalo, progress=False)
+                if df.empty or len(df) < 25:
+                    continue
 
-            if isinstance(df.columns, pd.MultiIndex):
-                df.columns = df.columns.get_level_values(0)
+                if isinstance(df.columns, pd.MultiIndex):
+                    df.columns = df.columns.get_level_values(0)
 
-            # Revisar tanto la última vela cerrada (-2) como la vela en curso (-1)
-            senal = evaluar_vela(df, -1) or evaluar_vela(df, -2)
-            if senal:
-                tipo, precio, rsi_val, hora_vela = senal
-                enviar_telegram(
-                    f"{tipo}: {nombre}\n"
-                    f"Precio: {precio:.2f} € | RSI: {rsi_val:.1f}\n"
-                    f"Vela ({INTERVALO}): {hora_vela}"
-                )
-                alertas += 1
-            else:
-                c_actual = float(df["Close"].squeeze().iloc[-1])
-                print(f"{ticker}: sin señal (Precio: {c_actual:.2f} €)")
-        except Exception as e:
-            print(f"Error analizando {ticker}: {e}")
+                # Revisa la última vela cerrada (-2) y la actual (-1)
+                senal = evaluar_vela(df, -1) or evaluar_vela(df, -2)
+                if senal:
+                    tipo, precio, rsi_val, hora_vela = senal
+                    senales_activo.append(
+                        f"• [{etiqueta}] {tipo} | Precio: {precio:.2f} € | RSI: {rsi_val:.1f} ({hora_vela})"
+                    )
+            except Exception as e:
+                print(f"Error en {ticker} ({intervalo}): {e}")
+
+        if senales_activo:
+            mensaje = f"📊 ALERTAS EN {nombre}\n" + "\n".join(senales_activo)
+            enviar_telegram(mensaje)
+            alertas += len(senales_activo)
 
     if ES_PRUEBA_MANUAL and alertas == 0:
         enviar_telegram(
-            f"✅ Prueba manual ({INTERVALO}) OK: analizados {len(pares)} activos "
-            f"({', '.join([t for _, t in pares])}) sin señales activas."
+            f"✅ Prueba manual OK: analizados {len(pares)} activos ({', '.join([t for _, t in pares])}) "
+            f"en gráficos 5m, 15m, 1h y 1d sin señales activas."
         )
 
 if __name__ == "__main__":
