@@ -893,3 +893,177 @@ if ejecutar:
         time.sleep(ESPERA_SEGUNDOS)
 else:
     procesar_y_actualizar(enviar_notificaciones_externas=False)
+
+# ==============================================================================
+# MÓDULO DE REGISTRO DE OPERACIONES Y CONTABILIDAD POR USUARIO
+# ==============================================================================
+st.divider()
+st.header("📒 Registro de Transacciones y Balance por Usuario")
+
+ARCHIVO_OPS = "operaciones_usuarios.json"
+# Puedes cambiar "Usuario 1" y "Usuario 2" por vuestros nombres reales
+USUARIOS = ["Usuario 1", "Usuario 2", "Pruebas"]
+
+def cargar_operaciones():
+    if os.path.exists(ARCHIVO_OPS):
+        try:
+            with open(ARCHIVO_OPS, "r", encoding="utf-8") as f:
+                return json.load(f)
+        except Exception:
+            return []
+    return []
+
+def guardar_operaciones(lista_ops):
+    with open(ARCHIVO_OPS, "w", encoding="utf-8") as f:
+        json.dump(lista_ops, f, indent=2, ensure_ascii=False)
+
+if "operaciones" not in st.session_state:
+    st.session_state.operaciones = cargar_operaciones()
+
+col_form, col_sync = st.columns([2, 1])
+
+with col_form:
+    with st.form("form_nueva_operacion", clear_on_submit=True):
+        st.subheader("➕ Registrar nueva transacción")
+        c1, c2, c3 = st.columns(3)
+        usuario_op = c1.selectbox("Usuario", USUARIOS)
+        tipo_op = c2.selectbox("Tipo", ["COMPRA", "VENTA"])
+        fecha_op = c3.date_input("Fecha")
+
+        c4, c5, c6, c7 = st.columns(4)
+        ticker_op = c4.text_input("Ticker (ej. EUNL.DE)", placeholder="EUNL.DE").strip().upper()
+        cantidad_op = c5.number_input("Cantidad / Títulos", min_value=0.000001, value=1.0, step=0.1, format="%.6f")
+        precio_op = c6.number_input("Precio (€)", min_value=0.0001, value=100.0, step=0.5, format="%.4f")
+        comision_op = c7.number_input("Comisión (€)", min_value=0.0, value=1.0, step=0.5, format="%.2f")
+
+        nota_op = st.text_input("Nota opcional (ej. Señal RSI, prueba estratégica...)")
+        enviado = st.form_submit_button("💾 Guardar transacción", use_container_width=True)
+
+        if enviado:
+            if not ticker_op:
+                st.error("Debes indicar el Ticker del activo (por ejemplo: EUNL.DE, APC.DE o BTC-EUR).")
+            else:
+                nueva = {
+                    "id": len(st.session_state.operaciones) + 1,
+                    "fecha": str(fecha_op),
+                    "usuario": usuario_op,
+                    "tipo": tipo_op,
+                    "ticker": ticker_op,
+                    "cantidad": float(cantidad_op),
+                    "precio": float(precio_op),
+                    "comision": float(comision_op),
+                    "nota": nota_op
+                }
+                st.session_state.operaciones.append(nueva)
+                guardar_operaciones(st.session_state.operaciones)
+                st.success(f"Operación de {tipo_op} registrada para **{usuario_op}** ({cantidad_op} x {ticker_op} a {precio_op:.2f} €).")
+
+with col_sync:
+    st.subheader("☁️ Copia de seguridad")
+    st.caption("Descarga el historial tras registrar cambios para subirlo a GitHub si quieres conservarlo permanentemente.")
+    json_ops_str = json.dumps(st.session_state.operaciones, indent=2, ensure_ascii=False)
+    st.download_button(
+        label="⬇️ Descargar operaciones (.json)",
+        data=json_ops_str,
+        file_name="operaciones_usuarios.json",
+        mime="application/json",
+        use_container_width=True
+    )
+    archivo_subido = st.file_uploader("⬆️ Restaurar operaciones (.json)", type=["json"], key="upload_ops")
+    if archivo_subido is not None:
+        try:
+            datos_restaurados = json.load(archivo_subido)
+            if isinstance(datos_restaurados, list):
+                st.session_state.operaciones = datos_restaurados
+                guardar_operaciones(datos_restaurados)
+                st.success("Historial restaurado correctamente.")
+        except Exception as e:
+            st.error(f"Archivo inválido: {e}")
+
+# --- CÁLCULO DE GANANCIAS / PÉRDIDAS POR USUARIO ---
+if st.session_state.operaciones:
+    df_ops = pd.DataFrame(st.session_state.operaciones)
+
+    # Obtener precios actuales de los tickers con posición abierta
+    tickers_unicos = df_ops["ticker"].unique().tolist()
+    precios_actuales = {}
+    for t in tickers_unicos:
+        try:
+            hist = yf.Ticker(t).history(period="5d")
+            if not hist.empty:
+                precios_actuales[t] = float(hist["Close"].iloc[-1])
+        except Exception:
+            pass
+
+    resumen_usuarios = []
+    for u in USUARIOS:
+        ops_u = df_ops[df_ops["usuario"] == u]
+        realizado = 0.0
+        latente = 0.0
+        invertido_actual = 0.0
+
+        for t in ops_u["ticker"].unique():
+            ops_t = ops_u[ops_u["ticker"] == t]
+            titulos = 0.0
+            coste_total = 0.0
+
+            for _, row in ops_t.iterrows():
+                cant = float(row["cantidad"])
+                prec = float(row["precio"])
+                com = float(row["comision"])
+                if row["tipo"] == "COMPRA":
+                    coste_total += (cant * prec) + com
+                    titulos += cant
+                elif row["tipo"] == "VENTA":
+                    if titulos > 0:
+                        precio_medio = coste_total / titulos
+                        ingreso_neto = (cant * prec) - com
+                        realizado += ingreso_neto - (cant * precio_medio)
+                        coste_total -= cant * precio_medio
+                        titulos = max(0.0, titulos - cant)
+                    else:
+                        # Venta sin compra previa registrada
+                        realizado += (cant * prec) - com
+
+            if titulos > 0 and t in precios_actuales:
+                valor_mercado = titulos * precios_actuales[t]
+                latente += valor_mercado - coste_total
+                invertido_actual += coste_total
+
+        resumen_usuarios.append({
+            "Usuario": u,
+            "Operaciones": len(ops_u),
+            "Capital Invertido (€)": round(invertido_actual, 2),
+            "P&L Realizado (€)": round(realizado, 2),
+            "P&L Abierto (€)": round(latente, 2),
+            "Balance Total (€)": round(realizado + latente, 2)
+        })
+
+    st.subheader("📊 Resumen de Resultados por Perfil")
+    df_resumen = pd.DataFrame(resumen_usuarios)
+    st.dataframe(df_resumen, use_container_width=True, hide_index=True)
+
+    st.subheader("📜 Historial Detallado de Transacciones")
+    filtro_u = st.multiselect("Filtrar historial por usuario:", USUARIOS, default=USUARIOS)
+    df_filtrado = df_ops[df_ops["usuario"].isin(filtro_u)].copy()
+    df_filtrado["Total (€)"] = df_filtrado.apply(
+        lambda r: round((r["cantidad"] * r["precio"]) + r["comision"], 2)
+        if r["tipo"] == "COMPRA"
+        else round((r["cantidad"] * r["precio"]) - r["comision"], 2),
+        axis=1
+    )
+    st.dataframe(
+        df_filtrado[["id", "fecha", "usuario", "tipo", "ticker", "cantidad", "precio", "comision", "Total (€)", "nota"]],
+        use_container_width=True,
+        hide_index=True
+    )
+
+    with st.expander("🗑️ Eliminar una operación errónea"):
+        ids_disponibles = df_ops["id"].tolist()
+        id_borrar = st.selectbox("Selecciona el ID de la operación a eliminar:", ids_disponibles)
+        if st.button("Eliminar operación seleccionada"):
+            st.session_state.operaciones = [op for op in st.session_state.operaciones if op["id"] != id_borrar]
+            guardar_operaciones(st.session_state.operaciones)
+            st.rerun()
+else:
+    st.info("Aún no hay transacciones registradas. Usa el formulario superior para añadir la primera compra o venta.")
