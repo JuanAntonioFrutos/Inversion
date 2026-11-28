@@ -1,8 +1,25 @@
 {
-  "tickers_personalizados": {},
+  "tickers_personalizados": {
+    "REP.DE (REPSOL SA - EUR (GY))": "REP.DE",
+    "BY6.F (BYD CO LTD-H - EUR (GF))": "BY6.F",
+    "ICGA.F (ISHARES MSCI CHINA USD ACC - EUR (GF))": "ICGA.F",
+    "UIC2.F (UBS SOLA CHINA TEC UCITS ETF - EUR (GF))": "UIC2.F",
+    "3CP.F (XIAOMI CORP-CLASS B - EUR (GF))": "3CP.F",
+    "EQQQ.DE (InvescoMI3 NASDAQ100 ETF      R - XETRA)": "EQQQ.DE",
+    "AUM5.F (AM S&P 500 SWAP ETF EUR ACC - EUR (GF))": "AUM5.F",
+    "IBE1.DE (IBERDROLA SA - EUR (GY))": "IBE1.DE"
+  },
   "seleccion_activa": [
     "EUNL.DE (iShares Core MSCI World EUR)",
     "APC.DE (Apple Inc. - EUR)",
-    "BTC-EUR (Bitcoin EUR)"
+    "BTC-EUR (Bitcoin EUR)",
+    "REP.DE (REPSOL SA - EUR (GY))",
+    "BY6.F (BYD CO LTD-H - EUR (GF))",
+    "ICGA.F (ISHARES MSCI CHINA USD ACC - EUR (GF))",
+    "UIC2.F (UBS SOLA CHINA TEC UCITS ETF - EUR (GF))",
+    "3CP.F (XIAOMI CORP-CLASS B - EUR (GF))",
+    "EQQQ.DE (InvescoMI3 NASDAQ100 ETF      R - XETRA)",
+    "AUM5.F (AM S&P 500 SWAP ETF EUR ACC - EUR (GF))",
+    "IBE1.DE (IBERDROLA SA - EUR (GY))"
   ]
 }
