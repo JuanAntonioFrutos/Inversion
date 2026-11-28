@@ -2,6 +2,7 @@ import os
 import json
 import time
 import html
+import base64
 import requests
 import numpy as np
 import pandas as pd
@@ -9,6 +10,54 @@ import yfinance as yf
 import streamlit as st
 import plotly.graph_objects as go
 from plotly.subplots import make_subplots
+
+
+# ==================
+# ACTUALIZAR GITHUB
+# ==================
+def subir_a_github(nombre_archivo, mensaje_commit="Actualización automática desde Streamlit"):
+    token = st.secrets.get("GITHUB_TOKEN", "").strip()
+    if not token:
+        st.warning("⚠️ Falta GITHUB_TOKEN en Secrets; guardado solo en local.")
+        return False
+
+    repo = "JuanAntonioFrutos/Inversion"
+    url = f"https://api.github.com/repos/{repo}/contents/{nombre_archivo}"
+    headers = {
+        "Authorization": f"Bearer {token}",
+        "Accept": "application/vnd.github+json"
+    }
+
+    try:
+        # 1. Obtener el SHA actual del archivo en GitHub (necesario para sobrescribirlo)
+        resp_get = requests.get(url, headers=headers, timeout=10)
+        sha = resp_get.json().get("sha") if resp_get.status_code == 200 else None
+
+        # 2. Leer el archivo local recién guardado y codificarlo en Base64
+        with open(nombre_archivo, "rb") as f:
+            contenido_b64 = base64.b64encode(f.read()).decode("utf-8")
+
+        datos = {
+            "message": mensaje_commit,
+            "content": contenido_b64,
+            "branch": "main"
+        }
+        if sha:
+            datos["sha"] = sha
+
+        # 3. Subir el cambio a GitHub
+        resp_put = requests.put(url, headers=headers, json=datos, timeout=10)
+        if resp_put.status_code in (200, 201):
+            st.toast(f"☁️ {nombre_archivo} sincronizado con GitHub")
+            return True
+        else:
+            st.error(f"Error al subir a GitHub ({resp_put.status_code}): {resp_put.text}")
+            return False
+    except Exception as e:
+        st.error(f"Error de conexión con GitHub: {e}")
+        return False
+
+
 
 # ==========================================
 # CONFIGURACIÓN DE LA PÁGINA Y PERSISTENCIA
@@ -102,6 +151,7 @@ def guardar_cartera_en_disco():
     try:
         with open(ARCHIVO_CARTERA, "w", encoding="utf-8") as f:
             f.write(generar_json_cartera())
+        subir_a_github(ARCHIVO_CARTERA, "Actualizar cartera desde Streamlit")
     except Exception as e:
         st.sidebar.error(f"No se pudo guardar la cartera: {e}")
 
@@ -916,7 +966,8 @@ def cargar_operaciones():
 def guardar_operaciones(lista_ops):
     with open(ARCHIVO_OPS, "w", encoding="utf-8") as f:
         json.dump(lista_ops, f, indent=2, ensure_ascii=False)
-
+    subir_a_github(ARCHIVO_OPS, "Actualizar operaciones desde Streamlit")
+    
 if "operaciones" not in st.session_state:
     st.session_state.operaciones = cargar_operaciones()
 
