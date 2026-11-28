@@ -147,11 +147,11 @@ def cargar_cartera_desde_disco() -> tuple[dict, list]:
 
 
 def guardar_cartera_en_disco():
-    """Guarda automáticamente los activos personalizados y la lista vigilada en JSON."""
+    """Guarda automáticamente los activos personalizados y la lista vigilada en JSON y los sube a GitHub."""
     try:
         with open(ARCHIVO_CARTERA, "w", encoding="utf-8") as f:
             f.write(generar_json_cartera())
-        subir_a_github(ARCHIVO_CARTERA, "Actualizar cartera desde Streamlit")
+        subir_a_github(os.path.basename(ARCHIVO_CARTERA), "Actualizar cartera desde Streamlit")
     except Exception as e:
         st.sidebar.error(f"No se pudo guardar la cartera: {e}")
 
@@ -324,6 +324,8 @@ with st.sidebar:
             mime="application/json",
             use_container_width=True
         )
+        if st.sidebar.button("☁️ Guardar y subir cartera a GitHub", use_container_width=True):
+            guardar_cartera_en_disco()
         archivo_subido = st.file_uploader(
             "⬆️ Cargar cartera desde archivo (.json)",
             type=["json"],
