@@ -1,13 +1,16 @@
 import os
 import json
+import html
 import requests
 import yfinance as yf
 import pandas as pd
 import numpy as np
+from datetime import datetime
 
 TOKEN = os.environ.get("TELEGRAM_TOKEN", "").strip().strip('"').strip("'")
 CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "").strip().strip('"').strip("'")
 ARCHIVO_MEMORIA = "alertas_enviadas.json"
+ARCHIVO_HISTORIAL = "historial_alertas.json"
 
 # Temporalidades y cuántas velas recientes revisar hacia atrás en cada pasada
 TEMPORALIDADES = [
@@ -16,6 +19,58 @@ TEMPORALIDADES = [
     ("1 HORA", "1h", "1mo", 3),  # Últimas 3 horas (3 velas de 1h)
     ("1 DÍA", "1d", "3mo", 1),   # Vela diaria actual
 ]
+
+ICONOS_ACTIVOS = {
+    "EUNL.DE": "🌍",
+    "SXR8.DE": "🇺🇸",
+    "SXRV.DE": "💻",
+    "IS3N.DE": "🌏",
+    "VWCE.DE": "🌐",
+    "EXSA.DE": "🇪🇺",
+    "APC.DE": "🍏",
+    "MSF.DE": "🪟",
+    "NVD.DE": "🤖",
+    "TL0.DE": "⚡",
+    "AMZ.DE": "📦",
+    "ABEA.DE": "🔎",
+    "FB2A.DE": "♾️",
+    "NFC.DE": "🎬",
+    "AMD.DE": "🔺",
+    "CCC3.DE": "🥤",
+    "SAP.DE": "🏢",
+    "SIE.DE": "⚙️",
+    "ALV.DE": "🛡️",
+    "DTE.DE": "📡",
+    "ASML.AS": "🔬",
+    "MC.PA": "👜",
+    "SAN.MC": "🏦",
+    "BBVA.MC": "🏦",
+    "ITX.MC": "👕",
+    "IBE.MC": "💡",
+    "BTC-EUR": "₿",
+    "ETH-EUR": "Ξ",
+    "SOL-EUR": "◎",
+    "XRP-EUR": "💧",
+    "ADA-EUR": "🔵",
+    "DOT-EUR": "🟣",
+}
+
+
+def obtener_icono_activo(ticker: str) -> str:
+    if ticker in ICONOS_ACTIVOS:
+        return ICONOS_ACTIVOS[ticker]
+    if "-EUR" in ticker or "-USD" in ticker:
+        return "🪙"
+    if ticker.endswith(".MC"):
+        return "🇪🇸"
+    if ticker.endswith(".DE") or ticker.endswith(".F"):
+        return "🇩🇪"
+    if ticker.endswith(".AS"):
+        return "🇳🇱"
+    if ticker.endswith(".PA"):
+        return "🇫🇷"
+    return "📌"
+
 
 def cargar_memoria():
     if os.path.exists(ARCHIVO_MEMORIA):
@@ -26,21 +81,83 @@ def cargar_memoria():
             return []
     return []
 
+
 def guardar_memoria(lista):
-    # Conserva las últimas 500 alertas para que el archivo no crezca sin límite
     with open(ARCHIVO_MEMORIA, "w", encoding="utf-8") as f:
         json.dump(lista[-500:], f, indent=2)
 
-def enviar_telegram(mensaje):
+
+def registrar_alerta_web(registro: dict):
+    historial = []
+    if os.path.exists(ARCHIVO_HISTORIAL):
+        try:
+            with open(ARCHIVO_HISTORIAL, "r", encoding="utf-8") as f:
+                historial = json.load(f)
+        except Exception:
+            historial = []
+
+    historial.insert(0, registro)
+    historial = historial[:50]  # Conservar las últimas 50 alertas para la web
+
+    with open(ARCHIVO_HISTORIAL, "w", encoding="utf-8") as f:
+        json.dump(historial, f, indent=2, ensure_ascii=False)
+
+
+def enviar_telegram(mensaje: str) -> bool:
     if not TOKEN or not CHAT_ID:
         print("ERROR: Faltan credenciales en GitHub Secrets.")
         return False
     url = f"https://api.telegram.org/bot{TOKEN}/sendMessage"
-    resp = requests.post(url, json={"chat_id": CHAT_ID, "text": mensaje}, timeout=10)
+    payload = {
+        "chat_id": CHAT_ID,
+        "text": mensaje,
+        "parse_mode": "HTML"
+    }
+    resp = requests.post(url, json=payload, timeout=10)
     print(f"Respuesta Telegram: {resp.status_code}")
     return resp.status_code == 200
 
-def evaluar_vela(df, idx):
+
+def calcular_niveles_operativos(df: pd.DataFrame, idx: int, tipo: str, precio: float) -> dict:
+    # Tomamos las últimas 20 velas hasta el punto evaluado
+    inicio = max(0, idx + len(df) - 19) if idx < 0 else max(0, idx - 19)
+    fin = (idx + len(df) + 1) if idx < 0 else (idx + 1)
+    ventana = df.iloc[inicio:fin]
+
+    soporte = float(ventana["Low"].min())
+    techo = float(ventana["High"].max())
+
+    if tipo in ("COMPRA", "MOMENTUM"):
+        # Stop Loss un 0.3% por debajo del soporte reciente
+        stop_loss = soporte * 0.997
+        riesgo = max(precio - stop_loss, precio * 0.005)
+        objetivo = max(techo, precio + (riesgo * 2.0))
+        beneficio = objetivo - precio
+        pct_sl = ((stop_loss - precio) / precio) * 100
+        pct_tp = ((objetivo - precio) / precio) * 100
+    else:
+        # En venta: Stop Loss un 0.3% por encima del techo reciente
+        stop_loss = techo * 1.003
+        riesgo = max(stop_loss - precio, precio * 0.005)
+        objetivo = min(soporte, precio - (riesgo * 2.0))
+        beneficio = precio - objetivo
+        pct_sl = ((stop_loss - precio) / precio) * 100
+        pct_tp = ((objetivo - precio) / precio) * 100
+
+    ratio = beneficio / riesgo if riesgo > 0 else 0.0
+
+    return {
+        "soporte": soporte,
+        "techo": techo,
+        "stop_loss": stop_loss,
+        "objetivo": objetivo,
+        "pct_sl": pct_sl,
+        "pct_tp": pct_tp,
+        "ratio": ratio
+    }
+
+
+def evaluar_vela(df: pd.DataFrame, idx: int):
     close = df["Close"].squeeze()
     vol = df["Volume"].squeeze()
 
@@ -66,13 +183,49 @@ def evaluar_vela(df, idx):
     sma = float(sma20.iloc[idx])
     hora = str(df.index[idx])[:16]
 
+    if pd.isna(r) or pd.isna(inf) or pd.isna(vm):
+        return None
+
     if r <= 30 and c <= inf and v > vm:
-        return "🟢 COMPRA", c, r, hora
+        motivo = f"Rebote en BB Inf ({inf:.2f} €) + RSI {r:.1f} + Vol. alto"
+        return "COMPRA", c, r, hora, motivo
     elif c >= sup and r > 50 and v > vm:
-        return "🔴 VENTA", c, r, hora
+        motivo = f"Techo BB Sup ({sup:.2f} €) + RSI {r:.1f} + Vol. alto"
+        return "VENTA", c, r, hora, motivo
     elif r_prev <= 50 and r > 50 and c > sma:
-        return "🟡 MOMENTUM RSI 50", c, r, hora
+        motivo = f"Cruce RSI 50 ({r_prev:.1f}→{r:.1f}) > SMA20 ({sma:.2f} €)"
+        return "MOMENTUM", c, r, hora, motivo
     return None
+
+
+def formatear_mensaje_telegram(nombre: str, ticker: str, etiqueta: str, tipo: str, precio: float, hora_vela: str, motivo: str, niveles: dict) -> str:
+    icono = obtener_icono_activo(ticker)
+    nombre_seguro = html.escape(nombre.upper())
+    motivo_seguro = html.escape(motivo)
+
+    if tipo == "COMPRA":
+        cabecera = f"🟢🟢🟢 <b>COMPRA [{etiqueta}]</b> 🟢🟢🟢"
+    elif tipo == "VENTA":
+        cabecera = f"🔴🔴🔴 <b>VENTA / CIERRE [{etiqueta}]</b> 🔴🔴🔴"
+    else:
+        cabecera = f"🟡🟡🟡 <b>MOMENTUM [{etiqueta}]</b> 🟡🟡🟡"
+
+    marca_ratio = "✅" if niveles["ratio"] >= 1.8 else "⚠️"
+
+    return (
+        f"{cabecera}\n"
+        f"{icono} <b>{nombre_seguro}</b>\n"
+        f"━━━━━━━━━━━━━━━━━━━━\n"
+        f"💵 <b>Precio:</b>    <code>{precio:,.2f} €</code>\n"
+        f"🛡️ <b>Stop Loss:</b> <code>{niveles['stop_loss']:,.2f} €</code> ({niveles['pct_sl']:+.2f}%)\n"
+        f"🧱 <b>Suelo / Techo:</b> <code>{niveles['soporte']:,.2f} €</code> / <code>{niveles['techo']:,.2f} €</code>\n"
+        f"🎯 <b>Objetivo:</b>  <code>{niveles['objetivo']:,.2f} €</code> ({niveles['pct_tp']:+.2f}%)\n"
+        f"⚖️ <b>Ratio R/B:</b> <code>1 : {niveles['ratio']:.1f}</code> {marca_ratio}\n"
+        f"━━━━━━━━━━━━━━━━━━━━\n"
+        f"📊 <i>{motivo_seguro}</i>\n"
+        f"🕒 Vela: <code>{hora_vela}</code>"
+    )
+
 
 def analizar():
     if not os.path.exists("cartera_guardada.json"):
@@ -107,7 +260,6 @@ def analizar():
     hubo_cambios = False
 
     for nombre, ticker in pares:
-        senales_nuevas = []
         for etiqueta, intervalo, periodo, velas_atras in TEMPORALIDADES:
             try:
                 df = yf.download(ticker, period=periodo, interval=intervalo, progress=False)
@@ -120,24 +272,43 @@ def analizar():
                 for offset in range(-velas_atras, 0):
                     senal = evaluar_vela(df, offset)
                     if senal:
-                        tipo, precio, rsi_val, hora_vela = senal
+                        tipo, precio, rsi_val, hora_vela, motivo = senal
                         clave_unica = f"{ticker}|{intervalo}|{tipo}|{hora_vela}"
                         if clave_unica not in set_memoria:
-                            senales_nuevas.append(
-                                f"• [{etiqueta}] {tipo} | Precio: {precio:.2f} € | RSI: {rsi_val:.1f} ({hora_vela})"
+                            niveles = calcular_niveles_operativos(df, offset, tipo, precio)
+                            mensaje = formatear_mensaje_telegram(
+                                nombre, ticker, etiqueta, tipo, precio, hora_vela, motivo, niveles
                             )
+                            enviar_telegram(mensaje)
+
+                            registrar_alerta_web({
+                                "fecha": datetime.now().strftime("%d/%m/%Y %H:%M"),
+                                "hora_vela": hora_vela,
+                                "icono": obtener_icono_activo(ticker),
+                                "ticker": ticker,
+                                "nombre": nombre,
+                                "intervalo": etiqueta,
+                                "tipo": tipo,
+                                "precio": round(precio, 2),
+                                "stop_loss": round(niveles["stop_loss"], 2),
+                                "soporte": round(niveles["soporte"], 2),
+                                "techo": round(niveles["techo"], 2),
+                                "objetivo": round(niveles["objetivo"], 2),
+                                "pct_sl": round(niveles["pct_sl"], 2),
+                                "pct_tp": round(niveles["pct_tp"], 2),
+                                "ratio": round(niveles["ratio"], 1),
+                                "motivo": motivo
+                            })
+
                             set_memoria.add(clave_unica)
                             memoria.append(clave_unica)
                             hubo_cambios = True
             except Exception as e:
                 print(f"Error en {ticker} ({intervalo}): {e}")
 
-        if senales_nuevas:
-            mensaje = f"📊 ALERTAS EN {nombre}\n" + "\n".join(senales_nuevas)
-            enviar_telegram(mensaje)
-
     if hubo_cambios:
         guardar_memoria(memoria)
+
 
 if __name__ == "__main__":
     analizar()
