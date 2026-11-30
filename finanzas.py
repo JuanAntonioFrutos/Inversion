@@ -10,6 +10,7 @@ import yfinance as yf
 import streamlit as st
 import plotly.graph_objects as go
 from plotly.subplots import make_subplots
+from datetime import datetime
 
 
 # ==================
@@ -29,11 +30,9 @@ def subir_a_github(nombre_archivo, mensaje_commit="Actualización automática de
     }
 
     try:
-        # 1. Obtener el SHA actual del archivo en GitHub (necesario para sobrescribirlo)
         resp_get = requests.get(url, headers=headers, timeout=10)
         sha = resp_get.json().get("sha") if resp_get.status_code == 200 else None
 
-        # 2. Leer el archivo local recién guardado y codificarlo en Base64
         with open(nombre_archivo, "rb") as f:
             contenido_b64 = base64.b64encode(f.read()).decode("utf-8")
 
@@ -45,7 +44,6 @@ def subir_a_github(nombre_archivo, mensaje_commit="Actualización automática de
         if sha:
             datos["sha"] = sha
 
-        # 3. Subir el cambio a GitHub
         resp_put = requests.put(url, headers=headers, json=datos, timeout=10)
         if resp_put.status_code in (200, 201):
             st.toast(f"☁️ {nombre_archivo} sincronizado con GitHub")
@@ -58,26 +56,60 @@ def subir_a_github(nombre_archivo, mensaje_commit="Actualización automática de
         return False
 
 
+# ==========================================
+# CONFIGURACIÓN DE LA PÁGINA Y MODO MÓVIL
+# ==========================================
+st.set_page_config(
+    page_title="Monitor Trade Republic - Alertas Técnicas",
+    page_icon="📈",
+    layout="wide",
+    initial_sidebar_state="auto"
+)
 
-# ==========================================
-# CONFIGURACIÓN DE LA PÁGINA Y PERSISTENCIA
-# ==========================================
-st.set_page_config(page_title="Monitor Trade Republic - Alertas Técnicas", page_icon="📈", layout="wide")
-st.title("📈 Monitor de Alertas Técnicas (Entorno Trade Republic - EUR)")
+col_titulo, col_movil = st.columns([3.5, 1])
+with col_titulo:
+    st.title("📈 Monitor Trade Republic (EUR)")
+with col_movil:
+    st.write("")
+    modo_movil = st.toggle("📱 Vista móvil", value=False, help="Optimiza márgenes, gráficos y métricas para pantalla vertical de teléfono.")
+
+if modo_movil:
+    st.markdown("""
+        <style>
+            .block-container {
+                padding-top: 0.8rem !important;
+                padding-left: 0.5rem !important;
+                padding-right: 0.5rem !important;
+                padding-bottom: 2rem !important;
+            }
+            h1 {
+                font-size: 1.45rem !important;
+            }
+            h2, h3 {
+                font-size: 1.15rem !important;
+            }
+            .stButton > button {
+                min-height: 2.8rem;
+                font-size: 0.95rem;
+            }
+            [data-testid="stMetricValue"] {
+                font-size: 1.25rem !important;
+            }
+        </style>
+    """, unsafe_allow_html=True)
 
 DIRECTORIO_BASE = os.path.dirname(os.path.abspath(__file__))
 ARCHIVO_CARTERA = os.path.join(DIRECTORIO_BASE, "cartera_guardada.json")
+ARCHIVO_HISTORIAL_TG = os.path.join(DIRECTORIO_BASE, "historial_alertas.json")
 
 # Catálogo base de activos populares en Trade Republic (EUR)
 CATALOGO_TRADE_REPUBLIC = {
-    # ETFs más populares en Trade Republic
     "EUNL.DE (iShares Core MSCI World EUR)": "EUNL.DE",
     "SXR8.DE (iShares Core S&P 500 EUR)": "SXR8.DE",
     "SXRV.DE (iShares Nasdaq 100 EUR)": "SXRV.DE",
     "IS3N.DE (iShares Core MSCI EM IMI)": "IS3N.DE",
     "VWCE.DE (Vanguard FTSE All-World EUR)": "VWCE.DE",
     "EXSA.DE (iShares STOXX Europe 600)": "EXSA.DE",
-    # Acciones EE.UU. cotizadas en EUR en Alemania (XETRA/L&S)
     "APC.DE (Apple Inc. - EUR)": "APC.DE",
     "MSF.DE (Microsoft Corp. - EUR)": "MSF.DE",
     "NVD.DE (Nvidia Corp. - EUR)": "NVD.DE",
@@ -88,7 +120,6 @@ CATALOGO_TRADE_REPUBLIC = {
     "NFC.DE (Netflix Inc. - EUR)": "NFC.DE",
     "AMD.DE (AMD - EUR)": "AMD.DE",
     "CCC3.DE (Coca-Cola - EUR)": "CCC3.DE",
-    # Acciones Europeas / Alemanas / Españolas
     "SAP.DE (SAP SE)": "SAP.DE",
     "SIE.DE (Siemens AG)": "SIE.DE",
     "ALV.DE (Allianz SE)": "ALV.DE",
@@ -99,7 +130,6 @@ CATALOGO_TRADE_REPUBLIC = {
     "BBVA.MC (BBVA)": "BBVA.MC",
     "ITX.MC (Inditex)": "ITX.MC",
     "IBE.MC (Iberdrola)": "IBE.MC",
-    # Criptomonedas en Euros
     "BTC-EUR (Bitcoin EUR)": "BTC-EUR",
     "ETH-EUR (Ethereum EUR)": "ETH-EUR",
     "SOL-EUR (Solana EUR)": "SOL-EUR",
@@ -108,10 +138,34 @@ CATALOGO_TRADE_REPUBLIC = {
     "DOT-EUR (Polkadot EUR)": "DOT-EUR",
 }
 
+ICONOS_ACTIVOS = {
+    "EUNL.DE": "🌍", "SXR8.DE": "🇺🇸", "SXRV.DE": "💻", "IS3N.DE": "🌏",
+    "VWCE.DE": "🌐", "EXSA.DE": "🇪🇺", "APC.DE": "🍏", "MSF.DE": "🪟",
+    "NVD.DE": "🤖", "TL0.DE": "⚡", "AMZ.DE": "📦", "ABEA.DE": "🔎",
+    "FB2A.DE": "♾️", "NFC.DE": "🎬", "AMD.DE": "🔺", "CCC3.DE": "🥤",
+    "SAP.DE": "🏢", "SIE.DE": "⚙️", "ALV.DE": "🛡️", "DTE.DE": "📡",
+    "ASML.AS": "🔬", "MC.PA": "👜", "SAN.MC": "🏦", "BBVA.MC": "🏦",
+    "ITX.MC": "👕", "IBE.MC": "💡", "BTC-EUR": "₿", "ETH-EUR": "Ξ",
+    "SOL-EUR": "◎", "XRP-EUR": "💧", "ADA-EUR": "🔵", "DOT-EUR": "🟣",
+}
+
+
+def obtener_icono_activo(ticker: str) -> str:
+    if ticker in ICONOS_ACTIVOS:
+        return ICONOS_ACTIVOS[ticker]
+    if "-EUR" in ticker or "-USD" in ticker:
+        return "🪙"
+    if ticker.endswith(".MC"):
+        return "🇪🇸"
+    if ticker.endswith(".DE") or ticker.endswith(".F"):
+        return "🇩🇪"
+    return "📌"
+
+
 OPCIONES_BLOQUES = [
     "🔔 Alertas Detectadas",
-    "📊 Resumen Técnico",
-    "📉 Gráfica Técnica"
+    "📉 Gráfica y Plan Operativo",
+    "📊 Resumen Técnico"
 ]
 
 SELECCION_POR_DEFECTO = [
@@ -124,30 +178,29 @@ SELECCION_POR_DEFECTO = [
 
 
 def generar_json_cartera() -> str:
-    """Serializa la cartera actual a una cadena JSON formateada."""
     datos = {
         "tickers_personalizados": st.session_state.tickers_personalizados,
-        "seleccion_activa": st.session_state.seleccion_activa
+        "seleccion_activa": st.session_state.seleccion_activa,
+        "niveles_manuales": st.session_state.niveles_manuales
     }
     return json.dumps(datos, ensure_ascii=False, indent=2)
 
 
-def cargar_cartera_desde_disco() -> tuple[dict, list]:
-    """Carga los activos personalizados y la selección guardada desde JSON."""
+def cargar_cartera_desde_disco() -> tuple[dict, list, dict]:
     if os.path.exists(ARCHIVO_CARTERA):
         try:
             with open(ARCHIVO_CARTERA, "r", encoding="utf-8") as f:
                 datos = json.load(f)
                 personalizados = datos.get("tickers_personalizados", {})
                 seleccionados = datos.get("seleccion_activa", SELECCION_POR_DEFECTO)
-                return personalizados, seleccionados
+                niveles = datos.get("niveles_manuales", {})
+                return personalizados, seleccionados, niveles
         except Exception:
             pass
-    return {}, list(SELECCION_POR_DEFECTO)
+    return {}, list(SELECCION_POR_DEFECTO), {}
 
 
 def guardar_cartera_en_disco():
-    """Guarda automáticamente los activos personalizados y la lista vigilada en JSON y los sube a GitHub."""
     try:
         with open(ARCHIVO_CARTERA, "w", encoding="utf-8") as f:
             f.write(generar_json_cartera())
@@ -160,9 +213,10 @@ def guardar_cartera_en_disco():
 # INICIALIZACIÓN SEGURA DEL ESTADO DE SESIÓN
 # ==========================================
 if "cartera_cargada" not in st.session_state:
-    pers_guardados, sel_guardada = cargar_cartera_desde_disco()
+    pers_guardados, sel_guardada, niveles_guardados = cargar_cartera_desde_disco()
     st.session_state.tickers_personalizados = pers_guardados
     st.session_state.seleccion_activa = sel_guardada
+    st.session_state.niveles_manuales = niveles_guardados
     st.session_state.cartera_cargada = True
 
 if "telegram_enviados_ids" not in st.session_state:
@@ -177,7 +231,6 @@ def obtener_catalogo_actual() -> dict:
 
 
 def agregar_activo_a_cartera(etiqueta: str, simbolo: str):
-    """Guarda el activo en el catálogo, lo marca como vigilado y persiste en disco."""
     st.session_state.tickers_personalizados[etiqueta] = simbolo
     if etiqueta not in st.session_state.seleccion_activa:
         st.session_state.seleccion_activa = st.session_state.seleccion_activa + [etiqueta]
@@ -197,15 +250,14 @@ def consultar_api_yahoo(texto: str, limite: int = 20) -> list:
 
 
 def resolver_isin_openfigi(isin: str) -> list:
-    """Convierte un ISIN oficial en los tickers europeos exactos (XETRA .DE, Ámsterdam .AS, etc.)."""
     url = "https://api.openfigi.com/v3/mapping"
     mapa_bolsas = {
-        "GY": ".DE",  # XETRA (Alemania - Referencia Trade Republic)
-        "GF": ".F",   # Frankfurt
-        "NA": ".AS",  # Ámsterdam (Euronext)
-        "SM": ".MC",  # Madrid
-        "FP": ".PA",  # París
-        "IM": ".MI",  # Milán
+        "GY": ".DE",
+        "GF": ".F",
+        "NA": ".AS",
+        "SM": ".MC",
+        "FP": ".PA",
+        "IM": ".MI",
     }
     payload = [{"idType": "ID_ISIN", "idValue": isin.upper(), "exchCode": bol} for bol in mapa_bolsas]
     try:
@@ -232,7 +284,6 @@ def resolver_isin_openfigi(isin: str) -> list:
 
 
 def buscar_tickers_trade_republic(consulta: str, solo_eur_tr: bool) -> dict:
-    """Busca por nombre, ticker o ISIN usando OpenFIGI + Yahoo Finance."""
     consulta = consulta.strip()
     if not consulta:
         return {}
@@ -318,13 +369,13 @@ with st.sidebar:
 
     with st.expander("💾 Exportar / Importar Cartera (.json)"):
         st.download_button(
-            label="⬇️ Guardar / Descargar cartera (.json)",
+            label="⬇️ Descargar cartera (.json)",
             data=generar_json_cartera(),
             file_name="cartera_trade_republic.json",
             mime="application/json",
             use_container_width=True
         )
-        if st.sidebar.button("☁️ Guardar y subir cartera a GitHub", use_container_width=True):
+        if st.button("☁️ Guardar y subir cartera a GitHub", use_container_width=True):
             guardar_cartera_en_disco()
         archivo_subido = st.file_uploader(
             "⬆️ Cargar cartera desde archivo (.json)",
@@ -337,9 +388,11 @@ with st.sidebar:
                     datos_importados = json.load(archivo_subido)
                     pers_imp = datos_importados.get("tickers_personalizados", {})
                     sel_imp = datos_importados.get("seleccion_activa", [])
+                    niv_imp = datos_importados.get("niveles_manuales", {})
                     if isinstance(pers_imp, dict) and isinstance(sel_imp, list):
                         st.session_state.tickers_personalizados = pers_imp
                         st.session_state.seleccion_activa = sel_imp
+                        st.session_state.niveles_manuales = niv_imp if isinstance(niv_imp, dict) else {}
                         guardar_cartera_en_disco()
                         st.success("Cartera cargada correctamente.")
                         st.rerun()
@@ -374,7 +427,6 @@ with st.sidebar:
     pos_2 = st.selectbox("2ª Posición (Centro)", opciones_restantes_2, index=0)
     pos_3 = [b for b in OPCIONES_BLOQUES if b not in (pos_1, pos_2)][0]
     st.caption(f"**3ª Posición (Abajo):** {pos_3}")
-
     orden_paneles = [pos_1, pos_2, pos_3]
 
     st.divider()
@@ -386,8 +438,7 @@ with st.sidebar:
     )
     confirmar_bb_media = st.checkbox(
         "Exigir precio > Banda Media de Bollinger en Alerta Momentum (RSI 50)",
-        value=True,
-        help="Si está marcada, la alerta RSI 50 solo saltará si el precio además cotiza por encima de la media móvil de 20 sesiones (SMA 20)."
+        value=True
     )
     incluir_momentum_en_lista = st.checkbox(
         "Incluir alertas Momentum (RSI 50) en historial y gráfico",
@@ -399,7 +450,8 @@ with st.sidebar:
     mostrar_bollinger = st.checkbox("Mostrar Bandas de Bollinger", value=True)
     mostrar_rsi = st.checkbox("Mostrar RSI (Niveles 30 y 50)", value=True)
     mostrar_volumen = st.checkbox("Mostrar Volúmenes Compra/Venta", value=True)
-    mostrar_senales = st.checkbox("Marcar Señales Compra/Momentum/Venta en Gráfico", value=True)
+    mostrar_senales = st.checkbox("Marcar Señales Compra/Momentum/Venta", value=True)
+    mostrar_niveles_auto = st.checkbox("Mostrar Suelo, Techo y Stop Loss automáticos", value=True)
 
     st.divider()
     st.subheader("📲 Notificaciones Telegram (Opcional)")
@@ -427,7 +479,8 @@ with st.sidebar:
                     url_prueba,
                     json={
                         "chat_id": TELEGRAM_CHAT_ID,
-                        "text": "✅ Conexión exitosa: Tu Monitor Trade Republic en Streamlit está conectado a Telegram."
+                        "text": "✅ <b>Conexión exitosa:</b> Tu Monitor Trade Republic en Streamlit está conectado a Telegram.",
+                        "parse_mode": "HTML"
                     },
                     timeout=10
                 )
@@ -442,69 +495,41 @@ with st.sidebar:
 
     ejecutar = st.toggle("🟢 Activar Monitor en Tiempo Real", value=False)
 
+
 # ==========================================
-# DESPLEGABLE EDUCATIVO Y DINÁMICO DE ESTRATEGIA
+# DESPLEGABLE EDUCATIVO DE ESTRATEGIA
 # ==========================================
 def renderizar_guia_estrategia(exigir_bb_media: bool, ver_momentum: bool, intervalo: str):
-    with st.expander("📖 Guía de Estrategia, Indicadores y Cómo Afectan tus Filtros Activos", expanded=False):
+    with st.expander("📖 Guía de Estrategia, Stop Loss, Soportes y Filtros Activos", expanded=False):
         col_ind, col_reglas = st.columns([1.15, 1])
 
         with col_ind:
-            st.markdown("### 📐 ¿Qué mide cada indicador del sistema?")
+            st.markdown("### 📐 Indicadores y Gestión del Riesgo")
             st.markdown(
                 """
-                * **Bandas de Bollinger (20 periodos, ±2 desviaciones):** Son un canal dinámico de volatilidad alrededor de la media móvil de las últimas 20 velas (**BB Media / SMA 20**):
-                  * **BB Inferior:** Marca el límite estadístico bajo (el precio ha caído con fuerza respecto a su media reciente).
-                  * **BB Media (SMA 20):** Es la línea central de equilibrio. Cuando el precio la supera, indica recuperación de tendencia a corto plazo.
-                  * **BB Superior:** Marca el límite estadístico alto (el precio está muy estirado al alza).
-                * **RSI de 14 periodos (Índice de Fuerza Relativa):** Mide de `0` a `100` la velocidad y fuerza de los movimientos del precio:
-                  * **Zona ≤ 30 (Sobreventa extrema):** El activo ha sufrido ventas muy rápidas; aumenta la probabilidad de rebote técnico *(nota: el número `20` de los parámetros corresponde a las **20 sesiones** de Bollinger y volumen, mientras que el suelo de sobreventa del RSI es **30**)*.
-                  * **Nivel 50 (Frontera de Momentum):** Divide el territorio bajista (`< 50`) del alcista (`> 50`). Cruzar `50` hacia arriba confirma que los compradores toman el control.
-                  * **Zona ≥ 70 (Sobrecompra):** El precio sube con mucha inercia; por encima de `50` junto a la banda superior avisa de posible agotamiento.
-                * **Volumen (Compra vs. Venta y Media 20):** Es el **detector de mentiras** del gráfico. El sistema exige que el **Volumen Total supere su media de las últimas 20 velas** para validar las señales de Compra y Venta.
+                * **Bandas de Bollinger (20 sesiones, ±2 desv.):** Canal dinámico de volatilidad alrededor de la media móvil (**SMA 20**).
+                * **RSI (14 periodos):** Mide la fuerza del movimiento (`≤ 30` sobreventa, `50` frontera de momentum, `≥ 70` sobrecompra).
+                * **Volumen (> Media 20):** Valida que haya participación real detrás de cada señal.
+                * **Suelo (Soporte) y Techo (Resistencia):** Mínimo y máximo de las últimas 20 velas.
+                * **Stop Loss y Ratio Riesgo/Beneficio:** El Stop Loss se calcula justo por debajo del suelo (`-0.3%`) para compras y por encima del techo (`+0.3%`) para ventas. Se busca que el objetivo potencial sea al menos **2 veces** el riesgo asumido (`1 : 2.0`).
                 """
             )
 
         with col_reglas:
-            st.markdown("### ⚙️ Cómo funciona tu estrategia según tus casillas")
-
-            st.success(
-                "**1. 🟢 Alerta de COMPRA (`▲` Verde) — SIEMPRE ACTIVA**\n"
-                "- **Condición:** Precio $\le$ **BB Inferior** + **RSI** $\le 30$ + **Volumen** $>$ Media 20.\n"
-                "- **Objetivo:** Detectar capitulaciones vendedoras con alto volumen justo en el suelo estadístico."
-            )
-
+            st.markdown("### ⚙️ Reglas de Señal Activas")
+            st.success("**1. 🟢 COMPRA (`▲`):** Precio ≤ BB Inferior + RSI ≤ 30 + Volumen > Media 20.")
             if not ver_momentum:
-                st.warning(
-                    "**2. 🟡 Alerta MOMENTUM (`◆` Amarillo) — DESACTIVADA**\n"
-                    "- Has desmarcado *«Incluir alertas Momentum (RSI 50)»*.\n"
-                    "- No se mostrarán ni en el historial ni en el gráfico; solo verás compras y ventas extremas."
-                )
+                st.warning("**2. 🟡 MOMENTUM (`◆`):** Desactivada.")
+            elif exigir_bb_media:
+                st.info("**2. 🟡 MOMENTUM (`◆`) Conservador:** RSI cruza 50 al alza + Precio > BB Media.")
             else:
-                if exigir_bb_media:
-                    st.info(
-                        "**2. 🟡 Alerta MOMENTUM (`◆` Amarillo) — MODO CONSERVADOR**\n"
-                        "- **Condición:** El **RSI** cruza de $<50$ a $\ge 50$ **Y ADEMÁS** el Precio $>$ **BB Media (SMA 20)**.\n"
-                        "- **Efecto práctico:** Filtra falsos amagos cuando el precio aún sigue por debajo de su media móvil."
-                    )
-                else:
-                    st.warning(
-                        "**2. 🟡 Alerta MOMENTUM (`◆` Amarillo) — MODO TEMPRANO**\n"
-                        "- **Condición:** Basta con que el **RSI** cruce de $<50$ a $\ge 50$, aunque el precio siga por debajo de la **BB Media**.\n"
-                        "- **Efecto práctico:** Avisa antes del giro alcista, pero genera más señales."
-                    )
-
-            st.error(
-                "**3. 🔴 Alerta de VENTA (`▼` Rojo) — SIEMPRE ACTIVA**\n"
-                "- **Condición:** Precio $\ge$ **BB Superior** + **RSI** $> 50$ + **Volumen** $>$ Media 20.\n"
-                "- **Objetivo:** Avisar cuando el precio alcanza el techo estadístico con fuerte actividad para asegurar ganancias."
-            )
-
-            st.caption(f"⏱️ **Temporalidad actual (`{intervalo}`):** Todas las medias (20 velas) y el RSI (14 velas) se calculan sobre velas de `{intervalo}`.")
+                st.warning("**2. 🟡 MOMENTUM (`◆`) Temprano:** RSI cruza 50 al alza.")
+            st.error("**3. 🔴 VENTA (`▼`):** Precio ≥ BB Superior + RSI > 50 + Volumen > Media 20.")
+            st.caption(f"⏱️ **Temporalidad activa:** `{intervalo}`")
 
 
 # ==========================================
-# CÁLCULO DE INDICADORES Y SEÑALES HISTÓRICAS
+# CÁLCULO DE INDICADORES Y NIVELES OPERATIVOS
 # ==========================================
 def calcular_indicadores(df: pd.DataFrame, exigir_bb_media: bool, ver_momentum: bool) -> pd.DataFrame:
     df["BB_Media"] = df["Close"].rolling(window=20).mean()
@@ -538,10 +563,48 @@ def calcular_indicadores(df: pd.DataFrame, exigir_bb_media: bool, ver_momentum: 
     return df
 
 
-# ==========================================
-# MOTOR DE ESTRATEGIA CONSTANTE
-# ==========================================
-def evaluar_vela(ticker: str, fila_actual: pd.Series, fila_anterior: pd.Series, exigir_bb_media: bool, ver_momentum: bool) -> dict | None:
+def calcular_niveles_operativos(df: pd.DataFrame, idx: int = -1, tipo: str = "COMPRA") -> dict:
+    pos = idx if idx >= 0 else len(df) + idx
+    inicio = max(0, pos - 19)
+    ventana = df.iloc[inicio:pos + 1]
+
+    precio = float(df["Close"].iloc[pos])
+    soporte = float(ventana["Low"].min())
+    techo = float(ventana["High"].max())
+
+    if tipo in ("COMPRA", "MOMENTUM"):
+        stop_loss = soporte * 0.997
+        riesgo = max(precio - stop_loss, precio * 0.005)
+        objetivo = max(techo, precio + (riesgo * 2.0))
+        beneficio = objetivo - precio
+        pct_sl = ((stop_loss - precio) / precio) * 100
+        pct_tp = ((objetivo - precio) / precio) * 100
+    else:
+        stop_loss = techo * 1.003
+        riesgo = max(stop_loss - precio, precio * 0.005)
+        objetivo = min(soporte, precio - (riesgo * 2.0))
+        beneficio = precio - objetivo
+        pct_sl = ((stop_loss - precio) / precio) * 100
+        pct_tp = ((objetivo - precio) / precio) * 100
+
+    ratio = beneficio / riesgo if riesgo > 0 else 0.0
+
+    return {
+        "precio": precio,
+        "soporte": soporte,
+        "techo": techo,
+        "stop_loss": stop_loss,
+        "objetivo": objetivo,
+        "pct_sl": pct_sl,
+        "pct_tp": pct_tp,
+        "ratio": ratio
+    }
+
+
+def evaluar_vela(ticker: str, df: pd.DataFrame, pos: int, exigir_bb_media: bool, ver_momentum: bool) -> dict | None:
+    fila_actual = df.iloc[pos]
+    fila_anterior = df.iloc[pos - 1]
+
     precio = float(fila_actual["Close"])
     rsi_actual = float(fila_actual["RSI"])
     rsi_anterior = float(fila_anterior["RSI"])
@@ -550,54 +613,64 @@ def evaluar_vela(ticker: str, fila_actual: pd.Series, fila_anterior: pd.Series, 
     bb_med = float(fila_actual["BB_Media"])
     vol_actual = float(fila_actual["Volume"])
     vol_medio = float(fila_actual["Vol_Media_20"])
-    vol_compra = float(fila_actual["Vol_Compra"])
-    vol_venta = float(fila_actual["Vol_Venta"])
 
     if pd.isna(rsi_actual) or pd.isna(bb_inf) or pd.isna(vol_medio):
         return None
 
     volumen_alto = vol_actual > vol_medio
+    icono = obtener_icono_activo(ticker)
 
-    # 1. Señal de Compra
     if rsi_actual <= 30 and precio <= bb_inf and volumen_alto:
+        niv = calcular_niveles_operativos(df, pos, "COMPRA")
+        motivo = f"BB Inf: {bb_inf:.2f} € | RSI: {rsi_actual:.1f} | Vol > Media"
         return {
             "tipo": "COMPRA",
             "color": "#00e676",
+            "icono": icono,
+            "niveles": niv,
+            "motivo": motivo,
             "mensaje": (
-                f"🟢 COMPRA: {ticker}  |  "
-                f"Precio: {precio:.2f} € (BB Inf: {bb_inf:.2f} €)  |  "
-                f"RSI: {rsi_actual:.2f} (<= 30)  |  "
-                f"Vol: {vol_actual:,.0f} > Media: {vol_medio:,.0f} (C: {vol_compra:,.0f} / V: {vol_venta:,.0f})"
+                f"🟢 COMPRA {icono} {ticker} | Precio: {precio:.2f} € | "
+                f"Stop Loss: {niv['stop_loss']:.2f} € ({niv['pct_sl']:+.2f}%) | "
+                f"Suelo/Techo: {niv['soporte']:.2f} / {niv['techo']:.2f} € | "
+                f"Objetivo: {niv['objetivo']:.2f} € (Ratio 1:{niv['ratio']:.1f}) | {motivo}"
             )
         }
 
-    # 2. Alerta Momentum (RSI 50)
     if ver_momentum:
         cruce_rsi_50 = (rsi_anterior < 50 <= rsi_actual)
         condicion_precio = (precio > bb_med) if exigir_bb_media else True
         if cruce_rsi_50 and condicion_precio:
-            filtro_texto = f"Precio {precio:.2f} € > BB Med {bb_med:.2f} €" if exigir_bb_media else f"BB Med: {bb_med:.2f} €"
+            niv = calcular_niveles_operativos(df, pos, "MOMENTUM")
+            motivo = f"RSI: {rsi_anterior:.1f}→{rsi_actual:.1f} | BB Med: {bb_med:.2f} €"
             return {
                 "tipo": "MOMENTUM",
                 "color": "#ffd54f",
+                "icono": icono,
+                "niveles": niv,
+                "motivo": motivo,
                 "mensaje": (
-                    f"🟡 MOMENTUM (RSI 50): {ticker}  |  "
-                    f"{filtro_texto}  |  "
-                    f"RSI: {rsi_anterior:.2f} -> {rsi_actual:.2f}  |  "
-                    f"Vol C: {vol_compra:,.0f} / V: {vol_venta:,.0f}"
+                    f"🟡 MOMENTUM {icono} {ticker} | Precio: {precio:.2f} € | "
+                    f"Stop Loss: {niv['stop_loss']:.2f} € ({niv['pct_sl']:+.2f}%) | "
+                    f"Suelo/Techo: {niv['soporte']:.2f} / {niv['techo']:.2f} € | "
+                    f"Objetivo: {niv['objetivo']:.2f} € (Ratio 1:{niv['ratio']:.1f}) | {motivo}"
                 )
             }
 
-    # 3. Señal de Venta
     if precio >= bb_sup and rsi_actual > 50 and volumen_alto:
+        niv = calcular_niveles_operativos(df, pos, "VENTA")
+        motivo = f"BB Sup: {bb_sup:.2f} € | RSI: {rsi_actual:.1f} | Vol > Media"
         return {
             "tipo": "VENTA",
             "color": "#ff5252",
+            "icono": icono,
+            "niveles": niv,
+            "motivo": motivo,
             "mensaje": (
-                f"🔴 VENTA: {ticker}  |  "
-                f"Precio: {precio:.2f} € (BB Sup: {bb_sup:.2f} €)  |  "
-                f"RSI: {rsi_actual:.2f} (> 50)  |  "
-                f"Vol: {vol_actual:,.0f} > Media: {vol_medio:,.0f} (C: {vol_compra:,.0f} / V: {vol_venta:,.0f})"
+                f"🔴 VENTA {icono} {ticker} | Precio: {precio:.2f} € | "
+                f"Stop Loss: {niv['stop_loss']:.2f} € ({niv['pct_sl']:+.2f}%) | "
+                f"Suelo/Techo: {niv['soporte']:.2f} / {niv['techo']:.2f} € | "
+                f"Objetivo: {niv['objetivo']:.2f} € (Ratio 1:{niv['ratio']:.1f}) | {motivo}"
             )
         }
 
@@ -607,7 +680,19 @@ def evaluar_vela(ticker: str, fila_actual: pd.Series, fila_anterior: pd.Series, 
 # ==========================================
 # GENERADOR DE GRÁFICOS INTERACTIVOS (PLOTLY)
 # ==========================================
-def construir_grafico(ticker: str, df: pd.DataFrame, ver_bb: bool, ver_rsi: bool, ver_vol: bool, ver_senales: bool) -> go.Figure:
+def construir_grafico(
+    ticker: str,
+    df: pd.DataFrame,
+    ver_bb: bool,
+    ver_rsi: bool,
+    ver_vol: bool,
+    ver_senales: bool,
+    ver_niveles_auto: bool,
+    niveles_auto: dict,
+    suelo_manual: float,
+    techo_manual: float,
+    es_movil: bool
+) -> go.Figure:
     filas = 1 + int(ver_vol) + int(ver_rsi)
     alturas = [0.55]
     if ver_vol and ver_rsi:
@@ -630,7 +715,7 @@ def construir_grafico(ticker: str, df: pd.DataFrame, ver_bb: bool, ver_rsi: bool
             high=df["High"],
             low=df["Low"],
             close=df["Close"],
-            name="Precio (EUR)",
+            name="Precio (€)",
             increasing_line_color="#26a69a",
             decreasing_line_color="#ef5350"
         ),
@@ -641,13 +726,13 @@ def construir_grafico(ticker: str, df: pd.DataFrame, ver_bb: bool, ver_rsi: bool
         fig.add_trace(go.Scatter(
             x=df.index, y=df["BB_Superior"],
             line=dict(color="rgba(33, 150, 243, 0.6)", width=1),
-            name="BB Superior"
+            name="BB Sup"
         ), row=1, col=1)
 
         fig.add_trace(go.Scatter(
             x=df.index, y=df["BB_Media"],
             line=dict(color="#ff9800", width=1.2, dash="dot"),
-            name="BB Media (SMA 20)"
+            name="BB Media"
         ), row=1, col=1)
 
         fig.add_trace(go.Scatter(
@@ -655,8 +740,56 @@ def construir_grafico(ticker: str, df: pd.DataFrame, ver_bb: bool, ver_rsi: bool
             line=dict(color="rgba(33, 150, 243, 0.6)", width=1),
             fill="tonexty",
             fillcolor="rgba(33, 150, 243, 0.08)",
-            name="BB Inferior"
+            name="BB Inf"
         ), row=1, col=1)
+
+    if ver_niveles_auto and niveles_auto:
+        fig.add_hline(
+            y=niveles_auto["techo"],
+            line_dash="dash",
+            line_color="#00e676",
+            annotation_text=f"Techo Auto: {niveles_auto['techo']:.2f} €",
+            annotation_position="top left",
+            row=1, col=1
+        )
+        fig.add_hline(
+            y=niveles_auto["soporte"],
+            line_dash="dash",
+            line_color="#ffa726",
+            annotation_text=f"Suelo Auto: {niveles_auto['soporte']:.2f} €",
+            annotation_position="bottom left",
+            row=1, col=1
+        )
+        fig.add_hline(
+            y=niveles_auto["stop_loss"],
+            line_dash="dot",
+            line_color="#ff1744",
+            annotation_text=f"Stop Loss: {niveles_auto['stop_loss']:.2f} €",
+            annotation_position="bottom right",
+            row=1, col=1
+        )
+
+    if suelo_manual > 0:
+        fig.add_hline(
+            y=suelo_manual,
+            line_dash="solid",
+            line_color="#00bcd4",
+            line_width=2,
+            annotation_text=f"Suelo Manual: {suelo_manual:.2f} €",
+            annotation_position="bottom left",
+            row=1, col=1
+        )
+
+    if techo_manual > 0:
+        fig.add_hline(
+            y=techo_manual,
+            line_dash="solid",
+            line_color="#e040fb",
+            line_width=2,
+            annotation_text=f"Techo Manual: {techo_manual:.2f} €",
+            annotation_position="top left",
+            row=1, col=1
+        )
 
     if ver_senales:
         compras = df[df["Senal_Compra"]]
@@ -668,11 +801,11 @@ def construir_grafico(ticker: str, df: pd.DataFrame, ver_bb: bool, ver_rsi: bool
                 x=compras.index,
                 y=compras["Low"] * 0.996,
                 mode="markers+text",
-                marker=dict(symbol="triangle-up", size=14, color="#00e676", line=dict(width=1, color="black")),
+                marker=dict(symbol="triangle-up", size=13, color="#00e676", line=dict(width=1, color="black")),
                 text=["COMPRA"] * len(compras),
                 textposition="bottom center",
-                textfont=dict(color="#00e676", size=10),
-                name="Señal Compra"
+                textfont=dict(color="#00e676", size=9),
+                name="Compra"
             ), row=1, col=1)
 
         if not momentums.empty:
@@ -680,11 +813,11 @@ def construir_grafico(ticker: str, df: pd.DataFrame, ver_bb: bool, ver_rsi: bool
                 x=momentums.index,
                 y=momentums["Low"] * 0.997,
                 mode="markers+text",
-                marker=dict(symbol="diamond", size=12, color="#ffd54f", line=dict(width=1, color="black")),
+                marker=dict(symbol="diamond", size=11, color="#ffd54f", line=dict(width=1, color="black")),
                 text=["MOM"] * len(momentums),
                 textposition="bottom center",
-                textfont=dict(color="#ffd54f", size=9),
-                name="Señal Momentum (RSI 50)"
+                textfont=dict(color="#ffd54f", size=8),
+                name="Momentum"
             ), row=1, col=1)
 
         if not ventas.empty:
@@ -692,11 +825,11 @@ def construir_grafico(ticker: str, df: pd.DataFrame, ver_bb: bool, ver_rsi: bool
                 x=ventas.index,
                 y=ventas["High"] * 1.004,
                 mode="markers+text",
-                marker=dict(symbol="triangle-down", size=14, color="#ff1744", line=dict(width=1, color="black")),
+                marker=dict(symbol="triangle-down", size=13, color="#ff1744", line=dict(width=1, color="black")),
                 text=["VENTA"] * len(ventas),
                 textposition="top center",
-                textfont=dict(color="#ff1744", size=10),
-                name="Señal Venta"
+                textfont=dict(color="#ff1744", size=9),
+                name="Venta"
             ), row=1, col=1)
 
     fila_actual = 2
@@ -717,10 +850,10 @@ def construir_grafico(ticker: str, df: pd.DataFrame, ver_bb: bool, ver_rsi: bool
         fig.add_trace(go.Scatter(
             x=df.index, y=df["Vol_Media_20"],
             line=dict(color="#ffd54f", width=1.2),
-            name="Media Vol (20)"
+            name="Media Vol"
         ), row=fila_actual, col=1)
 
-        fig.update_yaxes(title_text="Volumen", row=fila_actual, col=1)
+        fig.update_yaxes(title_text="Vol", row=fila_actual, col=1)
         fila_actual += 1
 
     if ver_rsi:
@@ -730,22 +863,27 @@ def construir_grafico(ticker: str, df: pd.DataFrame, ver_bb: bool, ver_rsi: bool
             name="RSI (14)"
         ), row=fila_actual, col=1)
 
-        fig.add_hline(y=50, line_dash="dash", line_color="#ffa726", annotation_text="RSI 50", row=fila_actual, col=1)
-        fig.add_hline(y=30, line_dash="dash", line_color="#26a69a", annotation_text="RSI 30", row=fila_actual, col=1)
+        fig.add_hline(y=50, line_dash="dash", line_color="#ffa726", row=fila_actual, col=1)
+        fig.add_hline(y=30, line_dash="dash", line_color="#26a69a", row=fila_actual, col=1)
         fig.add_hline(y=70, line_dash="dot", line_color="rgba(239, 83, 80, 0.5)", row=fila_actual, col=1)
 
         fig.update_yaxes(title_text="RSI", range=[0, 100], row=fila_actual, col=1)
 
+    altura = (420 if filas == 3 else 350) if es_movil else (660 if filas == 3 else 530)
+    margenes = dict(l=8, r=8, t=42, b=15) if es_movil else dict(l=20, r=20, t=55, b=20)
+
     fig.update_layout(
-        title=f"Análisis Técnico Trade Republic: {ticker} ({INTERVALO_VELA})",
+        title=f"{obtener_icono_activo(ticker)} {ticker} ({INTERVALO_VELA})",
         xaxis_rangeslider_visible=False,
         template="plotly_dark",
-        height=650 if filas == 3 else 520,
-        margin=dict(l=20, r=20, t=50, b=20),
+        height=altura,
+        margin=margenes,
         barmode="stack",
-        legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1)
+        dragmode="drawline" if not es_movil else "pan",
+        newshape=dict(line_color="#00e5ff", line_width=2),
+        legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="left", x=0)
     )
-    fig.update_yaxes(title_text="Precio (€)", row=1, col=1)
+    fig.update_yaxes(title_text="€", row=1, col=1)
 
     return fig
 
@@ -754,13 +892,17 @@ def enviar_telegram(mensaje: str):
     if TELEGRAM_TOKEN and TELEGRAM_CHAT_ID:
         url = f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/sendMessage"
         try:
-            requests.post(url, json={"chat_id": TELEGRAM_CHAT_ID, "text": mensaje}, timeout=10)
+            requests.post(
+                url,
+                json={"chat_id": TELEGRAM_CHAT_ID, "text": mensaje, "parse_mode": "HTML"},
+                timeout=10
+            )
         except Exception as e:
             st.error(f"Error enviando a Telegram: {e}")
 
 
 # ==========================================
-# INTERFAZ PRINCIPAL DINÁMICA (ANCHO COMPLETO Y ORDEN PERSONALIZABLE)
+# INTERFAZ PRINCIPAL DINÁMICA
 # ==========================================
 renderizar_guia_estrategia(confirmar_bb_media, incluir_momentum_en_lista, INTERVALO_VELA)
 
@@ -775,30 +917,105 @@ for idx, nombre_bloque in enumerate(orden_paneles):
     placeholders[nombre_bloque] = st.container()
 
 with placeholders["🔔 Alertas Detectadas"]:
-    header_alertas_placeholder = st.empty()
-    col_filtro_act, col_filtro_tipo = st.columns([2, 1])
-    with col_filtro_act:
-        filtro_ticker_alertas = st.multiselect(
-            "Filtrar alertas por activo(s) (vacío = mostrar todos los vigilados)",
-            options=TICKERS,
-            default=[],
-            placeholder="Selecciona uno o varios tickers para filtrar..."
+    tab_escaneo, tab_telegram_hist = st.tabs(["🔎 Escaneo en Vivo (Web)", "📲 Historial Enviado a Telegram"])
+
+    with tab_escaneo:
+        header_alertas_placeholder = st.empty()
+        if modo_movil:
+            filtro_ticker_alertas = st.multiselect(
+                "Filtrar por activo(s)",
+                options=TICKERS,
+                default=[],
+                placeholder="Todos los activos..."
+            )
+            filtro_tipo_alertas = st.selectbox(
+                "Tipo de señal",
+                options=["Todas las señales", "🟢 Solo Compras", "🔴 Solo Ventas", "🟡 Solo Momentum (RSI 50)"],
+                index=0
+            )
+        else:
+            col_filtro_act, col_filtro_tipo = st.columns([2, 1])
+            with col_filtro_act:
+                filtro_ticker_alertas = st.multiselect(
+                    "Filtrar alertas por activo(s) (vacío = mostrar todos los vigilados)",
+                    options=TICKERS,
+                    default=[],
+                    placeholder="Selecciona uno o varios tickers para filtrar..."
+                )
+            with col_filtro_tipo:
+                filtro_tipo_alertas = st.selectbox(
+                    "Filtrar por tipo de señal",
+                    options=["Todas las señales", "🟢 Solo Compras", "🔴 Solo Ventas", "🟡 Solo Momentum (RSI 50)"],
+                    index=0
+                )
+        alertas_placeholder = st.empty()
+
+    with tab_telegram_hist:
+        if os.path.exists(ARCHIVO_HISTORIAL_TG):
+            try:
+                with open(ARCHIVO_HISTORIAL_TG, "r", encoding="utf-8") as f:
+                    hist_tg = json.load(f)
+                if hist_tg:
+                    for item_tg in hist_tg[:15]:
+                        t_tipo = item_tg.get("tipo", "COMPRA")
+                        borde_c = "#00e676" if t_tipo == "COMPRA" else ("#ff5252" if t_tipo == "VENTA" else "#ffd54f")
+                        etiq_t = "🟢 COMPRA" if t_tipo == "COMPRA" else ("🔴 VENTA" if t_tipo == "VENTA" else "🟡 MOMENTUM")
+                        st.markdown(f"""
+                        <div style="background-color:#1e2129; border-left:5px solid {borde_c}; padding:10px 12px; margin-bottom:8px; border-radius:6px; color:#f0f2f6; font-size:13px;">
+                            <strong>{etiq_t} [{html.escape(str(item_tg.get('intervalo', '')))}] — {item_tg.get('icono', '📌')} {html.escape(str(item_tg.get('nombre', '')))}</strong>
+                            <span style="float:right; opacity:0.75; font-size:12px;">{html.escape(str(item_tg.get('fecha', '')))}</span><br>
+                            💵 Entrada: <code>{item_tg.get('precio')} €</code> &nbsp;|&nbsp;
+                            🛡️ Stop Loss: <code>{item_tg.get('stop_loss')} €</code> ({item_tg.get('pct_sl', 0):+.2f}%)<br>
+                            🧱 Suelo/Techo: <code>{item_tg.get('soporte')} €</code> / <code>{item_tg.get('techo')} €</code> &nbsp;|&nbsp;
+                            🎯 Objetivo: <code>{item_tg.get('objetivo')} €</code> (Ratio <code>1:{item_tg.get('ratio')}</code>)<br>
+                            <small style="opacity:0.85;">📊 {html.escape(str(item_tg.get('motivo', '')))}</small>
+                        </div>
+                        """, unsafe_allow_html=True)
+                else:
+                    st.info("El historial de Telegram está vacío todavía.")
+            except Exception as e:
+                st.warning(f"No se pudo leer historial_alertas.json: {e}")
+        else:
+            st.info("Aún no se ha generado historial_alertas.json (se crea automáticamente cuando vigilante.py envía una alerta).")
+
+with placeholders["📉 Gráfica y Plan Operativo"]:
+    st.subheader("📉 Gráfica Técnica y Niveles Suelo / Techo")
+    panel_metricas_placeholder = st.empty()
+
+    ticker_grafico_actual = st.session_state.ticker_seleccionado_grafico or TICKERS[0]
+    niveles_guardados_ticker = st.session_state.niveles_manuales.get(ticker_grafico_actual, {"suelo": 0.0, "techo": 0.0})
+
+    with st.expander("✏️ Marcar Suelo y Techo Manualmente (y sincronizar)", expanded=False):
+        st.caption("Puedes escribir valores exactos aquí o usar el icono de línea ╱ en la barra superior del gráfico para dibujar directamente sobre las velas.")
+        c_m1, c_m2, c_m3 = st.columns([1, 1, 1])
+        suelo_man_input = c_m1.number_input(
+            f"Suelo manual {ticker_grafico_actual} (€)",
+            min_value=0.0,
+            value=float(niveles_guardados_ticker.get("suelo", 0.0)),
+            step=0.5,
+            format="%.2f"
         )
-    with col_filtro_tipo:
-        filtro_tipo_alertas = st.selectbox(
-            "Filtrar por tipo de señal",
-            options=["Todas las señales", "🟢 Solo Compras", "🔴 Solo Ventas", "🟡 Solo Momentum (RSI 50)"],
-            index=0
+        techo_man_input = c_m2.number_input(
+            f"Techo manual {ticker_grafico_actual} (€)",
+            min_value=0.0,
+            value=float(niveles_guardados_ticker.get("techo", 0.0)),
+            step=0.5,
+            format="%.2f"
         )
-    alertas_placeholder = st.empty()
+        with c_m3:
+            st.write("")
+            if st.button("💾 Guardar niveles", use_container_width=True):
+                st.session_state.niveles_manuales[ticker_grafico_actual] = {
+                    "suelo": float(suelo_man_input),
+                    "techo": float(techo_man_input)
+                }
+                guardar_cartera_en_disco()
+
+    grafico_placeholder = st.empty()
 
 with placeholders["📊 Resumen Técnico"]:
-    st.subheader("📊 Resumen Técnico (Pincha en una fila o elige en la barra lateral)")
+    st.subheader("📊 Resumen Técnico (Pincha en una fila para ver su gráfica)")
     tabla_placeholder = st.empty()
-
-with placeholders["📉 Gráfica Técnica"]:
-    st.subheader("📉 Gráfica Técnica del Activo")
-    grafico_placeholder = st.empty()
 
 
 # ==========================================
@@ -822,32 +1039,31 @@ def procesar_y_actualizar(enviar_notificaciones_externas: bool):
             df_ind = calcular_indicadores(datos, confirmar_bb_media, incluir_momentum_en_lista)
             ultima = df_ind.iloc[-1]
             datos_por_ticker[ticker] = df_ind
+            niveles_ult = calcular_niveles_operativos(df_ind, -1, "COMPRA")
 
             resumen_mercado.append({
+                "Activo": f"{obtener_icono_activo(ticker)} {ticker}",
                 "Ticker": ticker,
                 "Precio (€)": round(float(ultima["Close"]), 2),
-                "BB Inf": round(float(ultima["BB_Inferior"]), 2),
-                "BB Media": round(float(ultima["BB_Media"]), 2),
-                "BB Sup": round(float(ultima["BB_Superior"]), 2),
+                "Suelo 20v": round(niveles_ult["soporte"], 2),
+                "Techo 20v": round(niveles_ult["techo"], 2),
+                "Stop Loss": round(niveles_ult["stop_loss"], 2),
                 "RSI (14)": round(float(ultima["RSI"]), 2),
-                "Vol Compra": int(ultima["Vol_Compra"]),
-                "Vol Venta": int(ultima["Vol_Venta"]),
+                "BB Inf": round(float(ultima["BB_Inferior"]), 2),
+                "BB Sup": round(float(ultima["BB_Superior"]), 2),
             })
 
-            if "100 velas" in alcance_alertas:
-                ventana_escaneo = df_ind.tail(100)
-            else:
-                ventana_escaneo = df_ind
+            ventana_escaneo = df_ind.tail(100) if "100 velas" in alcance_alertas else df_ind
+            offset_inicio = len(df_ind) - len(ventana_escaneo)
 
             for i in range(1, len(ventana_escaneo)):
-                vela_act = ventana_escaneo.iloc[i]
-                vela_ant = ventana_escaneo.iloc[i - 1]
+                pos_real = offset_inicio + i
                 timestamp_vela = ventana_escaneo.index[i]
 
                 alerta = evaluar_vela(
                     ticker,
-                    vela_act,
-                    vela_ant,
+                    df_ind,
+                    pos_real,
                     confirmar_bb_media,
                     incluir_momentum_en_lista
                 )
@@ -865,7 +1081,16 @@ def procesar_y_actualizar(enviar_notificaciones_externas: bool):
                     id_tg = f"{ticker}_{str(timestamp_vela)}_{confirmar_bb_media}"
                     if enviar_notificaciones_externas and i == len(ventana_escaneo) - 1 and id_tg not in st.session_state.telegram_enviados_ids:
                         st.session_state.telegram_enviados_ids.add(id_tg)
-                        enviar_telegram(texto_alerta)
+                        niv = alerta["niveles"]
+                        msg_html = (
+                            f"<b>{alerta['tipo']} [{INTERVALO_VELA}]</b> — {alerta['icono']} <b>{ticker}</b>\n"
+                            f"💵 Precio: <code>{niv['precio']:.2f} €</code>\n"
+                            f"🛡️ Stop Loss: <code>{niv['stop_loss']:.2f} €</code> ({niv['pct_sl']:+.2f}%)\n"
+                            f"🧱 Suelo/Techo: <code>{niv['soporte']:.2f} €</code> / <code>{niv['techo']:.2f} €</code>\n"
+                            f"🎯 Objetivo: <code>{niv['objetivo']:.2f} €</code> (Ratio <code>1:{niv['ratio']:.1f}</code>)\n"
+                            f"📊 <i>{html.escape(alerta['motivo'])}</i>"
+                        )
+                        enviar_telegram(msg_html)
 
         except Exception as e:
             st.error(f"Error con {ticker}: {e}")
@@ -884,19 +1109,20 @@ def procesar_y_actualizar(enviar_notificaciones_externas: bool):
         alertas_filtradas = [a for a in alertas_filtradas if a["tipo"] == "MOMENTUM"]
 
     header_alertas_placeholder.subheader(
-        f"🔔 Alertas Detectadas ({len(alertas_filtradas)} mostradas de {len(alertas_detectadas_sesion)} totales)"
+        f"🔔 Alertas Detectadas ({len(alertas_filtradas)} de {len(alertas_detectadas_sesion)})"
     )
 
     if not alertas_filtradas:
         alertas_placeholder.info("Ningún activo cumple las condiciones con los filtros seleccionados.")
     else:
         filas_html = []
+        wrap_style = "white-space:normal;" if modo_movil else "white-space:nowrap;"
         for item in alertas_filtradas:
             texto_seguro = html.escape(item["texto"])
             filas_html.append(
                 f'<div style="background-color:#1e2129; border-left:4px solid {item["color"]}; '
                 f'padding:8px 12px; margin-bottom:6px; border-radius:4px; '
-                f'font-family:monospace; font-size:13px; color:#f0f2f6; white-space:nowrap;">'
+                f'font-family:monospace; font-size:12.5px; color:#f0f2f6; {wrap_style}">'
                 f'{texto_seguro}</div>'
             )
         caja_scroll_html = (
@@ -909,8 +1135,11 @@ def procesar_y_actualizar(enviar_notificaciones_externas: bool):
 
     if resumen_mercado:
         df_resumen = pd.DataFrame(resumen_mercado)
+        cols_visibles = ["Activo", "Precio (€)", "Suelo 20v", "Techo 20v", "Stop Loss", "RSI (14)"] if modo_movil else [
+            "Activo", "Precio (€)", "Suelo 20v", "Techo 20v", "Stop Loss", "RSI (14)", "BB Inf", "BB Sup"
+        ]
         evento_tabla = tabla_placeholder.dataframe(
-            df_resumen,
+            df_resumen[cols_visibles],
             use_container_width=True,
             hide_index=True,
             on_select="rerun",
@@ -928,15 +1157,53 @@ def procesar_y_actualizar(enviar_notificaciones_externas: bool):
 
     ticker_actual = st.session_state.ticker_seleccionado_grafico
     if ticker_actual in datos_por_ticker:
+        df_graf = datos_por_ticker[ticker_actual]
+        niveles_auto = calcular_niveles_operativos(df_graf, -1, "COMPRA")
+
+        with panel_metricas_placeholder.container():
+            if modo_movil:
+                m1, m2 = st.columns(2)
+                m3, m4 = st.columns(2)
+            else:
+                m1, m2, m3, m4 = st.columns(4)
+
+            m1.metric("💵 Precio Actual", f"{niveles_auto['precio']:.2f} €")
+            m2.metric(
+                "🛡️ Stop Loss (Suelo)",
+                f"{niveles_auto['stop_loss']:.2f} €",
+                f"{niveles_auto['pct_sl']:+.2f}%",
+                delta_color="inverse"
+            )
+            m3.metric(
+                "🎯 Objetivo (Techo)",
+                f"{niveles_auto['objetivo']:.2f} €",
+                f"{niveles_auto['pct_tp']:+.2f}%"
+            )
+            m4.metric(
+                "⚖️ Ratio Riesgo/Benef.",
+                f"1 : {niveles_auto['ratio']:.1f}",
+                "Óptimo ✅" if niveles_auto["ratio"] >= 1.8 else "Ajustado ⚠️"
+            )
+
         fig = construir_grafico(
             ticker_actual,
-            datos_por_ticker[ticker_actual].tail(100),
+            df_graf.tail(100),
             mostrar_bollinger,
             mostrar_rsi,
             mostrar_volumen,
-            mostrar_senales
+            mostrar_senales,
+            mostrar_niveles_auto,
+            niveles_auto,
+            suelo_man_input,
+            techo_man_input,
+            modo_movil
         )
-        grafico_placeholder.plotly_chart(fig, use_container_width=True)
+        config_plotly = {
+            "displayModeBar": True,
+            "scrollZoom": not modo_movil,
+            "modeBarButtonsToAdd": ["drawline", "drawrect", "eraseshape"]
+        }
+        grafico_placeholder.plotly_chart(fig, use_container_width=True, config=config_plotly)
 
 
 if ejecutar:
@@ -946,6 +1213,7 @@ if ejecutar:
 else:
     procesar_y_actualizar(enviar_notificaciones_externas=False)
 
+
 # ==============================================================================
 # MÓDULO DE REGISTRO DE OPERACIONES Y CONTABILIDAD POR USUARIO
 # ==============================================================================
@@ -953,8 +1221,8 @@ st.divider()
 st.header("📒 Registro de Transacciones y Balance por Usuario")
 
 ARCHIVO_OPS = "operaciones_usuarios.json"
-# Puedes cambiar "Usuario 1" y "Usuario 2" por vuestros nombres reales
 USUARIOS = ["Usuario 1", "Usuario 2", "Pruebas"]
+
 
 def cargar_operaciones():
     if os.path.exists(ARCHIVO_OPS):
@@ -965,29 +1233,40 @@ def cargar_operaciones():
             return []
     return []
 
+
 def guardar_operaciones(lista_ops):
     with open(ARCHIVO_OPS, "w", encoding="utf-8") as f:
         json.dump(lista_ops, f, indent=2, ensure_ascii=False)
     subir_a_github(ARCHIVO_OPS, "Actualizar operaciones desde Streamlit")
-    
+
+
 if "operaciones" not in st.session_state:
     st.session_state.operaciones = cargar_operaciones()
 
-col_form, col_sync = st.columns([2, 1])
+col_form, col_sync = st.columns([2, 1]) if not modo_movil else (st.container(), st.container())
 
 with col_form:
     with st.form("form_nueva_operacion", clear_on_submit=True):
         st.subheader("➕ Registrar nueva transacción")
-        c1, c2, c3 = st.columns(3)
-        usuario_op = c1.selectbox("Usuario", USUARIOS)
-        tipo_op = c2.selectbox("Tipo", ["COMPRA", "VENTA"])
-        fecha_op = c3.date_input("Fecha")
+        if modo_movil:
+            usuario_op = st.selectbox("Usuario", USUARIOS)
+            tipo_op = st.selectbox("Tipo", ["COMPRA", "VENTA"])
+            fecha_op = st.date_input("Fecha")
+            ticker_op = st.text_input("Ticker (ej. EUNL.DE)", placeholder="EUNL.DE").strip().upper()
+            cantidad_op = st.number_input("Cantidad / Títulos", min_value=0.000001, value=1.0, step=0.1, format="%.6f")
+            precio_op = st.number_input("Precio (€)", min_value=0.0001, value=100.0, step=0.5, format="%.4f")
+            comision_op = st.number_input("Comisión (€)", min_value=0.0, value=1.0, step=0.5, format="%.2f")
+        else:
+            c1, c2, c3 = st.columns(3)
+            usuario_op = c1.selectbox("Usuario", USUARIOS)
+            tipo_op = c2.selectbox("Tipo", ["COMPRA", "VENTA"])
+            fecha_op = c3.date_input("Fecha")
 
-        c4, c5, c6, c7 = st.columns(4)
-        ticker_op = c4.text_input("Ticker (ej. EUNL.DE)", placeholder="EUNL.DE").strip().upper()
-        cantidad_op = c5.number_input("Cantidad / Títulos", min_value=0.000001, value=1.0, step=0.1, format="%.6f")
-        precio_op = c6.number_input("Precio (€)", min_value=0.0001, value=100.0, step=0.5, format="%.4f")
-        comision_op = c7.number_input("Comisión (€)", min_value=0.0, value=1.0, step=0.5, format="%.2f")
+            c4, c5, c6, c7 = st.columns(4)
+            ticker_op = c4.text_input("Ticker (ej. EUNL.DE)", placeholder="EUNL.DE").strip().upper()
+            cantidad_op = c5.number_input("Cantidad / Títulos", min_value=0.000001, value=1.0, step=0.1, format="%.6f")
+            precio_op = c6.number_input("Precio (€)", min_value=0.0001, value=100.0, step=0.5, format="%.4f")
+            comision_op = c7.number_input("Comisión (€)", min_value=0.0, value=1.0, step=0.5, format="%.2f")
 
         nota_op = st.text_input("Nota opcional (ej. Señal RSI, prueba estratégica...)")
         enviado = st.form_submit_button("💾 Guardar transacción", use_container_width=True)
@@ -1013,7 +1292,7 @@ with col_form:
 
 with col_sync:
     st.subheader("☁️ Copia de seguridad")
-    st.caption("Descarga el historial tras registrar cambios para subirlo a GitHub si quieres conservarlo permanentemente.")
+    st.caption("Descarga o restaura el historial de operaciones.")
     json_ops_str = json.dumps(st.session_state.operaciones, indent=2, ensure_ascii=False)
     st.download_button(
         label="⬇️ Descargar operaciones (.json)",
@@ -1033,11 +1312,9 @@ with col_sync:
         except Exception as e:
             st.error(f"Archivo inválido: {e}")
 
-# --- CÁLCULO DE GANANCIAS / PÉRDIDAS POR USUARIO ---
 if st.session_state.operaciones:
     df_ops = pd.DataFrame(st.session_state.operaciones)
 
-    # Obtener precios actuales de los tickers con posición abierta
     tickers_unicos = df_ops["ticker"].unique().tolist()
     precios_actuales = {}
     for t in tickers_unicos:
@@ -1075,7 +1352,6 @@ if st.session_state.operaciones:
                         coste_total -= cant * precio_medio
                         titulos = max(0.0, titulos - cant)
                     else:
-                        # Venta sin compra previa registrada
                         realizado += (cant * prec) - com
 
             if titulos > 0 and t in precios_actuales:
@@ -1093,8 +1369,8 @@ if st.session_state.operaciones:
         })
 
     st.subheader("📊 Resumen de Resultados por Perfil")
-    df_resumen = pd.DataFrame(resumen_usuarios)
-    st.dataframe(df_resumen, use_container_width=True, hide_index=True)
+    df_resumen_u = pd.DataFrame(resumen_usuarios)
+    st.dataframe(df_resumen_u, use_container_width=True, hide_index=True)
 
     st.subheader("📜 Historial Detallado de Transacciones")
     filtro_u = st.multiselect("Filtrar historial por usuario:", USUARIOS, default=USUARIOS)
