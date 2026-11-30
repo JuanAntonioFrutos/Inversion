@@ -1,5 +1,23 @@
 [
   {
+    "fecha": "30/11/2026 20:40",
+    "hora_vela": "2026-11-30 20:35",
+    "icono": "₿",
+    "ticker": "BTC-EUR",
+    "nombre": "BTC-EUR (Bitcoin EUR)",
+    "intervalo": "5 MIN",
+    "tipo": "MOMENTUM",
+    "precio": 53462.5,
+    "stop_loss": 52935.84,
+    "soporte": 53095.13,
+    "techo": 53552.99,
+    "objetivo": 54515.81,
+    "pct_sl": -0.99,
+    "pct_tp": 1.97,
+    "ratio": 2.0,
+    "motivo": "Cruce RSI 50 (43.5→53.1) > SMA20 (53344.33 €)"
+  },
+  {
     "fecha": "30/11/2026 20:31",
     "hora_vela": "2026-11-30 20:00",
     "icono": "₿",
