@@ -1,5 +1,23 @@
 [
   {
+    "fecha": "30/11/2026 21:15",
+    "hora_vela": "2026-11-30 21:10",
+    "icono": "₿",
+    "ticker": "BTC-EUR",
+    "nombre": "BTC-EUR (Bitcoin EUR)",
+    "intervalo": "5 MIN",
+    "tipo": "VENTA",
+    "precio": 53939.72,
+    "stop_loss": 54218.84,
+    "soporte": 53095.13,
+    "techo": 54056.67,
+    "objetivo": 53095.13,
+    "pct_sl": 0.52,
+    "pct_tp": -1.57,
+    "ratio": 3.0,
+    "motivo": "Techo BB Sup (53886.85 €) + RSI 74.6 + Vol. alto"
+  },
+  {
     "fecha": "30/11/2026 21:10",
     "hora_vela": "2026-11-30 21:05",
     "icono": "₿",
