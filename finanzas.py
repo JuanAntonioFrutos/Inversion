@@ -61,10 +61,22 @@ def subir_a_github(nombre_archivo, mensaje_commit="Actualización automática de
 # ==========================================
 st.set_page_config(
     page_title="Monitor Trade Republic - Alertas Técnicas",
-    page_icon="📈",
+    page_icon="https://raw.githubusercontent.com/JuanAntonioFrutos/Inversion/main/icono.png",
     layout="wide",
     initial_sidebar_state="auto"
 )
+
+URL_ICONO = "https://raw.githubusercontent.com/JuanAntonioFrutos/Inversion/main/icono.png"
+
+st.markdown(
+    f"""
+    <link rel="apple-touch-icon" sizes="180x180" href="{URL_ICONO}">
+    <link rel="icon" type="image/png" sizes="512x512" href="{URL_ICONO}">
+    """,
+    unsafe_allow_html=True
+)
+
+col_titulo, col_movil = st.columns([3.5, 1])
 
 col_titulo, col_movil = st.columns([3.5, 1])
 with col_titulo:
