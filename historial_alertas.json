@@ -1,5 +1,23 @@
 [
   {
+    "fecha": "30/11/2026 20:31",
+    "hora_vela": "2026-11-30 20:00",
+    "icono": "₿",
+    "ticker": "BTC-EUR",
+    "nombre": "BTC-EUR (Bitcoin EUR)",
+    "intervalo": "1 HORA",
+    "tipo": "COMPRA",
+    "precio": 53197.86,
+    "stop_loss": 52935.84,
+    "soporte": 53095.13,
+    "techo": 55469.0,
+    "objetivo": 55469.0,
+    "pct_sl": -0.49,
+    "pct_tp": 4.27,
+    "ratio": 8.5,
+    "motivo": "Rebote en BB Inf (53215.55 €) + RSI 22.3 + Vol. alto"
+  },
+  {
     "fecha": "30/11/2026 19:25",
     "hora_vela": "2026-11-30 19:00",
     "icono": "₿",
