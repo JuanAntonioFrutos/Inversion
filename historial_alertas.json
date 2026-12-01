@@ -1,5 +1,23 @@
 [
   {
+    "fecha": "01/12/2026 23:25",
+    "hora_vela": "2026-12-01 23:15",
+    "icono": "₿",
+    "ticker": "BTC-EUR",
+    "nombre": "BTC-EUR (Bitcoin EUR)",
+    "intervalo": "15 MIN",
+    "tipo": "COMPRA",
+    "precio": 54856.15,
+    "stop_loss": 54635.6,
+    "soporte": 54800.0,
+    "techo": 56057.51,
+    "objetivo": 56057.51,
+    "pct_sl": -0.4,
+    "pct_tp": 2.19,
+    "ratio": 4.4,
+    "motivo": "Rebote en BB Inf (54876.82 €) + RSI 19.5 + Vol. alto"
+  },
+  {
     "fecha": "01/12/2026 22:55",
     "hora_vela": "2026-12-01 22:45",
     "icono": "₿",
@@ -880,23 +898,5 @@
     "pct_tp": 1.0,
     "ratio": 2.0,
     "motivo": "Cruce RSI 50 (45.0→53.3) > SMA20 (129.16 €)"
-  },
-  {
-    "fecha": "01/12/2026 13:40",
-    "hora_vela": "2026-12-01 14:15",
-    "icono": "🇩🇪",
-    "ticker": "IBE1.DE",
-    "nombre": "IBE1.DE (IBERDROLA SA - EUR (GY))",
-    "intervalo": "15 MIN",
-    "tipo": "MOMENTUM",
-    "precio": 23.54,
-    "stop_loss": 23.34,
-    "soporte": 23.41,
-    "techo": 23.69,
-    "objetivo": 23.94,
-    "pct_sl": -0.85,
-    "pct_tp": 1.7,
-    "ratio": 2.0,
-    "motivo": "Cruce RSI 50 (39.6→56.3) > SMA20 (23.53 €)"
   }
 ]
