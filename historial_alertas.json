@@ -1,5 +1,23 @@
 [
   {
+    "fecha": "01/12/2026 11:40",
+    "hora_vela": "2026-12-01 12:00",
+    "icono": "🇩🇪",
+    "ticker": "EQQQ.DE",
+    "nombre": "EQQQ.DE (InvescoMI3 NASDAQ100 ETF      R - XETRA)",
+    "intervalo": "15 MIN",
+    "tipo": "VENTA",
+    "precio": 611.3,
+    "stop_loss": 613.64,
+    "soporte": 603.6,
+    "techo": 611.8,
+    "objetivo": 603.6,
+    "pct_sl": 0.38,
+    "pct_tp": -1.26,
+    "ratio": 2.5,
+    "motivo": "Techo BB Sup (611.00 €) + RSI 79.6 + Vol. alto"
+  },
+  {
     "fecha": "01/12/2026 11:20",
     "hora_vela": "2026-12-01 12:00",
     "icono": "🌍",
@@ -880,23 +898,5 @@
     "pct_tp": -1.54,
     "ratio": 2.1,
     "motivo": "Techo BB Sup (55014.10 €) + RSI 71.9 + Vol. alto"
-  },
-  {
-    "fecha": "01/12/2026 02:20",
-    "hora_vela": "2026-12-01 02:15",
-    "icono": "₿",
-    "ticker": "BTC-EUR",
-    "nombre": "BTC-EUR (Bitcoin EUR)",
-    "intervalo": "5 MIN",
-    "tipo": "VENTA",
-    "precio": 55136.62,
-    "stop_loss": 55302.03,
-    "soporte": 54345.43,
-    "techo": 55136.62,
-    "objetivo": 54345.43,
-    "pct_sl": 0.3,
-    "pct_tp": -1.43,
-    "ratio": 2.9,
-    "motivo": "Techo BB Sup (54871.27 €) + RSI 73.2 + Vol. alto"
   }
 ]
