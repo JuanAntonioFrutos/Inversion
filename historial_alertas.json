@@ -1,5 +1,23 @@
 [
   {
+    "fecha": "01/12/2026 09:50",
+    "hora_vela": "2026-12-01 10:35",
+    "icono": "🇩🇪",
+    "ticker": "EQQQ.DE",
+    "nombre": "EQQQ.DE (InvescoMI3 NASDAQ100 ETF      R - XETRA)",
+    "intervalo": "5 MIN",
+    "tipo": "MOMENTUM",
+    "precio": 608.5,
+    "stop_loss": 602.89,
+    "soporte": 604.7,
+    "techo": 608.5,
+    "objetivo": 619.73,
+    "pct_sl": -0.92,
+    "pct_tp": 1.85,
+    "ratio": 2.0,
+    "motivo": "Cruce RSI 50 (50.0→52.6) > SMA20 (607.14 €)"
+  },
+  {
     "fecha": "01/12/2026 09:45",
     "hora_vela": "2026-11-30 00:00",
     "icono": "🇩🇪",
@@ -880,23 +898,5 @@
     "pct_tp": 6.17,
     "ratio": 2.0,
     "motivo": "Cruce RSI 50 (49.6→54.4) > SMA20 (54332.15 €)"
-  },
-  {
-    "fecha": "01/12/2026 00:01",
-    "hora_vela": "2026-11-30 22:55",
-    "icono": "₿",
-    "ticker": "BTC-EUR",
-    "nombre": "BTC-EUR (Bitcoin EUR)",
-    "intervalo": "5 MIN",
-    "tipo": "VENTA",
-    "precio": 54458.18,
-    "stop_loss": 54705.91,
-    "soporte": 53828.51,
-    "techo": 54542.28,
-    "objetivo": 53828.51,
-    "pct_sl": 0.45,
-    "pct_tp": -1.16,
-    "ratio": 2.3,
-    "motivo": "Techo BB Sup (54435.34 €) + RSI 67.2 + Vol. alto"
   }
 ]
