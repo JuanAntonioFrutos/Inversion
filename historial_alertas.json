@@ -1,5 +1,23 @@
 [
   {
+    "fecha": "01/12/2026 18:55",
+    "hora_vela": "2026-12-01 19:30",
+    "icono": "🇩🇪",
+    "ticker": "BY6.F",
+    "nombre": "BY6.F (BYD CO LTD-H - EUR (GF))",
+    "intervalo": "15 MIN",
+    "tipo": "MOMENTUM",
+    "precio": 7.08,
+    "stop_loss": 6.97,
+    "soporte": 6.99,
+    "techo": 7.15,
+    "objetivo": 7.3,
+    "pct_sl": -1.57,
+    "pct_tp": 3.14,
+    "ratio": 2.0,
+    "motivo": "Cruce RSI 50 (39.8→60.9) > SMA20 (7.05 €)"
+  },
+  {
     "fecha": "01/12/2026 18:40",
     "hora_vela": "2026-12-01 18:30",
     "icono": "₿",
@@ -880,23 +898,5 @@
     "pct_tp": 1.0,
     "ratio": 2.0,
     "motivo": "Cruce RSI 50 (39.6→57.1) > SMA20 (323.06 €)"
-  },
-  {
-    "fecha": "01/12/2026 11:40",
-    "hora_vela": "2026-12-01 12:00",
-    "icono": "🇩🇪",
-    "ticker": "EQQQ.DE",
-    "nombre": "EQQQ.DE (InvescoMI3 NASDAQ100 ETF      R - XETRA)",
-    "intervalo": "15 MIN",
-    "tipo": "VENTA",
-    "precio": 611.3,
-    "stop_loss": 613.64,
-    "soporte": 603.6,
-    "techo": 611.8,
-    "objetivo": 603.6,
-    "pct_sl": 0.38,
-    "pct_tp": -1.26,
-    "ratio": 2.5,
-    "motivo": "Techo BB Sup (611.00 €) + RSI 79.6 + Vol. alto"
   }
 ]
