@@ -1,5 +1,23 @@
 [
   {
+    "fecha": "01/12/2026 16:15",
+    "hora_vela": "2026-12-01 16:15",
+    "icono": "₿",
+    "ticker": "BTC-EUR",
+    "nombre": "BTC-EUR (Bitcoin EUR)",
+    "intervalo": "15 MIN",
+    "tipo": "MOMENTUM",
+    "precio": 56053.43,
+    "stop_loss": 55027.36,
+    "soporte": 55192.94,
+    "techo": 56265.84,
+    "objetivo": 58105.56,
+    "pct_sl": -1.83,
+    "pct_tp": 3.66,
+    "ratio": 2.0,
+    "motivo": "Cruce RSI 50 (49.0→50.3) > SMA20 (55884.62 €)"
+  },
+  {
     "fecha": "01/12/2026 16:01",
     "hora_vela": "2026-12-01 16:00",
     "icono": "₿",
@@ -880,23 +898,5 @@
     "pct_tp": 1.62,
     "ratio": 2.0,
     "motivo": "Cruce RSI 50 (49.3→52.8) > SMA20 (55834.22 €)"
-  },
-  {
-    "fecha": "01/12/2026 09:50",
-    "hora_vela": "2026-12-01 10:35",
-    "icono": "🇩🇪",
-    "ticker": "EQQQ.DE",
-    "nombre": "EQQQ.DE (InvescoMI3 NASDAQ100 ETF      R - XETRA)",
-    "intervalo": "5 MIN",
-    "tipo": "MOMENTUM",
-    "precio": 608.5,
-    "stop_loss": 602.89,
-    "soporte": 604.7,
-    "techo": 608.5,
-    "objetivo": 619.73,
-    "pct_sl": -0.92,
-    "pct_tp": 1.85,
-    "ratio": 2.0,
-    "motivo": "Cruce RSI 50 (50.0→52.6) > SMA20 (607.14 €)"
   }
 ]
