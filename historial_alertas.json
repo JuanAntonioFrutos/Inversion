@@ -1,5 +1,23 @@
 [
   {
+    "fecha": "01/12/2026 15:05",
+    "hora_vela": "2026-12-01 15:45",
+    "icono": "🌍",
+    "ticker": "EUNL.DE",
+    "nombre": "EUNL.DE (iShares Core MSCI World EUR)",
+    "intervalo": "5 MIN",
+    "tipo": "VENTA",
+    "precio": 129.55,
+    "stop_loss": 129.95,
+    "soporte": 129.02,
+    "techo": 129.56,
+    "objetivo": 128.25,
+    "pct_sl": 0.31,
+    "pct_tp": -1.0,
+    "ratio": 2.0,
+    "motivo": "Techo BB Sup (129.42 €) + RSI 72.9 + Vol. alto"
+  },
+  {
     "fecha": "01/12/2026 15:01",
     "hora_vela": "2026-12-01 15:45",
     "icono": "🇩🇪",
@@ -880,23 +898,5 @@
     "pct_tp": -1.0,
     "ratio": 2.0,
     "motivo": "Techo BB Sup (55700.14 €) + RSI 55.8 + Vol. alto"
-  },
-  {
-    "fecha": "01/12/2026 08:35",
-    "hora_vela": "2026-12-01 09:10",
-    "icono": "🇩🇪",
-    "ticker": "IBE1.DE",
-    "nombre": "IBE1.DE (IBERDROLA SA - EUR (GY))",
-    "intervalo": "5 MIN",
-    "tipo": "VENTA",
-    "precio": 23.69,
-    "stop_loss": 23.76,
-    "soporte": 23.4,
-    "techo": 23.69,
-    "objetivo": 23.4,
-    "pct_sl": 0.3,
-    "pct_tp": -1.22,
-    "ratio": 2.4,
-    "motivo": "Techo BB Sup (23.59 €) + RSI 70.2 + Vol. alto"
   }
 ]
