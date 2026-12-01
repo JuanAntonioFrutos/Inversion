@@ -1,5 +1,23 @@
 [
   {
+    "fecha": "01/12/2026 16:01",
+    "hora_vela": "2026-12-01 16:00",
+    "icono": "₿",
+    "ticker": "BTC-EUR",
+    "nombre": "BTC-EUR (Bitcoin EUR)",
+    "intervalo": "5 MIN",
+    "tipo": "MOMENTUM",
+    "precio": 56129.42,
+    "stop_loss": 55027.36,
+    "soporte": 55192.94,
+    "techo": 56265.84,
+    "objetivo": 58333.54,
+    "pct_sl": -1.96,
+    "pct_tp": 3.93,
+    "ratio": 2.0,
+    "motivo": "Cruce RSI 50 (43.2→51.9) > SMA20 (55889.90 €)"
+  },
+  {
     "fecha": "01/12/2026 15:55",
     "hora_vela": "2026-12-01 15:45",
     "icono": "₿",
@@ -880,23 +898,5 @@
     "pct_tp": 1.85,
     "ratio": 2.0,
     "motivo": "Cruce RSI 50 (50.0→52.6) > SMA20 (607.14 €)"
-  },
-  {
-    "fecha": "01/12/2026 09:45",
-    "hora_vela": "2026-11-30 00:00",
-    "icono": "🇩🇪",
-    "ticker": "AUM5.F",
-    "nombre": "AUM5.F (AM S&P 500 SWAP ETF EUR ACC - EUR (GF))",
-    "intervalo": "1 DÍA",
-    "tipo": "MOMENTUM",
-    "precio": 135.25,
-    "stop_loss": 127.29,
-    "soporte": 127.68,
-    "techo": 138.46,
-    "objetivo": 151.17,
-    "pct_sl": -5.88,
-    "pct_tp": 11.77,
-    "ratio": 2.0,
-    "motivo": "Cruce RSI 50 (47.9→51.7) > SMA20 (133.93 €)"
   }
 ]
