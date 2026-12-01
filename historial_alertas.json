@@ -1,5 +1,23 @@
 [
   {
+    "fecha": "01/12/2026 01:01",
+    "hora_vela": "2026-12-01 01:00",
+    "icono": "₿",
+    "ticker": "BTC-EUR",
+    "nombre": "BTC-EUR (Bitcoin EUR)",
+    "intervalo": "1 HORA",
+    "tipo": "MOMENTUM",
+    "precio": 54458.92,
+    "stop_loss": 52935.84,
+    "soporte": 53095.13,
+    "techo": 55092.7,
+    "objetivo": 57505.08,
+    "pct_sl": -2.8,
+    "pct_tp": 5.59,
+    "ratio": 2.0,
+    "motivo": "Cruce RSI 50 (49.1→51.0) > SMA20 (54286.39 €)"
+  },
+  {
     "fecha": "01/12/2026 00:35",
     "hora_vela": "2026-12-01 00:30",
     "icono": "₿",
