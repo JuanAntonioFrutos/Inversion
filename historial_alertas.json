@@ -1,5 +1,23 @@
 [
   {
+    "fecha": "02/12/2026 20:31",
+    "hora_vela": "2026-12-02 20:30",
+    "icono": "₿",
+    "ticker": "BTC-EUR",
+    "nombre": "BTC-EUR (Bitcoin EUR)",
+    "intervalo": "15 MIN",
+    "tipo": "MOMENTUM",
+    "precio": 55085.14,
+    "stop_loss": 54482.75,
+    "soporte": 54646.69,
+    "techo": 55462.37,
+    "objetivo": 56289.92,
+    "pct_sl": -1.09,
+    "pct_tp": 2.19,
+    "ratio": 2.0,
+    "motivo": "Cruce RSI 50 (49.7→70.5) > SMA20 (54957.04 €)"
+  },
+  {
     "fecha": "02/12/2026 20:25",
     "hora_vela": "2026-12-02 21:05",
     "icono": "🇩🇪",
@@ -880,23 +898,5 @@
     "pct_tp": 1.58,
     "ratio": 2.0,
     "motivo": "Cruce RSI 50 (48.2→58.1) > SMA20 (6.71 €)"
-  },
-  {
-    "fecha": "02/12/2026 12:31",
-    "hora_vela": "2026-12-02 12:30",
-    "icono": "₿",
-    "ticker": "BTC-EUR",
-    "nombre": "BTC-EUR (Bitcoin EUR)",
-    "intervalo": "15 MIN",
-    "tipo": "MOMENTUM",
-    "precio": 55206.0,
-    "stop_loss": 54635.61,
-    "soporte": 54800.01,
-    "techo": 55851.92,
-    "objetivo": 56346.78,
-    "pct_sl": -1.03,
-    "pct_tp": 2.07,
-    "ratio": 2.0,
-    "motivo": "Cruce RSI 50 (43.2→52.0) > SMA20 (55112.45 €)"
   }
 ]
