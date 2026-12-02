@@ -77,8 +77,6 @@ st.markdown(
 )
 
 col_titulo, col_movil = st.columns([3.5, 1])
-
-col_titulo, col_movil = st.columns([3.5, 1])
 with col_titulo:
     st.title("📈 Monitor Trade Republic (EUR)")
 with col_movil:
@@ -703,7 +701,8 @@ def construir_grafico(
     niveles_auto: dict,
     suelo_manual: float,
     techo_manual: float,
-    es_movil: bool
+    es_movil: bool,
+    modo_dedicado: bool = False
 ) -> go.Figure:
     filas = 1 + int(ver_vol) + int(ver_rsi)
     alturas = [0.55]
@@ -712,12 +711,19 @@ def construir_grafico(
     elif ver_vol or ver_rsi:
         alturas = [0.68, 0.32]
 
+    titulos_sub = ["Cotización (€)"]
+    if ver_vol:
+        titulos_sub.append("Volumen Compra / Venta")
+    if ver_rsi:
+        titulos_sub.append("RSI (14)")
+
     fig = make_subplots(
         rows=filas,
         cols=1,
         shared_xaxes=True,
-        vertical_spacing=0.04,
-        row_heights=alturas
+        vertical_spacing=0.045 if modo_dedicado else 0.04,
+        row_heights=alturas,
+        subplot_titles=titulos_sub if modo_dedicado else None
     )
 
     fig.add_trace(
@@ -881,8 +887,14 @@ def construir_grafico(
 
         fig.update_yaxes(title_text="RSI", range=[0, 100], row=fila_actual, col=1)
 
-    altura = (420 if filas == 3 else 350) if es_movil else (660 if filas == 3 else 530)
-    margenes = dict(l=8, r=8, t=42, b=15) if es_movil else dict(l=20, r=20, t=55, b=20)
+    if modo_dedicado:
+        altura = 740 if es_movil else 820
+        margenes = dict(l=8, r=8, t=55, b=15)
+        modo_arrastre = "zoom"
+    else:
+        altura = (420 if filas == 3 else 350) if es_movil else (660 if filas == 3 else 530)
+        margenes = dict(l=8, r=8, t=42, b=15) if es_movil else dict(l=20, r=20, t=55, b=20)
+        modo_arrastre = "drawline" if not es_movil else "pan"
 
     fig.update_layout(
         title=f"{obtener_icono_activo(ticker)} {ticker} ({INTERVALO_VELA})",
@@ -891,7 +903,8 @@ def construir_grafico(
         height=altura,
         margin=margenes,
         barmode="stack",
-        dragmode="drawline" if not es_movil else "pan",
+        dragmode=modo_arrastre,
+        hovermode="x unified" if modo_dedicado else "closest",
         newshape=dict(line_color="#00e5ff", line_width=2),
         legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="left", x=0)
     )
@@ -914,120 +927,258 @@ def enviar_telegram(mensaje: str):
 
 
 # ==========================================
-# INTERFAZ PRINCIPAL DINÁMICA
+# PESTAÑAS PRINCIPALES DE LA APLICACIÓN
 # ==========================================
-renderizar_guia_estrategia(confirmar_bb_media, incluir_momentum_en_lista, INTERVALO_VELA)
-
 if not seleccionados_etiquetas:
     st.warning("Selecciona al menos un activo en el menú lateral para comenzar.")
     st.stop()
 
-placeholders = {}
-for idx, nombre_bloque in enumerate(orden_paneles):
-    if idx > 0:
-        st.divider()
-    placeholders[nombre_bloque] = st.container()
+tab_principal, tab_grafica_dedicada, tab_calculadora = st.tabs([
+    "📊 Panel Principal",
+    "📈 Gráficas Sincronizadas",
+    "🧮 Calculadora de Operación"
+])
 
-with placeholders["🔔 Alertas Detectadas"]:
-    tab_escaneo, tab_telegram_hist = st.tabs(["🔎 Escaneo en Vivo (Web)", "📲 Historial Enviado a Telegram"])
+# ------------------------------------------
+# PESTAÑA 1: PANEL PRINCIPAL (ALERTAS, GRÁFICO Y TABLA)
+# ------------------------------------------
+with tab_principal:
+    renderizar_guia_estrategia(confirmar_bb_media, incluir_momentum_en_lista, INTERVALO_VELA)
 
-    with tab_escaneo:
-        header_alertas_placeholder = st.empty()
-        if modo_movil:
-            filtro_ticker_alertas = st.multiselect(
-                "Filtrar por activo(s)",
-                options=TICKERS,
-                default=[],
-                placeholder="Todos los activos..."
-            )
-            filtro_tipo_alertas = st.selectbox(
-                "Tipo de señal",
-                options=["Todas las señales", "🟢 Solo Compras", "🔴 Solo Ventas", "🟡 Solo Momentum (RSI 50)"],
-                index=0
-            )
-        else:
-            col_filtro_act, col_filtro_tipo = st.columns([2, 1])
-            with col_filtro_act:
+    placeholders = {}
+    for idx, nombre_bloque in enumerate(orden_paneles):
+        if idx > 0:
+            st.divider()
+        placeholders[nombre_bloque] = st.container()
+
+    with placeholders["🔔 Alertas Detectadas"]:
+        tab_escaneo, tab_telegram_hist = st.tabs(["🔎 Escaneo en Vivo (Web)", "📲 Historial Enviado a Telegram"])
+
+        with tab_escaneo:
+            header_alertas_placeholder = st.empty()
+            if modo_movil:
                 filtro_ticker_alertas = st.multiselect(
-                    "Filtrar alertas por activo(s) (vacío = mostrar todos los vigilados)",
+                    "Filtrar por activo(s)",
                     options=TICKERS,
                     default=[],
-                    placeholder="Selecciona uno o varios tickers para filtrar..."
+                    placeholder="Todos los activos..."
                 )
-            with col_filtro_tipo:
                 filtro_tipo_alertas = st.selectbox(
-                    "Filtrar por tipo de señal",
+                    "Tipo de señal",
                     options=["Todas las señales", "🟢 Solo Compras", "🔴 Solo Ventas", "🟡 Solo Momentum (RSI 50)"],
                     index=0
                 )
-        alertas_placeholder = st.empty()
+            else:
+                col_filtro_act, col_filtro_tipo = st.columns([2, 1])
+                with col_filtro_act:
+                    filtro_ticker_alertas = st.multiselect(
+                        "Filtrar alertas por activo(s) (vacío = mostrar todos los vigilados)",
+                        options=TICKERS,
+                        default=[],
+                        placeholder="Selecciona uno o varios tickers para filtrar..."
+                    )
+                with col_filtro_tipo:
+                    filtro_tipo_alertas = st.selectbox(
+                        "Filtrar por tipo de señal",
+                        options=["Todas las señales", "🟢 Solo Compras", "🔴 Solo Ventas", "🟡 Solo Momentum (RSI 50)"],
+                        index=0
+                    )
+            alertas_placeholder = st.empty()
 
-    with tab_telegram_hist:
-        if os.path.exists(ARCHIVO_HISTORIAL_TG):
-            try:
-                with open(ARCHIVO_HISTORIAL_TG, "r", encoding="utf-8") as f:
-                    hist_tg = json.load(f)
-                if hist_tg:
-                    for item_tg in hist_tg[:15]:
-                        t_tipo = item_tg.get("tipo", "COMPRA")
-                        borde_c = "#00e676" if t_tipo == "COMPRA" else ("#ff5252" if t_tipo == "VENTA" else "#ffd54f")
-                        etiq_t = "🟢 COMPRA" if t_tipo == "COMPRA" else ("🔴 VENTA" if t_tipo == "VENTA" else "🟡 MOMENTUM")
-                        st.markdown(f"""
-                        <div style="background-color:#1e2129; border-left:5px solid {borde_c}; padding:10px 12px; margin-bottom:8px; border-radius:6px; color:#f0f2f6; font-size:13px;">
-                            <strong>{etiq_t} [{html.escape(str(item_tg.get('intervalo', '')))}] — {item_tg.get('icono', '📌')} {html.escape(str(item_tg.get('nombre', '')))}</strong>
-                            <span style="float:right; opacity:0.75; font-size:12px;">{html.escape(str(item_tg.get('fecha', '')))}</span><br>
-                            💵 Entrada: <code>{item_tg.get('precio')} €</code> &nbsp;|&nbsp;
-                            🛡️ Stop Loss: <code>{item_tg.get('stop_loss')} €</code> ({item_tg.get('pct_sl', 0):+.2f}%)<br>
-                            🧱 Suelo/Techo: <code>{item_tg.get('soporte')} €</code> / <code>{item_tg.get('techo')} €</code> &nbsp;|&nbsp;
-                            🎯 Objetivo: <code>{item_tg.get('objetivo')} €</code> (Ratio <code>1:{item_tg.get('ratio')}</code>)<br>
-                            <small style="opacity:0.85;">📊 {html.escape(str(item_tg.get('motivo', '')))}</small>
-                        </div>
-                        """, unsafe_allow_html=True)
-                else:
-                    st.info("El historial de Telegram está vacío todavía.")
-            except Exception as e:
-                st.warning(f"No se pudo leer historial_alertas.json: {e}")
-        else:
-            st.info("Aún no se ha generado historial_alertas.json (se crea automáticamente cuando vigilante.py envía una alerta).")
+        with tab_telegram_hist:
+            if os.path.exists(ARCHIVO_HISTORIAL_TG):
+                try:
+                    with open(ARCHIVO_HISTORIAL_TG, "r", encoding="utf-8") as f:
+                        hist_tg = json.load(f)
+                    if hist_tg:
+                        for item_tg in hist_tg[:15]:
+                            t_tipo = item_tg.get("tipo", "COMPRA")
+                            borde_c = "#00e676" if t_tipo == "COMPRA" else ("#ff5252" if t_tipo == "VENTA" else "#ffd54f")
+                            etiq_t = "🟢 COMPRA" if t_tipo == "COMPRA" else ("🔴 VENTA" if t_tipo == "VENTA" else "🟡 MOMENTUM")
+                            st.markdown(f"""
+                            <div style="background-color:#1e2129; border-left:5px solid {borde_c}; padding:10px 12px; margin-bottom:8px; border-radius:6px; color:#f0f2f6; font-size:13px;">
+                                <strong>{etiq_t} [{html.escape(str(item_tg.get('intervalo', '')))}] — {item_tg.get('icono', '📌')} {html.escape(str(item_tg.get('nombre', '')))}</strong>
+                                <span style="float:right; opacity:0.75; font-size:12px;">{html.escape(str(item_tg.get('fecha', '')))}</span><br>
+                                💵 Entrada: <code>{item_tg.get('precio')} €</code> &nbsp;|&nbsp;
+                                🛡️ Stop Loss: <code>{item_tg.get('stop_loss')} €</code> ({item_tg.get('pct_sl', 0):+.2f}%)<br>
+                                🧱 Suelo/Techo: <code>{item_tg.get('soporte')} €</code> / <code>{item_tg.get('techo')} €</code> &nbsp;|&nbsp;
+                                🎯 Objetivo: <code>{item_tg.get('objetivo')} €</code> (Ratio <code>1:{item_tg.get('ratio')}</code>)<br>
+                                <small style="opacity:0.85;">📊 {html.escape(str(item_tg.get('motivo', '')))}</small>
+                            </div>
+                            """, unsafe_allow_html=True)
+                    else:
+                        st.info("El historial de Telegram está vacío todavía.")
+                except Exception as e:
+                    st.warning(f"No se pudo leer historial_alertas.json: {e}")
+            else:
+                st.info("Aún no se ha generado historial_alertas.json (se crea automáticamente cuando vigilante.py envía una alerta).")
 
-with placeholders["📉 Gráfica y Plan Operativo"]:
-    st.subheader("📉 Gráfica Técnica y Niveles Suelo / Techo")
-    panel_metricas_placeholder = st.empty()
+    with placeholders["📉 Gráfica y Plan Operativo"]:
+        st.subheader("📉 Gráfica Técnica y Niveles Suelo / Techo")
+        panel_metricas_placeholder = st.empty()
 
-    ticker_grafico_actual = st.session_state.ticker_seleccionado_grafico or TICKERS[0]
-    niveles_guardados_ticker = st.session_state.niveles_manuales.get(ticker_grafico_actual, {"suelo": 0.0, "techo": 0.0})
+        ticker_grafico_actual = st.session_state.ticker_seleccionado_grafico or TICKERS[0]
+        niveles_guardados_ticker = st.session_state.niveles_manuales.get(ticker_grafico_actual, {"suelo": 0.0, "techo": 0.0})
 
-    with st.expander("✏️ Marcar Suelo y Techo Manualmente (y sincronizar)", expanded=False):
-        st.caption("Puedes escribir valores exactos aquí o usar el icono de línea ╱ en la barra superior del gráfico para dibujar directamente sobre las velas.")
-        c_m1, c_m2, c_m3 = st.columns([1, 1, 1])
-        suelo_man_input = c_m1.number_input(
-            f"Suelo manual {ticker_grafico_actual} (€)",
-            min_value=0.0,
-            value=float(niveles_guardados_ticker.get("suelo", 0.0)),
-            step=0.5,
-            format="%.2f"
+        with st.expander("✏️ Marcar Suelo y Techo Manualmente (y sincronizar)", expanded=False):
+            st.caption("Puedes escribir valores exactos aquí o usar el icono de línea ╱ en la barra superior del gráfico para dibujar directamente sobre las velas.")
+            c_m1, c_m2, c_m3 = st.columns([1, 1, 1])
+            suelo_man_input = c_m1.number_input(
+                f"Suelo manual {ticker_grafico_actual} (€)",
+                min_value=0.0,
+                value=float(niveles_guardados_ticker.get("suelo", 0.0)),
+                step=0.5,
+                format="%.2f"
+            )
+            techo_man_input = c_m2.number_input(
+                f"Techo manual {ticker_grafico_actual} (€)",
+                min_value=0.0,
+                value=float(niveles_guardados_ticker.get("techo", 0.0)),
+                step=0.5,
+                format="%.2f"
+            )
+            with c_m3:
+                st.write("")
+                if st.button("💾 Guardar niveles", use_container_width=True):
+                    st.session_state.niveles_manuales[ticker_grafico_actual] = {
+                        "suelo": float(suelo_man_input),
+                        "techo": float(techo_man_input)
+                    }
+                    guardar_cartera_en_disco()
+
+        grafico_placeholder = st.empty()
+
+    with placeholders["📊 Resumen Técnico"]:
+        st.subheader("📊 Resumen Técnico (Pincha en una fila para ver su gráfica)")
+        tabla_placeholder = st.empty()
+
+# ------------------------------------------
+# PESTAÑA 2: GRÁFICAS INDEPENDIENTES SINCRONIZADAS (MÓVIL / PC)
+# ------------------------------------------
+with tab_grafica_dedicada:
+    st.subheader("📈 Visor Técnico Completo (3 Paneles Sincronizados)")
+    st.caption("Haz zoom o arrastra en cualquiera de los 3 gráficos (Cotización, Volumen o RSI) y los otros dos se ajustarán automáticamente a la misma fecha. Haz doble toque para reiniciar el zoom.")
+
+    col_sel_g, col_velas_g = st.columns([2, 1]) if not modo_movil else (st.container(), st.container())
+    with col_sel_g:
+        mapa_t_etq = {catalogo_completo[etq]: etq for etq in seleccionados_etiquetas}
+        ticker_dedicado = st.selectbox(
+            "Activo a analizar en detalle:",
+            options=TICKERS,
+            index=TICKERS.index(st.session_state.ticker_seleccionado_grafico) if st.session_state.ticker_seleccionado_grafico in TICKERS else 0,
+            format_func=lambda t: f"{obtener_icono_activo(t)} {mapa_t_etq.get(t, t)}"
         )
-        techo_man_input = c_m2.number_input(
-            f"Techo manual {ticker_grafico_actual} (€)",
-            min_value=0.0,
-            value=float(niveles_guardados_ticker.get("techo", 0.0)),
-            step=0.5,
-            format="%.2f"
+        if ticker_dedicado != st.session_state.ticker_seleccionado_grafico:
+            st.session_state.ticker_seleccionado_grafico = ticker_dedicado
+
+    with col_velas_g:
+        num_velas_ver = st.selectbox(
+            "Velas visibles:",
+            options=[50, 100, 200, 500],
+            index=1
         )
-        with c_m3:
-            st.write("")
-            if st.button("💾 Guardar niveles", use_container_width=True):
-                st.session_state.niveles_manuales[ticker_grafico_actual] = {
-                    "suelo": float(suelo_man_input),
-                    "techo": float(techo_man_input)
-                }
-                guardar_cartera_en_disco()
 
-    grafico_placeholder = st.empty()
+    grafico_dedicado_placeholder = st.empty()
 
-with placeholders["📊 Resumen Técnico"]:
-    st.subheader("📊 Resumen Técnico (Pincha en una fila para ver su gráfica)")
-    tabla_placeholder = st.empty()
+# ------------------------------------------
+# PESTAÑA 3: CALCULADORA DE INVERSIÓN Y BENEFICIO/PÉRDIDA
+# ------------------------------------------
+with tab_calculadora:
+    st.subheader("🧮 Calculadora de Posición y Beneficio / Pérdida")
+
+    modo_compra = st.radio(
+        "¿Cómo quieres calcular la compra?",
+        ["Por dinero invertido (€)", "Por número de títulos"],
+        horizontal=True
+    )
+
+    c_calc1, c_calc2 = st.columns(2)
+    with c_calc1:
+        precio_compra_calc = st.number_input(
+            "Precio de compra (€)",
+            min_value=0.0001,
+            value=100.00,
+            step=0.50,
+            format="%.4f",
+            key="calc_precio_compra"
+        )
+    with c_calc2:
+        comision_calc = st.number_input(
+            "Comisión total compra + venta (€)",
+            min_value=0.0,
+            value=2.00,
+            step=0.50,
+            format="%.2f",
+            help="En Trade Republic suele ser 1 € por compra + 1 € por venta = 2 €",
+            key="calc_comision"
+        )
+
+    if modo_compra == "Por dinero invertido (€)":
+        capital_invertido_calc = st.number_input(
+            "Dinero invertido (€)",
+            min_value=1.0,
+            value=1000.00,
+            step=50.0,
+            format="%.2f",
+            key="calc_capital"
+        )
+        titulos_calc = capital_invertido_calc / precio_compra_calc if precio_compra_calc > 0 else 0.0
+        titulos_enteros = int(titulos_calc)
+        coste_enteros = titulos_enteros * precio_compra_calc
+        st.info(
+            f"📦 **Títulos comprados (fraccionados):** `{titulos_calc:,.6f}` títulos\n\n"
+            f"🔢 **En títulos enteros:** `{titulos_enteros}` títulos (importe: `{coste_enteros:,.2f} €`, sobrante: `{capital_invertido_calc - coste_enteros:,.2f} €`)"
+        )
+    else:
+        titulos_calc = st.number_input(
+            "Número de títulos",
+            min_value=0.000001,
+            value=10.0,
+            step=1.0,
+            format="%.6f",
+            key="calc_titulos"
+        )
+        capital_invertido_calc = titulos_calc * precio_compra_calc
+        st.info(f"💶 **Capital total invertido (sin comisiones):** `{capital_invertido_calc:,.2f} €`")
+
+    st.divider()
+    st.markdown("#### 🎯 Simulación de Venta")
+
+    precio_venta_calc = st.number_input(
+        "Precio de venta (€)",
+        min_value=0.0001,
+        value=round(precio_compra_calc * 1.05, 4),
+        step=0.50,
+        format="%.4f",
+        key="calc_precio_venta"
+    )
+
+    valor_venta_bruto = titulos_calc * precio_venta_calc
+    beneficio_neto = valor_venta_bruto - capital_invertido_calc - comision_calc
+    rentabilidad_pct = (beneficio_neto / capital_invertido_calc * 100) if capital_invertido_calc > 0 else 0.0
+    precio_breakeven = (capital_invertido_calc + comision_calc) / titulos_calc if titulos_calc > 0 else 0.0
+
+    if modo_movil:
+        r1, r2 = st.columns(2)
+        r1.metric("💰 Valor Venta Bruto", f"{valor_venta_bruto:,.2f} €")
+        r2.metric("⚖️ Break-even (0 €)", f"{precio_breakeven:,.4f} €")
+        st.metric(
+            "📈 Beneficio / Pérdida Neto",
+            f"{beneficio_neto:+,.2f} €",
+            f"{rentabilidad_pct:+.2f} %"
+        )
+    else:
+        r1, r2, r3 = st.columns(3)
+        r1.metric("💰 Valor Venta Bruto", f"{valor_venta_bruto:,.2f} €")
+        r2.metric(
+            "📈 Beneficio / Pérdida Neto",
+            f"{beneficio_neto:+,.2f} €",
+            f"{rentabilidad_pct:+.2f} %"
+        )
+        r3.metric(
+            "⚖️ Precio Break-even (cubrir comisiones)",
+            f"{precio_breakeven:,.4f} €"
+        )
 
 
 # ==========================================
@@ -1208,7 +1359,8 @@ def procesar_y_actualizar(enviar_notificaciones_externas: bool):
             niveles_auto,
             suelo_man_input,
             techo_man_input,
-            modo_movil
+            modo_movil,
+            modo_dedicado=False
         )
         config_plotly = {
             "displayModeBar": True,
@@ -1216,6 +1368,30 @@ def procesar_y_actualizar(enviar_notificaciones_externas: bool):
             "modeBarButtonsToAdd": ["drawline", "drawrect", "eraseshape"]
         }
         grafico_placeholder.plotly_chart(fig, use_container_width=True, config=config_plotly)
+
+        # Renderizar también la gráfica dedicada con las 3 vistas independientes sincronizadas
+        niveles_man_ded = st.session_state.niveles_manuales.get(ticker_actual, {"suelo": 0.0, "techo": 0.0})
+        fig_dedicada = construir_grafico(
+            ticker_actual,
+            df_graf.tail(num_velas_ver),
+            mostrar_bollinger,
+            True,   # Siempre visible RSI en la pestaña dedicada
+            True,   # Siempre visible Volumen en la pestaña dedicada
+            mostrar_senales,
+            mostrar_niveles_auto,
+            niveles_auto,
+            float(niveles_man_ded.get("suelo", 0.0)),
+            float(niveles_man_ded.get("techo", 0.0)),
+            modo_movil,
+            modo_dedicado=True
+        )
+        config_dedicada = {
+            "displayModeBar": True,
+            "scrollZoom": True,
+            "displaylogo": False,
+            "modeBarButtonsToRemove": ["lasso2d", "select2d"]
+        }
+        grafico_dedicado_placeholder.plotly_chart(fig_dedicada, use_container_width=True, config=config_dedicada)
 
 
 if ejecutar:
@@ -1227,184 +1403,182 @@ else:
 
 
 # ==============================================================================
-# MÓDULO DE REGISTRO DE OPERACIONES Y CONTABILIDAD POR USUARIO
+# MÓDULO DE REGISTRO DE OPERACIONES Y CONTABILIDAD POR USUARIO (EN PESTAÑA 1)
 # ==============================================================================
-st.divider()
-st.header("📒 Registro de Transacciones y Balance por Usuario")
+with tab_principal:
+    st.divider()
+    st.header("📒 Registro de Transacciones y Balance por Usuario")
 
-ARCHIVO_OPS = "operaciones_usuarios.json"
-USUARIOS = ["Usuario 1", "Usuario 2", "Pruebas"]
+    ARCHIVO_OPS = "operaciones_usuarios.json"
+    USUARIOS = ["Usuario 1", "Usuario 2", "Pruebas"]
 
+    def cargar_operaciones():
+        if os.path.exists(ARCHIVO_OPS):
+            try:
+                with open(ARCHIVO_OPS, "r", encoding="utf-8") as f:
+                    return json.load(f)
+            except Exception:
+                return []
+        return []
 
-def cargar_operaciones():
-    if os.path.exists(ARCHIVO_OPS):
-        try:
-            with open(ARCHIVO_OPS, "r", encoding="utf-8") as f:
-                return json.load(f)
-        except Exception:
-            return []
-    return []
+    def guardar_operaciones(lista_ops):
+        with open(ARCHIVO_OPS, "w", encoding="utf-8") as f:
+            json.dump(lista_ops, f, indent=2, ensure_ascii=False)
+        subir_a_github(ARCHIVO_OPS, "Actualizar operaciones desde Streamlit")
 
+    if "operaciones" not in st.session_state:
+        st.session_state.operaciones = cargar_operaciones()
 
-def guardar_operaciones(lista_ops):
-    with open(ARCHIVO_OPS, "w", encoding="utf-8") as f:
-        json.dump(lista_ops, f, indent=2, ensure_ascii=False)
-    subir_a_github(ARCHIVO_OPS, "Actualizar operaciones desde Streamlit")
+    col_form, col_sync = st.columns([2, 1]) if not modo_movil else (st.container(), st.container())
 
-
-if "operaciones" not in st.session_state:
-    st.session_state.operaciones = cargar_operaciones()
-
-col_form, col_sync = st.columns([2, 1]) if not modo_movil else (st.container(), st.container())
-
-with col_form:
-    with st.form("form_nueva_operacion", clear_on_submit=True):
-        st.subheader("➕ Registrar nueva transacción")
-        if modo_movil:
-            usuario_op = st.selectbox("Usuario", USUARIOS)
-            tipo_op = st.selectbox("Tipo", ["COMPRA", "VENTA"])
-            fecha_op = st.date_input("Fecha")
-            ticker_op = st.text_input("Ticker (ej. EUNL.DE)", placeholder="EUNL.DE").strip().upper()
-            cantidad_op = st.number_input("Cantidad / Títulos", min_value=0.000001, value=1.0, step=0.1, format="%.6f")
-            precio_op = st.number_input("Precio (€)", min_value=0.0001, value=100.0, step=0.5, format="%.4f")
-            comision_op = st.number_input("Comisión (€)", min_value=0.0, value=1.0, step=0.5, format="%.2f")
-        else:
-            c1, c2, c3 = st.columns(3)
-            usuario_op = c1.selectbox("Usuario", USUARIOS)
-            tipo_op = c2.selectbox("Tipo", ["COMPRA", "VENTA"])
-            fecha_op = c3.date_input("Fecha")
-
-            c4, c5, c6, c7 = st.columns(4)
-            ticker_op = c4.text_input("Ticker (ej. EUNL.DE)", placeholder="EUNL.DE").strip().upper()
-            cantidad_op = c5.number_input("Cantidad / Títulos", min_value=0.000001, value=1.0, step=0.1, format="%.6f")
-            precio_op = c6.number_input("Precio (€)", min_value=0.0001, value=100.0, step=0.5, format="%.4f")
-            comision_op = c7.number_input("Comisión (€)", min_value=0.0, value=1.0, step=0.5, format="%.2f")
-
-        nota_op = st.text_input("Nota opcional (ej. Señal RSI, prueba estratégica...)")
-        enviado = st.form_submit_button("💾 Guardar transacción", use_container_width=True)
-
-        if enviado:
-            if not ticker_op:
-                st.error("Debes indicar el Ticker del activo (por ejemplo: EUNL.DE, APC.DE o BTC-EUR).")
+    with col_form:
+        with st.form("form_nueva_operacion", clear_on_submit=True):
+            st.subheader("➕ Registrar nueva transacción")
+            if modo_movil:
+                usuario_op = st.selectbox("Usuario", USUARIOS)
+                tipo_op = st.selectbox("Tipo", ["COMPRA", "VENTA"])
+                fecha_op = st.date_input("Fecha")
+                ticker_op = st.text_input("Ticker (ej. EUNL.DE)", placeholder="EUNL.DE").strip().upper()
+                cantidad_op = st.number_input("Cantidad / Títulos", min_value=0.000001, value=1.0, step=0.1, format="%.6f")
+                precio_op = st.number_input("Precio (€)", min_value=0.0001, value=100.0, step=0.5, format="%.4f")
+                comision_op = st.number_input("Comisión (€)", min_value=0.0, value=1.0, step=0.5, format="%.2f")
             else:
-                nueva = {
-                    "id": len(st.session_state.operaciones) + 1,
-                    "fecha": str(fecha_op),
-                    "usuario": usuario_op,
-                    "tipo": tipo_op,
-                    "ticker": ticker_op,
-                    "cantidad": float(cantidad_op),
-                    "precio": float(precio_op),
-                    "comision": float(comision_op),
-                    "nota": nota_op
-                }
-                st.session_state.operaciones.append(nueva)
+                c1, c2, c3 = st.columns(3)
+                usuario_op = c1.selectbox("Usuario", USUARIOS)
+                tipo_op = c2.selectbox("Tipo", ["COMPRA", "VENTA"])
+                fecha_op = c3.date_input("Fecha")
+
+                c4, c5, c6, c7 = st.columns(4)
+                ticker_op = c4.text_input("Ticker (ej. EUNL.DE)", placeholder="EUNL.DE").strip().upper()
+                cantidad_op = c5.number_input("Cantidad / Títulos", min_value=0.000001, value=1.0, step=0.1, format="%.6f")
+                precio_op = c6.number_input("Precio (€)", min_value=0.0001, value=100.0, step=0.5, format="%.4f")
+                comision_op = c7.number_input("Comisión (€)", min_value=0.0, value=1.0, step=0.5, format="%.2f")
+
+            nota_op = st.text_input("Nota opcional (ej. Señal RSI, prueba estratégica...)")
+            enviado = st.form_submit_button("💾 Guardar transacción", use_container_width=True)
+
+            if enviado:
+                if not ticker_op:
+                    st.error("Debes indicar el Ticker del activo (por ejemplo: EUNL.DE, APC.DE o BTC-EUR).")
+                else:
+                    nueva = {
+                        "id": len(st.session_state.operaciones) + 1,
+                        "fecha": str(fecha_op),
+                        "usuario": usuario_op,
+                        "tipo": tipo_op,
+                        "ticker": ticker_op,
+                        "cantidad": float(cantidad_op),
+                        "precio": float(precio_op),
+                        "comision": float(comision_op),
+                        "nota": nota_op
+                    }
+                    st.session_state.operaciones.append(nueva)
+                    guardar_operaciones(st.session_state.operaciones)
+                    st.success(f"Operación de {tipo_op} registrada para **{usuario_op}** ({cantidad_op} x {ticker_op} a {precio_op:.2f} €).")
+
+    with col_sync:
+        st.subheader("☁️ Copia de seguridad")
+        st.caption("Descarga o restaura el historial de operaciones.")
+        json_ops_str = json.dumps(st.session_state.operaciones, indent=2, ensure_ascii=False)
+        st.download_button(
+            label="⬇️ Descargar operaciones (.json)",
+            data=json_ops_str,
+            file_name="operaciones_usuarios.json",
+            mime="application/json",
+            use_container_width=True
+        )
+        archivo_subido = st.file_uploader("⬆️ Restaurar operaciones (.json)", type=["json"], key="upload_ops")
+        if archivo_subido is not None:
+            try:
+                datos_restaurados = json.load(archivo_subido)
+                if isinstance(datos_restaurados, list):
+                    st.session_state.operaciones = datos_restaurados
+                    guardar_operaciones(datos_restaurados)
+                    st.success("Historial restaurado correctamente.")
+            except Exception as e:
+                st.error(f"Archivo inválido: {e}")
+
+    if st.session_state.operaciones:
+        df_ops = pd.DataFrame(st.session_state.operaciones)
+
+        tickers_unicos = df_ops["ticker"].unique().tolist()
+        precios_actuales = {}
+        for t in tickers_unicos:
+            try:
+                hist = yf.Ticker(t).history(period="5d")
+                if not hist.empty:
+                    precios_actuales[t] = float(hist["Close"].iloc[-1])
+            except Exception:
+                pass
+
+        resumen_usuarios = []
+        for u in USUARIOS:
+            ops_u = df_ops[df_ops["usuario"] == u]
+            realizado = 0.0
+            latente = 0.0
+            invertido_actual = 0.0
+
+            for t in ops_u["ticker"].unique():
+                ops_t = ops_u[ops_u["ticker"] == t]
+                titulos = 0.0
+                coste_total = 0.0
+
+                for _, row in ops_t.iterrows():
+                    cant = float(row["cantidad"])
+                    prec = float(row["precio"])
+                    com = float(row["comision"])
+                    if row["tipo"] == "COMPRA":
+                        coste_total += (cant * prec) + com
+                        titulos += cant
+                    elif row["tipo"] == "VENTA":
+                        if titulos > 0:
+                            precio_medio = coste_total / titulos
+                            ingreso_neto = (cant * prec) - com
+                            realizado += ingreso_neto - (cant * precio_medio)
+                            coste_total -= cant * precio_medio
+                            titulos = max(0.0, titulos - cant)
+                        else:
+                            realizado += (cant * prec) - com
+
+                if titulos > 0 and t in precios_actuales:
+                    valor_mercado = titulos * precios_actuales[t]
+                    latente += valor_mercado - coste_total
+                    invertido_actual += coste_total
+
+            resumen_usuarios.append({
+                "Usuario": u,
+                "Operaciones": len(ops_u),
+                "Capital Invertido (€)": round(invertido_actual, 2),
+                "P&L Realizado (€)": round(realizado, 2),
+                "P&L Abierto (€)": round(latente, 2),
+                "Balance Total (€)": round(realizado + latente, 2)
+            })
+
+        st.subheader("📊 Resumen de Resultados por Perfil")
+        df_resumen_u = pd.DataFrame(resumen_usuarios)
+        st.dataframe(df_resumen_u, use_container_width=True, hide_index=True)
+
+        st.subheader("📜 Historial Detallado de Transacciones")
+        filtro_u = st.multiselect("Filtrar historial por usuario:", USUARIOS, default=USUARIOS)
+        df_filtrado = df_ops[df_ops["usuario"].isin(filtro_u)].copy()
+        df_filtrado["Total (€)"] = df_filtrado.apply(
+            lambda r: round((r["cantidad"] * r["precio"]) + r["comision"], 2)
+            if r["tipo"] == "COMPRA"
+            else round((r["cantidad"] * r["precio"]) - r["comision"], 2),
+            axis=1
+        )
+        st.dataframe(
+            df_filtrado[["id", "fecha", "usuario", "tipo", "ticker", "cantidad", "precio", "comision", "Total (€)", "nota"]],
+            use_container_width=True,
+            hide_index=True
+        )
+
+        with st.expander("🗑️ Eliminar una operación errónea"):
+            ids_disponibles = df_ops["id"].tolist()
+            id_borrar = st.selectbox("Selecciona el ID de la operación a eliminar:", ids_disponibles)
+            if st.button("Eliminar operación seleccionada"):
+                st.session_state.operaciones = [op for op in st.session_state.operaciones if op["id"] != id_borrar]
                 guardar_operaciones(st.session_state.operaciones)
-                st.success(f"Operación de {tipo_op} registrada para **{usuario_op}** ({cantidad_op} x {ticker_op} a {precio_op:.2f} €).")
-
-with col_sync:
-    st.subheader("☁️ Copia de seguridad")
-    st.caption("Descarga o restaura el historial de operaciones.")
-    json_ops_str = json.dumps(st.session_state.operaciones, indent=2, ensure_ascii=False)
-    st.download_button(
-        label="⬇️ Descargar operaciones (.json)",
-        data=json_ops_str,
-        file_name="operaciones_usuarios.json",
-        mime="application/json",
-        use_container_width=True
-    )
-    archivo_subido = st.file_uploader("⬆️ Restaurar operaciones (.json)", type=["json"], key="upload_ops")
-    if archivo_subido is not None:
-        try:
-            datos_restaurados = json.load(archivo_subido)
-            if isinstance(datos_restaurados, list):
-                st.session_state.operaciones = datos_restaurados
-                guardar_operaciones(datos_restaurados)
-                st.success("Historial restaurado correctamente.")
-        except Exception as e:
-            st.error(f"Archivo inválido: {e}")
-
-if st.session_state.operaciones:
-    df_ops = pd.DataFrame(st.session_state.operaciones)
-
-    tickers_unicos = df_ops["ticker"].unique().tolist()
-    precios_actuales = {}
-    for t in tickers_unicos:
-        try:
-            hist = yf.Ticker(t).history(period="5d")
-            if not hist.empty:
-                precios_actuales[t] = float(hist["Close"].iloc[-1])
-        except Exception:
-            pass
-
-    resumen_usuarios = []
-    for u in USUARIOS:
-        ops_u = df_ops[df_ops["usuario"] == u]
-        realizado = 0.0
-        latente = 0.0
-        invertido_actual = 0.0
-
-        for t in ops_u["ticker"].unique():
-            ops_t = ops_u[ops_u["ticker"] == t]
-            titulos = 0.0
-            coste_total = 0.0
-
-            for _, row in ops_t.iterrows():
-                cant = float(row["cantidad"])
-                prec = float(row["precio"])
-                com = float(row["comision"])
-                if row["tipo"] == "COMPRA":
-                    coste_total += (cant * prec) + com
-                    titulos += cant
-                elif row["tipo"] == "VENTA":
-                    if titulos > 0:
-                        precio_medio = coste_total / titulos
-                        ingreso_neto = (cant * prec) - com
-                        realizado += ingreso_neto - (cant * precio_medio)
-                        coste_total -= cant * precio_medio
-                        titulos = max(0.0, titulos - cant)
-                    else:
-                        realizado += (cant * prec) - com
-
-            if titulos > 0 and t in precios_actuales:
-                valor_mercado = titulos * precios_actuales[t]
-                latente += valor_mercado - coste_total
-                invertido_actual += coste_total
-
-        resumen_usuarios.append({
-            "Usuario": u,
-            "Operaciones": len(ops_u),
-            "Capital Invertido (€)": round(invertido_actual, 2),
-            "P&L Realizado (€)": round(realizado, 2),
-            "P&L Abierto (€)": round(latente, 2),
-            "Balance Total (€)": round(realizado + latente, 2)
-        })
-
-    st.subheader("📊 Resumen de Resultados por Perfil")
-    df_resumen_u = pd.DataFrame(resumen_usuarios)
-    st.dataframe(df_resumen_u, use_container_width=True, hide_index=True)
-
-    st.subheader("📜 Historial Detallado de Transacciones")
-    filtro_u = st.multiselect("Filtrar historial por usuario:", USUARIOS, default=USUARIOS)
-    df_filtrado = df_ops[df_ops["usuario"].isin(filtro_u)].copy()
-    df_filtrado["Total (€)"] = df_filtrado.apply(
-        lambda r: round((r["cantidad"] * r["precio"]) + r["comision"], 2)
-        if r["tipo"] == "COMPRA"
-        else round((r["cantidad"] * r["precio"]) - r["comision"], 2),
-        axis=1
-    )
-    st.dataframe(
-        df_filtrado[["id", "fecha", "usuario", "tipo", "ticker", "cantidad", "precio", "comision", "Total (€)", "nota"]],
-        use_container_width=True,
-        hide_index=True
-    )
-
-    with st.expander("🗑️ Eliminar una operación errónea"):
-        ids_disponibles = df_ops["id"].tolist()
-        id_borrar = st.selectbox("Selecciona el ID de la operación a eliminar:", ids_disponibles)
-        if st.button("Eliminar operación seleccionada"):
-            st.session_state.operaciones = [op for op in st.session_state.operaciones if op["id"] != id_borrar]
-            guardar_operaciones(st.session_state.operaciones)
-            st.rerun()
-else:
-    st.info("Aún no hay transacciones registradas. Usa el formulario superior para añadir la primera compra o venta.")
+                st.rerun()
+    else:
+        st.info("Aún no hay transacciones registradas. Usa el formulario superior para añadir la primera compra o venta.")
