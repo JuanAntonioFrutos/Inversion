@@ -1,5 +1,23 @@
 [
   {
+    "fecha": "02/12/2026 09:55",
+    "hora_vela": "2026-12-02 10:40",
+    "icono": "🌍",
+    "ticker": "EUNL.DE",
+    "nombre": "EUNL.DE (iShares Core MSCI World EUR)",
+    "intervalo": "5 MIN",
+    "tipo": "MOMENTUM",
+    "precio": 129.85,
+    "stop_loss": 129.35,
+    "soporte": 129.74,
+    "techo": 129.97,
+    "objetivo": 131.14,
+    "pct_sl": -0.38,
+    "pct_tp": 1.0,
+    "ratio": 2.0,
+    "motivo": "Cruce RSI 50 (45.7→53.8) > SMA20 (129.84 €)"
+  },
+  {
     "fecha": "02/12/2026 09:35",
     "hora_vela": "2026-12-02 10:20",
     "icono": "🌍",
@@ -880,23 +898,5 @@
     "pct_tp": 1.0,
     "ratio": 2.0,
     "motivo": "Rebote en BB Inf (55672.80 €) + RSI 26.0 + Vol. alto"
-  },
-  {
-    "fecha": "01/12/2026 19:45",
-    "hora_vela": "2026-12-01 20:15",
-    "icono": "🇩🇪",
-    "ticker": "BY6.F",
-    "nombre": "BY6.F (BYD CO LTD-H - EUR (GF))",
-    "intervalo": "15 MIN",
-    "tipo": "MOMENTUM",
-    "precio": 7.05,
-    "stop_loss": 6.97,
-    "soporte": 6.99,
-    "techo": 7.15,
-    "objetivo": 7.22,
-    "pct_sl": -1.18,
-    "pct_tp": 2.35,
-    "ratio": 2.0,
-    "motivo": "Cruce RSI 50 (43.8→57.0) > SMA20 (7.04 €)"
   }
 ]
