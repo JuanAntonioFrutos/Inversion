@@ -1,5 +1,23 @@
 [
   {
+    "fecha": "02/12/2026 09:31",
+    "hora_vela": "2026-12-02 10:15",
+    "icono": "🌍",
+    "ticker": "EUNL.DE",
+    "nombre": "EUNL.DE (iShares Core MSCI World EUR)",
+    "intervalo": "5 MIN",
+    "tipo": "MOMENTUM",
+    "precio": 129.93,
+    "stop_loss": 129.35,
+    "soporte": 129.74,
+    "techo": 130.05,
+    "objetivo": 131.23,
+    "pct_sl": -0.45,
+    "pct_tp": 1.0,
+    "ratio": 2.0,
+    "motivo": "Cruce RSI 50 (43.1→53.5) > SMA20 (129.86 €)"
+  },
+  {
     "fecha": "02/12/2026 08:55",
     "hora_vela": "2026-12-02 09:20",
     "icono": "🇩🇪",
@@ -880,23 +898,5 @@
     "pct_tp": 2.35,
     "ratio": 2.0,
     "motivo": "Cruce RSI 50 (48.8→57.4) > SMA20 (7.03 €)"
-  },
-  {
-    "fecha": "01/12/2026 19:45",
-    "hora_vela": "2026-12-01 19:45",
-    "icono": "₿",
-    "ticker": "BTC-EUR",
-    "nombre": "BTC-EUR (Bitcoin EUR)",
-    "intervalo": "15 MIN",
-    "tipo": "MOMENTUM",
-    "precio": 55872.52,
-    "stop_loss": 55333.5,
-    "soporte": 55500.0,
-    "techo": 56203.11,
-    "objetivo": 56950.56,
-    "pct_sl": -0.96,
-    "pct_tp": 1.93,
-    "ratio": 2.0,
-    "motivo": "Cruce RSI 50 (46.1→50.8) > SMA20 (55859.64 €)"
   }
 ]
