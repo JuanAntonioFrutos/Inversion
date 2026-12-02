@@ -1,5 +1,23 @@
 [
   {
+    "fecha": "02/12/2026 16:10",
+    "hora_vela": "2026-12-02 16:50",
+    "icono": "🇩🇪",
+    "ticker": "BY6.F",
+    "nombre": "BY6.F (BYD CO LTD-H - EUR (GF))",
+    "intervalo": "5 MIN",
+    "tipo": "MOMENTUM",
+    "precio": 6.65,
+    "stop_loss": 6.58,
+    "soporte": 6.6,
+    "techo": 6.71,
+    "objetivo": 6.78,
+    "pct_sl": -0.99,
+    "pct_tp": 1.98,
+    "ratio": 2.0,
+    "motivo": "Cruce RSI 50 (33.6→54.6) > SMA20 (6.64 €)"
+  },
+  {
     "fecha": "02/12/2026 16:05",
     "hora_vela": "2026-12-02 16:05",
     "icono": "₿",
@@ -880,23 +898,5 @@
     "pct_tp": 1.67,
     "ratio": 2.0,
     "motivo": "Cruce RSI 50 (45.8→69.4) > SMA20 (129.68 €)"
-  },
-  {
-    "fecha": "02/12/2026 10:05",
-    "hora_vela": "2026-12-02 10:00",
-    "icono": "🇩🇪",
-    "ticker": "IBE1.DE",
-    "nombre": "IBE1.DE (IBERDROLA SA - EUR (GY))",
-    "intervalo": "1 HORA",
-    "tipo": "MOMENTUM",
-    "precio": 23.48,
-    "stop_loss": 23.14,
-    "soporte": 23.21,
-    "techo": 23.69,
-    "objetivo": 24.16,
-    "pct_sl": -1.45,
-    "pct_tp": 2.89,
-    "ratio": 2.0,
-    "motivo": "Cruce RSI 50 (48.9→56.5) > SMA20 (23.45 €)"
   }
 ]
