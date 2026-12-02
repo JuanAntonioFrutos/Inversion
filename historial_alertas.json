@@ -1,5 +1,23 @@
 [
   {
+    "fecha": "02/12/2026 20:25",
+    "hora_vela": "2026-12-02 21:05",
+    "icono": "🇩🇪",
+    "ticker": "BY6.F",
+    "nombre": "BY6.F (BYD CO LTD-H - EUR (GF))",
+    "intervalo": "5 MIN",
+    "tipo": "MOMENTUM",
+    "precio": 6.66,
+    "stop_loss": 6.58,
+    "soporte": 6.6,
+    "techo": 6.68,
+    "objetivo": 6.81,
+    "pct_sl": -1.15,
+    "pct_tp": 2.31,
+    "ratio": 2.0,
+    "motivo": "Cruce RSI 50 (44.9→54.6) > SMA20 (6.64 €)"
+  },
+  {
     "fecha": "02/12/2026 19:40",
     "hora_vela": "2026-12-02 19:25",
     "icono": "₿",
@@ -880,23 +898,5 @@
     "pct_tp": 2.07,
     "ratio": 2.0,
     "motivo": "Cruce RSI 50 (43.2→52.0) > SMA20 (55112.45 €)"
-  },
-  {
-    "fecha": "02/12/2026 12:31",
-    "hora_vela": "2026-12-02 13:15",
-    "icono": "🍏",
-    "ticker": "APC.DE",
-    "nombre": "APC.DE (Apple Inc. - EUR)",
-    "intervalo": "5 MIN",
-    "tipo": "MOMENTUM",
-    "precio": 325.85,
-    "stop_loss": 324.47,
-    "soporte": 325.45,
-    "techo": 326.35,
-    "objetivo": 329.11,
-    "pct_sl": -0.42,
-    "pct_tp": 1.0,
-    "ratio": 2.0,
-    "motivo": "Cruce RSI 50 (45.8→54.7) > SMA20 (325.80 €)"
   }
 ]
