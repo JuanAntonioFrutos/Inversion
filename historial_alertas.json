@@ -1,5 +1,23 @@
 [
   {
+    "fecha": "02/12/2026 00:35",
+    "hora_vela": "2026-12-02 00:15",
+    "icono": "₿",
+    "ticker": "BTC-EUR",
+    "nombre": "BTC-EUR (Bitcoin EUR)",
+    "intervalo": "5 MIN",
+    "tipo": "MOMENTUM",
+    "precio": 54995.96,
+    "stop_loss": 54621.34,
+    "soporte": 54785.7,
+    "techo": 55187.17,
+    "objetivo": 55745.2,
+    "pct_sl": -0.68,
+    "pct_tp": 1.36,
+    "ratio": 2.0,
+    "motivo": "Cruce RSI 50 (42.8→51.3) > SMA20 (54958.90 €)"
+  },
+  {
     "fecha": "02/12/2026 00:25",
     "hora_vela": "2026-12-02 00:15",
     "icono": "₿",
@@ -880,23 +898,5 @@
     "pct_tp": 4.17,
     "ratio": 2.0,
     "motivo": "Cruce RSI 50 (46.6→61.5) > SMA20 (7.11 €)"
-  },
-  {
-    "fecha": "01/12/2026 13:55",
-    "hora_vela": "2026-12-01 14:40",
-    "icono": "🇩🇪",
-    "ticker": "BY6.F",
-    "nombre": "BY6.F (BYD CO LTD-H - EUR (GF))",
-    "intervalo": "5 MIN",
-    "tipo": "MOMENTUM",
-    "precio": 7.15,
-    "stop_loss": 7.05,
-    "soporte": 7.07,
-    "techo": 7.15,
-    "objetivo": 7.35,
-    "pct_sl": -1.39,
-    "pct_tp": 2.78,
-    "ratio": 2.0,
-    "motivo": "Cruce RSI 50 (38.5→53.0) > SMA20 (7.13 €)"
   }
 ]
