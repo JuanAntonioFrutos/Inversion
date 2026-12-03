@@ -983,8 +983,8 @@ with tab_principal:
         if idx > 0:
             st.divider()
         placeholders[nombre_bloque] = st.container()
-
-   with placeholders["🔔 Alertas Detectadas"]:
+    
+    with placeholders["🔔 Alertas Detectadas"]:
         # Filtros compartidos para Escaneo en Vivo e Historial de Telegram
         if modo_movil:
             filtro_ticker_alertas = st.multiselect(
