@@ -1,5 +1,23 @@
 [
   {
+    "fecha": "03/12/2026 19:25",
+    "hora_vela": "2026-12-03 20:05",
+    "icono": "🇩🇪",
+    "ticker": "BY6.F",
+    "nombre": "BY6.F (BYD CO LTD-H - EUR (GF))",
+    "intervalo": "5 MIN",
+    "tipo": "MOMENTUM",
+    "precio": 6.6,
+    "stop_loss": 6.51,
+    "soporte": 6.53,
+    "techo": 6.61,
+    "objetivo": 6.77,
+    "pct_sl": -1.31,
+    "pct_tp": 2.62,
+    "ratio": 2.0,
+    "motivo": "Cruce RSI 50 (49.6→53.2) > SMA20 (6.57 €)"
+  },
+  {
     "fecha": "03/12/2026 18:15",
     "hora_vela": "2026-12-03 18:55",
     "icono": "🇩🇪",
@@ -880,23 +898,5 @@
     "pct_tp": 14.05,
     "ratio": 11.7,
     "motivo": "Rebote en BB Inf (48819.43 €) + RSI 10.8 + Vol. alto"
-  },
-  {
-    "fecha": "03/12/2026 11:25",
-    "hora_vela": "2026-12-03 12:05",
-    "icono": "🇩🇪",
-    "ticker": "BY6.F",
-    "nombre": "BY6.F (BYD CO LTD-H - EUR (GF))",
-    "intervalo": "5 MIN",
-    "tipo": "MOMENTUM",
-    "precio": 6.66,
-    "stop_loss": 6.58,
-    "soporte": 6.6,
-    "techo": 6.66,
-    "objetivo": 6.83,
-    "pct_sl": -1.24,
-    "pct_tp": 2.49,
-    "ratio": 2.0,
-    "motivo": "Cruce RSI 50 (45.6→55.3) > SMA20 (6.64 €)"
   }
 ]
