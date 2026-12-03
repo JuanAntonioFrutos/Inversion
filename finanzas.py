@@ -1604,7 +1604,7 @@ with col_form:
                         f"`{titulos_finales:.6f}` títulos de **{ticker_op}** a `{precio_op:.2f} €` "
                         f"(Importe: `{titulos_finales * precio_op:.2f} €`)."
                     )
-
+    
     with col_sync:
         st.subheader("☁️ Copia de seguridad")
         st.caption("Descarga o restaura el historial de operaciones.")
