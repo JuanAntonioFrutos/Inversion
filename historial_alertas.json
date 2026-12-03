@@ -1,5 +1,23 @@
 [
   {
+    "fecha": "03/12/2026 16:05",
+    "hora_vela": "2026-12-03 16:00",
+    "icono": "₿",
+    "ticker": "BTC-EUR",
+    "nombre": "BTC-EUR (Bitcoin EUR)",
+    "intervalo": "15 MIN",
+    "tipo": "VENTA",
+    "precio": 50769.96,
+    "stop_loss": 50922.27,
+    "soporte": 46888.0,
+    "techo": 50769.96,
+    "objetivo": 46888.0,
+    "pct_sl": 0.3,
+    "pct_tp": -7.65,
+    "ratio": 15.3,
+    "motivo": "Techo BB Sup (50668.50 €) + RSI 81.8 + Vol. alto"
+  },
+  {
     "fecha": "03/12/2026 15:55",
     "hora_vela": "2026-12-03 16:30",
     "icono": "🇩🇪",
@@ -880,23 +898,5 @@
     "pct_tp": 11.36,
     "ratio": 7.8,
     "motivo": "Rebote en BB Inf (49655.62 €) + RSI 3.2 + Vol. alto"
-  },
-  {
-    "fecha": "03/12/2026 09:55",
-    "hora_vela": "2026-12-03 09:50",
-    "icono": "₿",
-    "ticker": "BTC-EUR",
-    "nombre": "BTC-EUR (Bitcoin EUR)",
-    "intervalo": "5 MIN",
-    "tipo": "COMPRA",
-    "precio": 48654.43,
-    "stop_loss": 48036.6,
-    "soporte": 48181.15,
-    "techo": 52101.56,
-    "objetivo": 52101.56,
-    "pct_sl": -1.27,
-    "pct_tp": 7.08,
-    "ratio": 5.6,
-    "motivo": "Rebote en BB Inf (49295.74 €) + RSI 6.3 + Vol. alto"
   }
 ]
