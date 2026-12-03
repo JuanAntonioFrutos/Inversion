@@ -1,5 +1,23 @@
 [
   {
+    "fecha": "03/12/2026 08:40",
+    "hora_vela": "2026-12-03 09:15",
+    "icono": "🌍",
+    "ticker": "EUNL.DE",
+    "nombre": "EUNL.DE (iShares Core MSCI World EUR)",
+    "intervalo": "15 MIN",
+    "tipo": "VENTA",
+    "precio": 130.93,
+    "stop_loss": 131.39,
+    "soporte": 129.96,
+    "techo": 131.0,
+    "objetivo": 129.62,
+    "pct_sl": 0.35,
+    "pct_tp": -1.0,
+    "ratio": 2.0,
+    "motivo": "Techo BB Sup (130.91 €) + RSI 60.3 + Vol. alto"
+  },
+  {
     "fecha": "03/12/2026 08:35",
     "hora_vela": "2026-12-03 08:00",
     "icono": "₿",
@@ -880,23 +898,5 @@
     "pct_tp": -1.18,
     "ratio": 2.4,
     "motivo": "Techo BB Sup (23.68 €) + RSI 79.1 + Vol. alto"
-  },
-  {
-    "fecha": "02/12/2026 16:45",
-    "hora_vela": "2026-12-02 17:25",
-    "icono": "🌍",
-    "ticker": "EUNL.DE",
-    "nombre": "EUNL.DE (iShares Core MSCI World EUR)",
-    "intervalo": "5 MIN",
-    "tipo": "MOMENTUM",
-    "precio": 130.5,
-    "stop_loss": 129.73,
-    "soporte": 130.12,
-    "techo": 130.76,
-    "objetivo": 132.04,
-    "pct_sl": -0.59,
-    "pct_tp": 1.18,
-    "ratio": 2.0,
-    "motivo": "Cruce RSI 50 (47.3→57.7) > SMA20 (130.44 €)"
   }
 ]
