@@ -984,39 +984,91 @@ with tab_principal:
             st.divider()
         placeholders[nombre_bloque] = st.container()
 
-    with placeholders["🔔 Alertas Detectadas"]:
+   with placeholders["🔔 Alertas Detectadas"]:
+        # Filtros compartidos para Escaneo en Vivo e Historial de Telegram
+        if modo_movil:
+            filtro_ticker_alertas = st.multiselect(
+                "Filtrar por activo(s)",
+                options=TICKERS,
+                default=[],
+                placeholder="Todos los activos..."
+            )
+            filtro_tipo_alertas = st.selectbox(
+                "Tipo de señal",
+                options=["Todas las señales", "🟢 Solo Compras", "🔴 Solo Ventas", "🟡 Solo Momentum (RSI 50)"],
+                index=0
+            )
+        else:
+            col_filtro_act, col_filtro_tipo = st.columns([2, 1])
+            with col_filtro_act:
+                filtro_ticker_alertas = st.multiselect(
+                    "Filtrar alertas por activo(s) (vacío = mostrar todos los vigilados)",
+                    options=TICKERS,
+                    default=[],
+                    placeholder="Selecciona uno o varios tickers para filtrar..."
+                )
+            with col_filtro_tipo:
+                filtro_tipo_alertas = st.selectbox(
+                    "Filtrar por tipo de señal",
+                    options=["Todas las señales", "🟢 Solo Compras", "🔴 Solo Ventas", "🟡 Solo Momentum (RSI 50)"],
+                    index=0
+                )
+
         tab_escaneo, tab_telegram_hist = st.tabs(["🔎 Escaneo en Vivo (Web)", "📲 Historial Enviado a Telegram"])
 
         with tab_escaneo:
             header_alertas_placeholder = st.empty()
-            if modo_movil:
-                filtro_ticker_alertas = st.multiselect(
-                    "Filtrar por activo(s)",
-                    options=TICKERS,
-                    default=[],
-                    placeholder="Todos los activos..."
-                )
-                filtro_tipo_alertas = st.selectbox(
-                    "Tipo de señal",
-                    options=["Todas las señales", "🟢 Solo Compras", "🔴 Solo Ventas", "🟡 Solo Momentum (RSI 50)"],
-                    index=0
-                )
-            else:
-                col_filtro_act, col_filtro_tipo = st.columns([2, 1])
-                with col_filtro_act:
-                    filtro_ticker_alertas = st.multiselect(
-                        "Filtrar alertas por activo(s) (vacío = mostrar todos los vigilados)",
-                        options=TICKERS,
-                        default=[],
-                        placeholder="Selecciona uno o varios tickers para filtrar..."
-                    )
-                with col_filtro_tipo:
-                    filtro_tipo_alertas = st.selectbox(
-                        "Filtrar por tipo de señal",
-                        options=["Todas las señales", "🟢 Solo Compras", "🔴 Solo Ventas", "🟡 Solo Momentum (RSI 50)"],
-                        index=0
-                    )
             alertas_placeholder = st.empty()
+
+        with tab_telegram_hist:
+            if os.path.exists(ARCHIVO_HISTORIAL_TG):
+                try:
+                    with open(ARCHIVO_HISTORIAL_TG, "r", encoding="utf-8") as f:
+                        hist_tg = json.load(f)
+
+                    if hist_tg:
+                        # Aplicar los mismos filtros de activo y tipo de señal al historial de Telegram
+                        hist_tg_filtrado = hist_tg
+                        if filtro_ticker_alertas:
+                            hist_tg_filtrado = [
+                                item for item in hist_tg_filtrado
+                                if item.get("ticker") in filtro_ticker_alertas
+                                or any(t in str(item.get("nombre", "")) for t in filtro_ticker_alertas)
+                            ]
+
+                        if filtro_tipo_alertas == "🟢 Solo Compras":
+                            hist_tg_filtrado = [item for item in hist_tg_filtrado if item.get("tipo") == "COMPRA"]
+                        elif filtro_tipo_alertas == "🔴 Solo Ventas":
+                            hist_tg_filtrado = [item for item in hist_tg_filtrado if item.get("tipo") == "VENTA"]
+                        elif filtro_tipo_alertas == "🟡 Solo Momentum (RSI 50)":
+                            hist_tg_filtrado = [item for item in hist_tg_filtrado if item.get("tipo") == "MOMENTUM"]
+
+                        st.caption(f"Mostrando {len(hist_tg_filtrado)} de {len(hist_tg)} alertas enviadas a Telegram")
+
+                        if not hist_tg_filtrado:
+                            st.info("No hay alertas en el historial de Telegram que coincidan con los filtros seleccionados.")
+                        else:
+                            for item_tg in hist_tg_filtrado[:25]:
+                                t_tipo = item_tg.get("tipo", "COMPRA")
+                                borde_c = "#00e676" if t_tipo == "COMPRA" else ("#ff5252" if t_tipo == "VENTA" else "#ffd54f")
+                                etiq_t = "🟢 COMPRA" if t_tipo == "COMPRA" else ("🔴 VENTA" if t_tipo == "VENTA" else "🟡 MOMENTUM")
+                                st.markdown(f"""
+                                <div style="background-color:#1e2129; border-left:5px solid {borde_c}; padding:10px 12px; margin-bottom:8px; border-radius:6px; color:#f0f2f6; font-size:13px;">
+                                    <strong>{etiq_t} [{html.escape(str(item_tg.get('intervalo', '')))}] — {item_tg.get('icono', '📌')} {html.escape(str(item_tg.get('nombre', '')))}</strong>
+                                    <span style="float:right; opacity:0.75; font-size:12px;">{html.escape(str(item_tg.get('fecha', '')))}</span><br>
+                                    💵 Entrada: <code>{item_tg.get('precio')} €</code> &nbsp;|&nbsp;
+                                    🛡️ Stop Loss: <code>{item_tg.get('stop_loss')} €</code> ({item_tg.get('pct_sl', 0):+.2f}%)<br>
+                                    🧱 Suelo/Techo: <code>{item_tg.get('soporte')} €</code> / <code>{item_tg.get('techo')} €</code> &nbsp;|&nbsp;
+                                    🎯 Objetivo: <code>{item_tg.get('objetivo')} €</code> (Ratio <code>1:{item_tg.get('ratio')}</code>)<br>
+                                    <small style="opacity:0.85;">📊 {html.escape(str(item_tg.get('motivo', '')))}</small>
+                                </div>
+                                """, unsafe_allow_html=True)
+                    else:
+                        st.info("El historial de Telegram está vacío todavía.")
+                except Exception as e:
+                    st.warning(f"No se pudo leer historial_alertas.json: {e}")
+            else:
+                st.info("Aún no se ha generado historial_alertas.json (se crea automáticamente cuando vigilante.py envía una alerta).")
 
         with tab_telegram_hist:
             if os.path.exists(ARCHIVO_HISTORIAL_TG):
