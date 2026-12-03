@@ -1538,7 +1538,7 @@ with tab_principal:
 
     col_form, col_sync = st.columns([2, 1]) if not modo_movil else (st.container(), st.container())
 
-with col_form:
+    with col_form:
         st.subheader("➕ Registrar nueva transacción")
         modo_registro = st.radio(
             "Introducir operación por:",
@@ -1604,6 +1604,8 @@ with col_form:
                         f"`{titulos_finales:.6f}` títulos de **{ticker_op}** a `{precio_op:.2f} €` "
                         f"(Importe: `{titulos_finales * precio_op:.2f} €`)."
                     )
+    
+    
     
     with col_sync:
         st.subheader("☁️ Copia de seguridad")
