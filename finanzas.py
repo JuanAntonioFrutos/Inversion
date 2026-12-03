@@ -507,6 +507,39 @@ with st.sidebar:
 
 
 # ==========================================
+# FUNCIÓN FISCAL IRPF ESPAÑA (BASE DEL AHORRO)
+# ==========================================
+def calcular_irpf_espana(beneficio_neto: float) -> tuple[float, float]:
+    """Calcula el impuesto progresivo de la base del ahorro en España."""
+    if beneficio_neto <= 0:
+        return 0.0, 0.0
+
+    tramos = [
+        (6000.0, 0.19),
+        (50000.0, 0.21),
+        (200000.0, 0.23),
+        (300000.0, 0.27),
+        (float("inf"), 0.30),
+    ]
+
+    impuesto = 0.0
+    limite_anterior = 0.0
+    restante = beneficio_neto
+
+    for limite_superior, tipo in tramos:
+        ancho_tramo = limite_superior - limite_anterior
+        base_en_tramo = min(restante, ancho_tramo)
+        impuesto += base_en_tramo * tipo
+        restante -= base_en_tramo
+        limite_anterior = limite_superior
+        if restante <= 0:
+            break
+
+    tipo_efectivo = (impuesto / beneficio_neto) * 100
+    return impuesto, tipo_efectivo
+
+
+# ==========================================
 # DESPLEGABLE EDUCATIVO DE ESTRATEGIA
 # ==========================================
 def renderizar_guia_estrategia(exigir_bb_media: bool, ver_momentum: bool, intervalo: str):
@@ -1142,43 +1175,92 @@ with tab_calculadora:
         st.info(f"💶 **Capital total invertido (sin comisiones):** `{capital_invertido_calc:,.2f} €`")
 
     st.divider()
-    st.markdown("#### 🎯 Simulación de Venta")
+    st.markdown("#### 🎯 Simulación de Venta e Impuestos")
 
-    precio_venta_calc = st.number_input(
-        "Precio de venta (€)",
-        min_value=0.0001,
-        value=round(precio_compra_calc * 1.05, 4),
-        step=0.50,
-        format="%.4f",
-        key="calc_precio_venta"
-    )
+    col_v1, col_v2 = st.columns([2, 1]) if not modo_movil else (st.container(), st.container())
+    with col_v1:
+        precio_venta_calc = st.number_input(
+            "Precio de venta (€)",
+            min_value=0.0001,
+            value=round(precio_compra_calc * 1.05, 4),
+            step=0.50,
+            format="%.4f",
+            key="calc_precio_venta"
+        )
+    with col_v2:
+        st.write("")
+        aplicar_impuestos_es = st.toggle(
+            "🇪🇸 Descontar IRPF España",
+            value=True,
+            help="Calcula el impuesto marginal teniendo en cuenta tus ganancias o pérdidas netas acumuladas en el año."
+        )
+
+    ganancia_previa_anual = 0.0
+    if aplicar_impuestos_es:
+        ganancia_previa_anual = st.number_input(
+            "Ganancias/pérdidas netas previas este año (€)",
+            value=0.0,
+            step=500.0,
+            format="%.2f",
+            help="Pon en positivo lo que ya llevas ganado este año (para saltar de tramo si superas 6.000 €) o en negativo si arrastras pérdidas que compensan esta ganancia.",
+            key="calc_previa_anual"
+        )
 
     valor_venta_bruto = titulos_calc * precio_venta_calc
-    beneficio_neto = valor_venta_bruto - capital_invertido_calc - comision_calc
-    rentabilidad_pct = (beneficio_neto / capital_invertido_calc * 100) if capital_invertido_calc > 0 else 0.0
+    beneficio_antes_imp = valor_venta_bruto - capital_invertido_calc - comision_calc
+
+    if aplicar_impuestos_es:
+        base_antes = max(0.0, ganancia_previa_anual)
+        base_despues = max(0.0, ganancia_previa_anual + beneficio_antes_imp)
+        imp_antes, _ = calcular_irpf_espana(base_antes)
+        imp_despues, _ = calcular_irpf_espana(base_despues)
+        impuesto_es = max(0.0, imp_despues - imp_antes)
+        tipo_efectivo_es = (impuesto_es / beneficio_antes_imp * 100) if beneficio_antes_imp > 0 else 0.0
+    else:
+        impuesto_es, tipo_efectivo_es = 0.0, 0.0
+
+    beneficio_final = beneficio_antes_imp - impuesto_es
+    rentabilidad_pct = (beneficio_final / capital_invertido_calc * 100) if capital_invertido_calc > 0 else 0.0
     precio_breakeven = (capital_invertido_calc + comision_calc) / titulos_calc if titulos_calc > 0 else 0.0
 
     if modo_movil:
         r1, r2 = st.columns(2)
         r1.metric("💰 Valor Venta Bruto", f"{valor_venta_bruto:,.2f} €")
         r2.metric("⚖️ Break-even (0 €)", f"{precio_breakeven:,.4f} €")
+
+        r3, r4 = st.columns(2)
+        r3.metric(
+            "📊 Beneficio antes IRPF",
+            f"{beneficio_antes_imp:+,.2f} €"
+        )
+        r4.metric(
+            "🏛️ Impuestos IRPF (ES)",
+            f"-{impuesto_es:,.2f} €" if aplicar_impuestos_es else "0,00 €",
+            f"Tipo medio: {tipo_efectivo_es:.1f}%" if aplicar_impuestos_es and impuesto_es > 0 else "No aplicado",
+            delta_color="off"
+        )
+
         st.metric(
-            "📈 Beneficio / Pérdida Neto",
-            f"{beneficio_neto:+,.2f} €",
-            f"{rentabilidad_pct:+.2f} %"
+            "✅ Beneficio / Pérdida Limpio en Cuenta",
+            f"{beneficio_final:+,.2f} €",
+            f"{rentabilidad_pct:+.2f} % neto"
         )
     else:
-        r1, r2, r3 = st.columns(3)
+        r1, r2, r3, r4 = st.columns(4)
         r1.metric("💰 Valor Venta Bruto", f"{valor_venta_bruto:,.2f} €")
-        r2.metric(
-            "📈 Beneficio / Pérdida Neto",
-            f"{beneficio_neto:+,.2f} €",
-            f"{rentabilidad_pct:+.2f} %"
-        )
+        r2.metric("📊 Beneficio antes IRPF", f"{beneficio_antes_imp:+,.2f} €")
         r3.metric(
-            "⚖️ Precio Break-even (cubrir comisiones)",
-            f"{precio_breakeven:,.4f} €"
+            "🏛️ Impuestos IRPF (ES)",
+            f"-{impuesto_es:,.2f} €" if aplicar_impuestos_es else "0,00 €",
+            f"Tipo medio: {tipo_efectivo_es:.1f}%" if aplicar_impuestos_es and impuesto_es > 0 else "Desactivado",
+            delta_color="off"
         )
+        r4.metric(
+            "✅ Beneficio Limpio en Cuenta",
+            f"{beneficio_final:+,.2f} €",
+            f"{rentabilidad_pct:+.2f} % neto"
+        )
+        st.caption(f"⚖️ **Precio mínimo Break-even (cubrir comisiones sin ganar ni perder):** `{precio_breakeven:,.4f} €`")
 
 
 # ==========================================
@@ -1557,6 +1639,69 @@ with tab_principal:
         st.subheader("📊 Resumen de Resultados por Perfil")
         df_resumen_u = pd.DataFrame(resumen_usuarios)
         st.dataframe(df_resumen_u, use_container_width=True, hide_index=True)
+
+        # ======================================================================
+        # ESTIMACIÓN FISCAL ANUAL (IRPF ESPAÑA - COMPENSACIÓN PÉRDIDAS Y GANANCIAS)
+        # ======================================================================
+        st.subheader("🏛️ Estimación Fiscal Anual (IRPF España - Compensación de Pérdidas y Ganancias)")
+        df_ops["anio"] = pd.to_datetime(df_ops["fecha"]).dt.year
+        anios_disponibles = sorted(df_ops["anio"].unique().tolist(), reverse=True)
+        anio_fiscal = st.selectbox("Selecciona el ejercicio fiscal:", anios_disponibles, index=0)
+
+        resumen_fiscal = []
+        for u in USUARIOS:
+            ops_u = df_ops[df_ops["usuario"] == u].sort_values(by=["fecha", "id"])
+            ganancias_anio = 0.0
+            perdidas_anio = 0.0
+
+            for t in ops_u["ticker"].unique():
+                ops_t = ops_u[ops_u["ticker"] == t]
+                lotes_compra = []  # [cantidad_restante, coste_unitario_con_comision]
+
+                for _, row in ops_t.iterrows():
+                    cant = float(row["cantidad"])
+                    prec = float(row["precio"])
+                    com = float(row["comision"])
+                    anio_op = int(row["anio"])
+
+                    if row["tipo"] == "COMPRA":
+                        coste_unit = ((cant * prec) + com) / cant if cant > 0 else 0.0
+                        lotes_compra.append([cant, coste_unit])
+                    elif row["tipo"] == "VENTA":
+                        ingreso_neto = (cant * prec) - com
+                        coste_adquisicion_venta = 0.0
+                        pendiente = cant
+
+                        while pendiente > 1e-9 and lotes_compra:
+                            lote = lotes_compra[0]
+                            usado = min(pendiente, lote[0])
+                            coste_adquisicion_venta += usado * lote[1]
+                            lote[0] -= usado
+                            pendiente -= usado
+                            if lote[0] <= 1e-9:
+                                lotes_compra.pop(0)
+
+                        resultado_venta = ingreso_neto - coste_adquisicion_venta
+                        if anio_op == anio_fiscal:
+                            if resultado_venta >= 0:
+                                ganancias_anio += resultado_venta
+                            else:
+                                perdidas_anio += resultado_venta
+
+            neto_fiscal = ganancias_anio + perdidas_anio
+            irpf_estimado, tipo_med = calcular_irpf_espana(neto_fiscal)
+
+            resumen_fiscal.append({
+                "Usuario": u,
+                "Ejercicio": str(anio_fiscal),
+                "Ganancias Brutas (€)": round(ganancias_anio, 2),
+                "Pérdidas Compensables (€)": round(perdidas_anio, 2),
+                "Saldo Neto Anual (€)": round(neto_fiscal, 2),
+                "IRPF Estimado (€)": round(irpf_estimado, 2),
+                "Tipo Efectivo (%)": f"{tipo_med:.2f}%"
+            })
+
+        st.dataframe(pd.DataFrame(resumen_fiscal), use_container_width=True, hide_index=True)
 
         st.subheader("📜 Historial Detallado de Transacciones")
         filtro_u = st.multiselect("Filtrar historial por usuario:", USUARIOS, default=USUARIOS)
