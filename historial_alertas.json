@@ -1,5 +1,23 @@
 [
   {
+    "fecha": "03/12/2026 14:55",
+    "hora_vela": "2026-12-03 15:35",
+    "icono": "🇩🇪",
+    "ticker": "REP.DE",
+    "nombre": "REP.DE (REPSOL SA - EUR (GY))",
+    "intervalo": "5 MIN",
+    "tipo": "MOMENTUM",
+    "precio": 29.41,
+    "stop_loss": 29.02,
+    "soporte": 29.11,
+    "techo": 29.49,
+    "objetivo": 30.18,
+    "pct_sl": -1.32,
+    "pct_tp": 2.63,
+    "ratio": 2.0,
+    "motivo": "Cruce RSI 50 (41.0→58.2) > SMA20 (29.29 €)"
+  },
+  {
     "fecha": "03/12/2026 14:35",
     "hora_vela": "2026-12-03 15:15",
     "icono": "🇩🇪",
@@ -880,23 +898,5 @@
     "pct_tp": 2.24,
     "ratio": 4.5,
     "motivo": "Rebote en BB Inf (51034.09 €) + RSI 22.0 + Vol. alto"
-  },
-  {
-    "fecha": "03/12/2026 09:35",
-    "hora_vela": "2026-12-03 00:00",
-    "icono": "🌍",
-    "ticker": "EUNL.DE",
-    "nombre": "EUNL.DE (iShares Core MSCI World EUR)",
-    "intervalo": "1 DÍA",
-    "tipo": "MOMENTUM",
-    "precio": 130.6,
-    "stop_loss": 121.58,
-    "soporte": 121.94,
-    "techo": 131.86,
-    "objetivo": 148.64,
-    "pct_sl": -6.91,
-    "pct_tp": 13.81,
-    "ratio": 2.0,
-    "motivo": "Cruce RSI 50 (47.8→50.3) > SMA20 (127.87 €)"
   }
 ]
