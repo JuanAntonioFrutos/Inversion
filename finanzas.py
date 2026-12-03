@@ -923,11 +923,11 @@ def construir_grafico(
     if modo_dedicado:
         altura = 740 if es_movil else 820
         margenes = dict(l=8, r=8, t=55, b=15)
-        modo_arrastre = "zoom"
+        modo_arrastre = "pan"
     else:
         altura = (420 if filas == 3 else 350) if es_movil else (660 if filas == 3 else 530)
         margenes = dict(l=8, r=8, t=42, b=15) if es_movil else dict(l=20, r=20, t=55, b=20)
-        modo_arrastre = "drawline" if not es_movil else "pan"
+        modo_arrastre = "pan" if not es_movil else "pan"
 
     fig.update_layout(
         title=f"{obtener_icono_activo(ticker)} {ticker} ({INTERVALO_VELA})",
