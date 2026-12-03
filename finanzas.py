@@ -1068,34 +1068,7 @@ with tab_principal:
                 except Exception as e:
                     st.warning(f"No se pudo leer historial_alertas.json: {e}")
             else:
-                st.info("Aún no se ha generado historial_alertas.json (se crea automáticamente cuando vigilante.py envía una alerta).")
-
-        with tab_telegram_hist:
-            if os.path.exists(ARCHIVO_HISTORIAL_TG):
-                try:
-                    with open(ARCHIVO_HISTORIAL_TG, "r", encoding="utf-8") as f:
-                        hist_tg = json.load(f)
-                    if hist_tg:
-                        for item_tg in hist_tg[:15]:
-                            t_tipo = item_tg.get("tipo", "COMPRA")
-                            borde_c = "#00e676" if t_tipo == "COMPRA" else ("#ff5252" if t_tipo == "VENTA" else "#ffd54f")
-                            etiq_t = "🟢 COMPRA" if t_tipo == "COMPRA" else ("🔴 VENTA" if t_tipo == "VENTA" else "🟡 MOMENTUM")
-                            st.markdown(f"""
-                            <div style="background-color:#1e2129; border-left:5px solid {borde_c}; padding:10px 12px; margin-bottom:8px; border-radius:6px; color:#f0f2f6; font-size:13px;">
-                                <strong>{etiq_t} [{html.escape(str(item_tg.get('intervalo', '')))}] — {item_tg.get('icono', '📌')} {html.escape(str(item_tg.get('nombre', '')))}</strong>
-                                <span style="float:right; opacity:0.75; font-size:12px;">{html.escape(str(item_tg.get('fecha', '')))}</span><br>
-                                💵 Entrada: <code>{item_tg.get('precio')} €</code> &nbsp;|&nbsp;
-                                🛡️ Stop Loss: <code>{item_tg.get('stop_loss')} €</code> ({item_tg.get('pct_sl', 0):+.2f}%)<br>
-                                🧱 Suelo/Techo: <code>{item_tg.get('soporte')} €</code> / <code>{item_tg.get('techo')} €</code> &nbsp;|&nbsp;
-                                🎯 Objetivo: <code>{item_tg.get('objetivo')} €</code> (Ratio <code>1:{item_tg.get('ratio')}</code>)<br>
-                                <small style="opacity:0.85;">📊 {html.escape(str(item_tg.get('motivo', '')))}</small>
-                            </div>
-                            """, unsafe_allow_html=True)
-                    else:
-                        st.info("El historial de Telegram está vacío todavía.")
-                except Exception as e:
-                    st.warning(f"No se pudo leer historial_alertas.json: {e}")
-            else:
+                       
                 st.info("Aún no se ha generado historial_alertas.json (se crea automáticamente cuando vigilante.py envía una alerta).")
 
     with placeholders["📉 Gráfica y Plan Operativo"]:
