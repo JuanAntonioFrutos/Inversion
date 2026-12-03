@@ -1,5 +1,23 @@
 [
   {
+    "fecha": "03/12/2026 15:45",
+    "hora_vela": "2026-12-03 16:30",
+    "icono": "🇩🇪",
+    "ticker": "IBE1.DE",
+    "nombre": "IBE1.DE (IBERDROLA SA - EUR (GY))",
+    "intervalo": "5 MIN",
+    "tipo": "MOMENTUM",
+    "precio": 23.66,
+    "stop_loss": 23.52,
+    "soporte": 23.59,
+    "techo": 23.69,
+    "objetivo": 23.94,
+    "pct_sl": -0.59,
+    "pct_tp": 1.19,
+    "ratio": 2.0,
+    "motivo": "Cruce RSI 50 (45.9→52.5) > SMA20 (23.64 €)"
+  },
+  {
     "fecha": "03/12/2026 15:35",
     "hora_vela": "2026-12-03 16:15",
     "icono": "🌍",
@@ -880,23 +898,5 @@
     "pct_tp": 4.15,
     "ratio": 3.1,
     "motivo": "Rebote en BB Inf (50612.38 €) + RSI 14.6 + Vol. alto"
-  },
-  {
-    "fecha": "03/12/2026 09:35",
-    "hora_vela": "2026-12-03 00:00",
-    "icono": "🇩🇪",
-    "ticker": "EQQQ.DE",
-    "nombre": "EQQQ.DE (InvescoMI3 NASDAQ100 ETF      R - XETRA)",
-    "intervalo": "1 DÍA",
-    "tipo": "MOMENTUM",
-    "precio": 619.3,
-    "stop_loss": 557.12,
-    "soporte": 558.8,
-    "techo": 631.0,
-    "objetivo": 743.65,
-    "pct_sl": -10.04,
-    "pct_tp": 20.08,
-    "ratio": 2.0,
-    "motivo": "Cruce RSI 50 (47.0→50.9) > SMA20 (602.04 €)"
   }
 ]
