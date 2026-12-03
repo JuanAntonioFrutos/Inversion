@@ -1538,16 +1538,26 @@ with tab_principal:
 
     col_form, col_sync = st.columns([2, 1]) if not modo_movil else (st.container(), st.container())
 
-    with col_form:
+with col_form:
+        st.subheader("➕ Registrar nueva transacción")
+        modo_registro = st.radio(
+            "Introducir operación por:",
+            ["💶 Dinero aportado / recibido (€)", "📦 Cantidad de títulos"],
+            horizontal=True,
+            key="modo_registro_op"
+        )
+
         with st.form("form_nueva_operacion", clear_on_submit=True):
-            st.subheader("➕ Registrar nueva transacción")
             if modo_movil:
                 usuario_op = st.selectbox("Usuario", USUARIOS)
                 tipo_op = st.selectbox("Tipo", ["COMPRA", "VENTA"])
                 fecha_op = st.date_input("Fecha")
                 ticker_op = st.text_input("Ticker (ej. EUNL.DE)", placeholder="EUNL.DE").strip().upper()
-                cantidad_op = st.number_input("Cantidad / Títulos", min_value=0.000001, value=1.0, step=0.1, format="%.6f")
-                precio_op = st.number_input("Precio (€)", min_value=0.0001, value=100.0, step=0.5, format="%.4f")
+                if modo_registro == "💶 Dinero aportado / recibido (€)":
+                    importe_op = st.number_input("Importe sin comisión (€)", min_value=0.01, value=500.0, step=50.0, format="%.2f")
+                else:
+                    cantidad_op = st.number_input("Cantidad / Títulos", min_value=0.000001, value=1.0, step=0.1, format="%.6f")
+                precio_op = st.number_input("Precio del activo (€)", min_value=0.0001, value=100.0, step=0.5, format="%.4f")
                 comision_op = st.number_input("Comisión (€)", min_value=0.0, value=1.0, step=0.5, format="%.2f")
             else:
                 c1, c2, c3 = st.columns(3)
@@ -1557,31 +1567,43 @@ with tab_principal:
 
                 c4, c5, c6, c7 = st.columns(4)
                 ticker_op = c4.text_input("Ticker (ej. EUNL.DE)", placeholder="EUNL.DE").strip().upper()
-                cantidad_op = c5.number_input("Cantidad / Títulos", min_value=0.000001, value=1.0, step=0.1, format="%.6f")
-                precio_op = c6.number_input("Precio (€)", min_value=0.0001, value=100.0, step=0.5, format="%.4f")
+                if modo_registro == "💶 Dinero aportado / recibido (€)":
+                    importe_op = c5.number_input("Importe sin comisión (€)", min_value=0.01, value=500.0, step=50.0, format="%.2f")
+                else:
+                    cantidad_op = c5.number_input("Cantidad / Títulos", min_value=0.000001, value=1.0, step=0.1, format="%.6f")
+                precio_op = c6.number_input("Precio del activo (€)", min_value=0.0001, value=100.0, step=0.5, format="%.4f")
                 comision_op = c7.number_input("Comisión (€)", min_value=0.0, value=1.0, step=0.5, format="%.2f")
 
-            nota_op = st.text_input("Nota opcional (ej. Señal RSI, prueba estratégica...)")
+            nota_op = st.text_input("Nota opcional (ej. Señal RSI, aportación mensual...)")
             enviado = st.form_submit_button("💾 Guardar transacción", use_container_width=True)
 
             if enviado:
                 if not ticker_op:
                     st.error("Debes indicar el Ticker del activo (por ejemplo: EUNL.DE, APC.DE o BTC-EUR).")
                 else:
+                    if modo_registro == "💶 Dinero aportado / recibido (€)":
+                        titulos_finales = float(importe_op) / float(precio_op)
+                    else:
+                        titulos_finales = float(cantidad_op)
+
                     nueva = {
                         "id": len(st.session_state.operaciones) + 1,
                         "fecha": str(fecha_op),
                         "usuario": usuario_op,
                         "tipo": tipo_op,
                         "ticker": ticker_op,
-                        "cantidad": float(cantidad_op),
+                        "cantidad": round(titulos_finales, 6),
                         "precio": float(precio_op),
                         "comision": float(comision_op),
                         "nota": nota_op
                     }
                     st.session_state.operaciones.append(nueva)
                     guardar_operaciones(st.session_state.operaciones)
-                    st.success(f"Operación de {tipo_op} registrada para **{usuario_op}** ({cantidad_op} x {ticker_op} a {precio_op:.2f} €).")
+                    st.success(
+                        f"Operación de {tipo_op} registrada para **{usuario_op}**: "
+                        f"`{titulos_finales:.6f}` títulos de **{ticker_op}** a `{precio_op:.2f} €` "
+                        f"(Importe: `{titulos_finales * precio_op:.2f} €`)."
+                    )
 
     with col_sync:
         st.subheader("☁️ Copia de seguridad")
