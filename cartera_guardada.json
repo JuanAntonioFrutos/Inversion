@@ -7,7 +7,8 @@
     "3CP.F (XIAOMI CORP-CLASS B - EUR (GF))": "3CP.F",
     "EQQQ.DE (InvescoMI3 NASDAQ100 ETF      R - XETRA)": "EQQQ.DE",
     "AUM5.F (AM S&P 500 SWAP ETF EUR ACC - EUR (GF))": "AUM5.F",
-    "IBE1.DE (IBERDROLA SA - EUR (GY))": "IBE1.DE"
+    "IBE1.DE (IBERDROLA SA - EUR (GY))": "IBE1.DE",
+    "SAB.MC (BANCO DE SABADELL - Madrid Stock Exchange CATS)": "SAB.MC"
   },
   "seleccion_activa": [
     "EUNL.DE (iShares Core MSCI World EUR)",
@@ -20,6 +21,8 @@
     "3CP.F (XIAOMI CORP-CLASS B - EUR (GF))",
     "EQQQ.DE (InvescoMI3 NASDAQ100 ETF      R - XETRA)",
     "AUM5.F (AM S&P 500 SWAP ETF EUR ACC - EUR (GF))",
-    "IBE1.DE (IBERDROLA SA - EUR (GY))"
-  ]
+    "IBE1.DE (IBERDROLA SA - EUR (GY))",
+    "SAB.MC (BANCO DE SABADELL - Madrid Stock Exchange CATS)"
+  ],
+  "niveles_manuales": {}
 }
