@@ -16,12 +16,13 @@ from datetime import datetime
 # ==================
 # ACTUALIZAR GITHUB
 # ==================
-def subir_a_github(nombre_archivo, mensaje_commit="Actualización automática desde Streamlit"):
+def subir_a_github(ruta_o_nombre_archivo, mensaje_commit="Actualización automática desde Streamlit"):
     token = st.secrets.get("GITHUB_TOKEN", "").strip()
     if not token:
         st.warning("⚠️ Falta GITHUB_TOKEN en Secrets; guardado solo en local.")
         return False
 
+    nombre_archivo = os.path.basename(ruta_o_nombre_archivo)
     repo = "JuanAntonioFrutos/Inversion"
     url = f"https://api.github.com/repos/{repo}/contents/{nombre_archivo}"
     headers = {
@@ -33,7 +34,7 @@ def subir_a_github(nombre_archivo, mensaje_commit="Actualización automática de
         resp_get = requests.get(url, headers=headers, timeout=10)
         sha = resp_get.json().get("sha") if resp_get.status_code == 200 else None
 
-        with open(nombre_archivo, "rb") as f:
+        with open(ruta_o_nombre_archivo, "rb") as f:
             contenido_b64 = base64.b64encode(f.read()).decode("utf-8")
 
         datos = {
@@ -111,6 +112,7 @@ if modo_movil:
 DIRECTORIO_BASE = os.path.dirname(os.path.abspath(__file__))
 ARCHIVO_CARTERA = os.path.join(DIRECTORIO_BASE, "cartera_guardada.json")
 ARCHIVO_HISTORIAL_TG = os.path.join(DIRECTORIO_BASE, "historial_alertas.json")
+ARCHIVO_OPS = os.path.join(DIRECTORIO_BASE, "operaciones_usuarios.json")
 
 # Catálogo base de activos populares en Trade Republic (EUR)
 CATALOGO_TRADE_REPUBLIC = {
@@ -214,7 +216,7 @@ def guardar_cartera_en_disco():
     try:
         with open(ARCHIVO_CARTERA, "w", encoding="utf-8") as f:
             f.write(generar_json_cartera())
-        subir_a_github(os.path.basename(ARCHIVO_CARTERA), "Actualizar cartera desde Streamlit")
+        subir_a_github(ARCHIVO_CARTERA, "Actualizar cartera desde Streamlit")
     except Exception as e:
         st.sidebar.error(f"No se pudo guardar la cartera: {e}")
 
@@ -484,22 +486,27 @@ with st.sidebar:
     if st.button("🧪 Enviar mensaje de prueba", use_container_width=True):
         if TELEGRAM_TOKEN and TELEGRAM_CHAT_ID:
             url_prueba = f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/sendMessage"
-            try:
-                resp = requests.post(
-                    url_prueba,
-                    json={
-                        "chat_id": TELEGRAM_CHAT_ID,
-                        "text": "✅ <b>Conexión exitosa:</b> Tu Monitor Trade Republic en Streamlit está conectado a Telegram.",
-                        "parse_mode": "HTML"
-                    },
-                    timeout=10
-                )
-                if resp.status_code == 200:
-                    st.success("¡Mensaje enviado! Revisa tu Telegram.")
-                else:
-                    st.error(f"Error de Telegram ({resp.status_code}): {resp.json().get('description', 'Revisa Token o Chat ID')}")
-            except Exception as e:
-                st.error(f"Error de red: {e}")
+            lista_chats_prueba = [cid.strip() for cid in str(TELEGRAM_CHAT_ID).split(",") if cid.strip()]
+            enviados_ok = 0
+            for cid in lista_chats_prueba:
+                try:
+                    resp = requests.post(
+                        url_prueba,
+                        json={
+                            "chat_id": cid,
+                            "text": "✅ <b>Conexión exitosa:</b> Tu Monitor Trade Republic en Streamlit está conectado a Telegram.",
+                            "parse_mode": "HTML"
+                        },
+                        timeout=10
+                    )
+                    if resp.status_code == 200:
+                        enviados_ok += 1
+                    else:
+                        st.error(f"Error de Telegram ({resp.status_code}) en {cid}: {resp.json().get('description', 'Revisa Token o Chat ID')}")
+                except Exception as e:
+                    st.error(f"Error de red ({cid}): {e}")
+            if enviados_ok > 0:
+                st.success(f"¡Mensaje enviado correctamente a {enviados_ok} chat(s)! Revisa Telegram.")
         else:
             st.warning("Falta el Bot Token o el Chat ID.")
 
@@ -923,11 +930,9 @@ def construir_grafico(
     if modo_dedicado:
         altura = 740 if es_movil else 820
         margenes = dict(l=8, r=8, t=55, b=15)
-        modo_arrastre = "pan"
     else:
         altura = (420 if filas == 3 else 350) if es_movil else (660 if filas == 3 else 530)
         margenes = dict(l=8, r=8, t=42, b=15) if es_movil else dict(l=20, r=20, t=55, b=20)
-        modo_arrastre = "pan" if not es_movil else "pan"
 
     fig.update_layout(
         title=f"{obtener_icono_activo(ticker)} {ticker} ({INTERVALO_VELA})",
@@ -936,7 +941,7 @@ def construir_grafico(
         height=altura,
         margin=margenes,
         barmode="stack",
-        dragmode=modo_arrastre,
+        dragmode="pan",
         hovermode="x unified" if modo_dedicado else "closest",
         newshape=dict(line_color="#00e5ff", line_width=2),
         legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="left", x=0)
@@ -949,14 +954,16 @@ def construir_grafico(
 def enviar_telegram(mensaje: str):
     if TELEGRAM_TOKEN and TELEGRAM_CHAT_ID:
         url = f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/sendMessage"
-        try:
-            requests.post(
-                url,
-                json={"chat_id": TELEGRAM_CHAT_ID, "text": mensaje, "parse_mode": "HTML"},
-                timeout=10
-            )
-        except Exception as e:
-            st.error(f"Error enviando a Telegram: {e}")
+        lista_chats = [cid.strip() for cid in str(TELEGRAM_CHAT_ID).split(",") if cid.strip()]
+        for chat_id in lista_chats:
+            try:
+                requests.post(
+                    url,
+                    json={"chat_id": chat_id, "text": mensaje, "parse_mode": "HTML"},
+                    timeout=10
+                )
+            except Exception as e:
+                st.error(f"Error enviando a Telegram ({chat_id}): {e}")
 
 
 # ==========================================
@@ -983,7 +990,7 @@ with tab_principal:
         if idx > 0:
             st.divider()
         placeholders[nombre_bloque] = st.container()
-    
+
     with placeholders["🔔 Alertas Detectadas"]:
         # Filtros compartidos para Escaneo en Vivo e Historial de Telegram
         if modo_movil:
@@ -1027,7 +1034,6 @@ with tab_principal:
                         hist_tg = json.load(f)
 
                     if hist_tg:
-                        # Aplicar los mismos filtros de activo y tipo de señal al historial de Telegram
                         hist_tg_filtrado = hist_tg
                         if filtro_ticker_alertas:
                             hist_tg_filtrado = [
@@ -1068,7 +1074,6 @@ with tab_principal:
                 except Exception as e:
                     st.warning(f"No se pudo leer historial_alertas.json: {e}")
             else:
-                       
                 st.info("Aún no se ha generado historial_alertas.json (se crea automáticamente cuando vigilante.py envía una alerta).")
 
     with placeholders["📉 Gráfica y Plan Operativo"]:
@@ -1418,6 +1423,13 @@ def procesar_y_actualizar(enviar_notificaciones_externas: bool):
                 f'font-family:monospace; font-size:12.5px; color:#f0f2f6; {wrap_style}">'
                 f'{texto_seguro}{ficha_orden}</div>'
             )
+
+        caja_scroll_html = (
+            '<div style="max-height: 290px; overflow-y: auto; overflow-x: auto; '
+            'padding: 10px; border: 1px solid #31333f; border-radius: 8px; background-color: #0e1117;">'
+            + "".join(filas_html)
+            + '</div>'
+        )
         alertas_placeholder.markdown(caja_scroll_html, unsafe_allow_html=True)
 
     if resumen_mercado:
@@ -1533,7 +1545,6 @@ with tab_principal:
     st.divider()
     st.header("📒 Registro de Transacciones y Balance por Usuario")
 
-    ARCHIVO_OPS = "operaciones_usuarios.json"
     USUARIOS = ["Usuario 1", "Usuario 2", "Pruebas"]
 
     def cargar_operaciones():
@@ -1603,8 +1614,9 @@ with tab_principal:
                     else:
                         titulos_finales = float(cantidad_op)
 
+                    nuevo_id = max([op.get("id", 0) for op in st.session_state.operaciones], default=0) + 1
                     nueva = {
-                        "id": len(st.session_state.operaciones) + 1,
+                        "id": nuevo_id,
                         "fecha": str(fecha_op),
                         "usuario": usuario_op,
                         "tipo": tipo_op,
@@ -1621,9 +1633,7 @@ with tab_principal:
                         f"`{titulos_finales:.6f}` títulos de **{ticker_op}** a `{precio_op:.2f} €` "
                         f"(Importe: `{titulos_finales * precio_op:.2f} €`)."
                     )
-    
-    
-    
+
     with col_sync:
         st.subheader("☁️ Copia de seguridad")
         st.caption("Descarga o restaura el historial de operaciones.")
