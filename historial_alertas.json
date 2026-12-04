@@ -1,5 +1,23 @@
 [
   {
+    "fecha": "04/12/2026 14:31",
+    "hora_vela": "2026-12-04 15:10",
+    "icono": "🇩🇪",
+    "ticker": "3CP.F",
+    "nombre": "3CP.F (XIAOMI CORP-CLASS B - EUR (GF))",
+    "intervalo": "5 MIN",
+    "tipo": "MOMENTUM",
+    "precio": 2.84,
+    "stop_loss": 2.79,
+    "soporte": 2.8,
+    "techo": 2.86,
+    "objetivo": 2.93,
+    "pct_sl": -1.62,
+    "pct_tp": 3.23,
+    "ratio": 2.0,
+    "motivo": "Cruce RSI 50 (47.1→50.5) > SMA20 (2.84 €)"
+  },
+  {
     "fecha": "04/12/2026 14:20",
     "hora_vela": "2026-12-04 15:00",
     "icono": "🌍",
@@ -880,23 +898,5 @@
     "pct_tp": 10.41,
     "ratio": 2.0,
     "motivo": "Cruce RSI 50 (44.0→50.6) > SMA20 (320.63 €)"
-  },
-  {
-    "fecha": "04/12/2026 09:20",
-    "hora_vela": "2026-12-04 10:00",
-    "icono": "🍏",
-    "ticker": "APC.DE",
-    "nombre": "APC.DE (Apple Inc. - EUR)",
-    "intervalo": "5 MIN",
-    "tipo": "VENTA",
-    "precio": 322.4,
-    "stop_loss": 323.37,
-    "soporte": 318.25,
-    "techo": 322.4,
-    "objetivo": 318.25,
-    "pct_sl": 0.3,
-    "pct_tp": -1.29,
-    "ratio": 2.6,
-    "motivo": "Techo BB Sup (321.91 €) + RSI 84.3 + Vol. alto"
   }
 ]
