@@ -1,5 +1,23 @@
 [
   {
+    "fecha": "04/12/2026 15:31",
+    "hora_vela": "2026-12-04 16:10",
+    "icono": "🇩🇪",
+    "ticker": "BY6.F",
+    "nombre": "BY6.F (BYD CO LTD-H - EUR (GF))",
+    "intervalo": "5 MIN",
+    "tipo": "MOMENTUM",
+    "precio": 6.49,
+    "stop_loss": 6.42,
+    "soporte": 6.44,
+    "techo": 6.49,
+    "objetivo": 6.62,
+    "pct_sl": -0.99,
+    "pct_tp": 1.98,
+    "ratio": 2.0,
+    "motivo": "Cruce RSI 50 (46.3→50.4) > SMA20 (6.47 €)"
+  },
+  {
     "fecha": "04/12/2026 15:25",
     "hora_vela": "2026-12-04 16:00",
     "icono": "🌍",
@@ -880,23 +898,5 @@
     "pct_tp": 5.46,
     "ratio": 2.0,
     "motivo": "Cruce RSI 50 (49.1→51.5) > SMA20 (47248.30 €)"
-  },
-  {
-    "fecha": "04/12/2026 10:55",
-    "hora_vela": "2026-12-04 11:35",
-    "icono": "🇪🇸",
-    "ticker": "SAB.MC",
-    "nombre": "SAB.MC (BANCO DE SABADELL - Madrid Stock Exchange CATS)",
-    "intervalo": "5 MIN",
-    "tipo": "MOMENTUM",
-    "precio": 3.51,
-    "stop_loss": 3.49,
-    "soporte": 3.5,
-    "techo": 3.52,
-    "objetivo": 3.56,
-    "pct_sl": -0.61,
-    "pct_tp": 1.22,
-    "ratio": 2.0,
-    "motivo": "Cruce RSI 50 (48.5→54.8) > SMA20 (3.51 €)"
   }
 ]
