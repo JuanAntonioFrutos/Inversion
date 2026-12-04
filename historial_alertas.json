@@ -1,5 +1,23 @@
 [
   {
+    "fecha": "04/12/2026 10:40",
+    "hora_vela": "2026-12-04 10:30",
+    "icono": "₿",
+    "ticker": "BTC-EUR",
+    "nombre": "BTC-EUR (Bitcoin EUR)",
+    "intervalo": "5 MIN",
+    "tipo": "VENTA",
+    "precio": 47801.3,
+    "stop_loss": 48063.61,
+    "soporte": 46586.51,
+    "techo": 47919.85,
+    "objetivo": 46586.51,
+    "pct_sl": 0.55,
+    "pct_tp": -2.54,
+    "ratio": 4.6,
+    "motivo": "Techo BB Sup (47754.19 €) + RSI 61.2 + Vol. alto"
+  },
+  {
     "fecha": "04/12/2026 10:30",
     "hora_vela": "2026-12-04 10:15",
     "icono": "₿",
@@ -880,23 +898,5 @@
     "pct_tp": 2.56,
     "ratio": 5.1,
     "motivo": "Rebote en BB Inf (49563.43 €) + RSI 28.4 + Vol. alto"
-  },
-  {
-    "fecha": "03/12/2026 16:40",
-    "hora_vela": "2026-12-03 17:00",
-    "icono": "🇩🇪",
-    "ticker": "EQQQ.DE",
-    "nombre": "EQQQ.DE (InvescoMI3 NASDAQ100 ETF      R - XETRA)",
-    "intervalo": "1 HORA",
-    "tipo": "VENTA",
-    "precio": 624.8,
-    "stop_loss": 627.48,
-    "soporte": 609.0,
-    "techo": 625.6,
-    "objetivo": 609.0,
-    "pct_sl": 0.43,
-    "pct_tp": -2.53,
-    "ratio": 5.1,
-    "motivo": "Techo BB Sup (623.19 €) + RSI 64.6 + Vol. alto"
   }
 ]
