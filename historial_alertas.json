@@ -1,5 +1,23 @@
 [
   {
+    "fecha": "04/12/2026 23:30",
+    "hora_vela": "2026-12-04 23:15",
+    "icono": "₿",
+    "ticker": "BTC-EUR",
+    "nombre": "BTC-EUR (Bitcoin EUR)",
+    "intervalo": "15 MIN",
+    "tipo": "COMPRA",
+    "precio": 41539.22,
+    "stop_loss": 38516.25,
+    "soporte": 38632.15,
+    "techo": 46152.75,
+    "objetivo": 47585.15,
+    "pct_sl": -7.28,
+    "pct_tp": 14.55,
+    "ratio": 2.0,
+    "motivo": "Rebote en BB Inf (41627.10 €) + RSI 28.8 + Vol. alto"
+  },
+  {
     "fecha": "04/12/2026 23:15",
     "hora_vela": "2026-12-04 23:00",
     "icono": "₿",
@@ -880,23 +898,5 @@
     "pct_tp": -1.0,
     "ratio": 2.0,
     "motivo": "Techo BB Sup (323.18 €) + RSI 55.8 + Vol. alto"
-  },
-  {
-    "fecha": "04/12/2026 14:35",
-    "hora_vela": "2026-12-04 15:00",
-    "icono": "🍏",
-    "ticker": "APC.DE",
-    "nombre": "APC.DE (Apple Inc. - EUR)",
-    "intervalo": "1 HORA",
-    "tipo": "MOMENTUM",
-    "precio": 322.85,
-    "stop_loss": 316.9,
-    "soporte": 317.85,
-    "techo": 326.0,
-    "objetivo": 334.76,
-    "pct_sl": -1.84,
-    "pct_tp": 3.69,
-    "ratio": 2.0,
-    "motivo": "Cruce RSI 50 (47.5→51.1) > SMA20 (322.00 €)"
   }
 ]
