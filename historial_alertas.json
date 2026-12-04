@@ -1,5 +1,23 @@
 [
   {
+    "fecha": "04/12/2026 13:55",
+    "hora_vela": "2026-12-04 13:55",
+    "icono": "₿",
+    "ticker": "BTC-EUR",
+    "nombre": "BTC-EUR (Bitcoin EUR)",
+    "intervalo": "5 MIN",
+    "tipo": "MOMENTUM",
+    "precio": 48249.4,
+    "stop_loss": 47610.89,
+    "soporte": 47754.15,
+    "techo": 48555.65,
+    "objetivo": 49526.42,
+    "pct_sl": -1.32,
+    "pct_tp": 2.65,
+    "ratio": 2.0,
+    "motivo": "Cruce RSI 50 (43.3→52.6) > SMA20 (48172.91 €)"
+  },
+  {
     "fecha": "04/12/2026 13:50",
     "hora_vela": "2026-12-04 14:30",
     "icono": "🇪🇸",
@@ -880,23 +898,5 @@
     "pct_tp": 2.01,
     "ratio": 2.0,
     "motivo": "Cruce RSI 50 (48.8→56.4) > SMA20 (3.52 €)"
-  },
-  {
-    "fecha": "04/12/2026 08:20",
-    "hora_vela": "2026-12-04 09:00",
-    "icono": "🇩🇪",
-    "ticker": "IBE1.DE",
-    "nombre": "IBE1.DE (IBERDROLA SA - EUR (GY))",
-    "intervalo": "15 MIN",
-    "tipo": "MOMENTUM",
-    "precio": 23.76,
-    "stop_loss": 23.47,
-    "soporte": 23.54,
-    "techo": 23.76,
-    "objetivo": 24.34,
-    "pct_sl": -1.22,
-    "pct_tp": 2.45,
-    "ratio": 2.0,
-    "motivo": "Cruce RSI 50 (47.2→60.3) > SMA20 (23.65 €)"
   }
 ]
