@@ -1,5 +1,23 @@
 [
   {
+    "fecha": "04/12/2026 22:40",
+    "hora_vela": "2026-12-04 22:00",
+    "icono": "₿",
+    "ticker": "BTC-EUR",
+    "nombre": "BTC-EUR (Bitcoin EUR)",
+    "intervalo": "1 HORA",
+    "tipo": "COMPRA",
+    "precio": 43473.63,
+    "stop_loss": 43343.21,
+    "soporte": 43473.63,
+    "techo": 48660.88,
+    "objetivo": 48660.88,
+    "pct_sl": -0.3,
+    "pct_tp": 11.93,
+    "ratio": 23.9,
+    "motivo": "Rebote en BB Inf (43979.81 €) + RSI 22.7 + Vol. alto"
+  },
+  {
     "fecha": "04/12/2026 22:05",
     "hora_vela": "2026-12-04 22:00",
     "icono": "₿",
@@ -880,23 +898,5 @@
     "pct_tp": 2.23,
     "ratio": 2.0,
     "motivo": "Cruce RSI 50 (46.9→53.6) > SMA20 (48138.79 €)"
-  },
-  {
-    "fecha": "04/12/2026 13:55",
-    "hora_vela": "2026-12-04 13:55",
-    "icono": "₿",
-    "ticker": "BTC-EUR",
-    "nombre": "BTC-EUR (Bitcoin EUR)",
-    "intervalo": "5 MIN",
-    "tipo": "MOMENTUM",
-    "precio": 48249.4,
-    "stop_loss": 47610.89,
-    "soporte": 47754.15,
-    "techo": 48555.65,
-    "objetivo": 49526.42,
-    "pct_sl": -1.32,
-    "pct_tp": 2.65,
-    "ratio": 2.0,
-    "motivo": "Cruce RSI 50 (43.3→52.6) > SMA20 (48172.91 €)"
   }
 ]
