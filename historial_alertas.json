@@ -1,5 +1,23 @@
 [
   {
+    "fecha": "04/12/2026 11:25",
+    "hora_vela": "2026-12-04 12:00",
+    "icono": "🌍",
+    "ticker": "EUNL.DE",
+    "nombre": "EUNL.DE (iShares Core MSCI World EUR)",
+    "intervalo": "1 HORA",
+    "tipo": "MOMENTUM",
+    "precio": 130.49,
+    "stop_loss": 128.99,
+    "soporte": 129.38,
+    "techo": 131.0,
+    "objetivo": 133.49,
+    "pct_sl": -1.15,
+    "pct_tp": 2.3,
+    "ratio": 2.0,
+    "motivo": "Cruce RSI 50 (47.6→50.4) > SMA20 (130.28 €)"
+  },
+  {
     "fecha": "04/12/2026 11:20",
     "hora_vela": "2026-12-04 12:00",
     "icono": "🇪🇸",
@@ -880,23 +898,5 @@
     "pct_tp": 2.68,
     "ratio": 2.0,
     "motivo": "Cruce RSI 50 (39.5→59.3) > SMA20 (6.57 €)"
-  },
-  {
-    "fecha": "03/12/2026 20:20",
-    "hora_vela": "2026-12-03 17:15",
-    "icono": "🇪🇸",
-    "ticker": "SAB.MC",
-    "nombre": "SAB.MC (BANCO DE SABADELL - Madrid Stock Exchange CATS)",
-    "intervalo": "15 MIN",
-    "tipo": "VENTA",
-    "precio": 3.54,
-    "stop_loss": 3.55,
-    "soporte": 3.5,
-    "techo": 3.54,
-    "objetivo": 3.5,
-    "pct_sl": 0.33,
-    "pct_tp": -1.05,
-    "ratio": 2.1,
-    "motivo": "Techo BB Sup (3.54 €) + RSI 72.7 + Vol. alto"
   }
 ]
