@@ -1,13 +1,1 @@
-[
-  {
-    "id": 1,
-    "fecha": "2026-12-03",
-    "usuario": "Usuario 1",
-    "tipo": "COMPRA",
-    "ticker": "EUNL.DE",
-    "cantidad": 1.0,
-    "precio": 100.0,
-    "comision": 1.0,
-    "nota": ""
-  }
-]
+[]
