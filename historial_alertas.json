@@ -1,5 +1,23 @@
 [
   {
+    "fecha": "04/12/2026 13:45",
+    "hora_vela": "2026-12-04 14:30",
+    "icono": "🇩🇪",
+    "ticker": "REP.DE",
+    "nombre": "REP.DE (REPSOL SA - EUR (GY))",
+    "intervalo": "15 MIN",
+    "tipo": "MOMENTUM",
+    "precio": 29.11,
+    "stop_loss": 28.75,
+    "soporte": 28.84,
+    "techo": 29.41,
+    "objetivo": 29.82,
+    "pct_sl": -1.22,
+    "pct_tp": 2.45,
+    "ratio": 2.0,
+    "motivo": "Cruce RSI 50 (44.1→52.3) > SMA20 (29.08 €)"
+  },
+  {
     "fecha": "04/12/2026 13:40",
     "hora_vela": "2026-12-04 13:40",
     "icono": "₿",
@@ -880,23 +898,5 @@
     "pct_tp": 2.5,
     "ratio": 2.0,
     "motivo": "Cruce RSI 50 (41.9→57.8) > SMA20 (319.23 €)"
-  },
-  {
-    "fecha": "04/12/2026 08:15",
-    "hora_vela": "2026-12-04 08:00",
-    "icono": "🇩🇪",
-    "ticker": "3CP.F",
-    "nombre": "3CP.F (XIAOMI CORP-CLASS B - EUR (GF))",
-    "intervalo": "1 HORA",
-    "tipo": "COMPRA",
-    "precio": 2.82,
-    "stop_loss": 2.81,
-    "soporte": 2.82,
-    "techo": 2.94,
-    "objetivo": 2.94,
-    "pct_sl": -0.3,
-    "pct_tp": 4.27,
-    "ratio": 8.5,
-    "motivo": "Rebote en BB Inf (2.83 €) + RSI 28.5 + Vol. alto"
   }
 ]
