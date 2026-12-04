@@ -1,5 +1,23 @@
 [
   {
+    "fecha": "04/12/2026 08:25",
+    "hora_vela": "2026-12-04 09:10",
+    "icono": "🇪🇸",
+    "ticker": "SAB.MC",
+    "nombre": "SAB.MC (BANCO DE SABADELL - Madrid Stock Exchange CATS)",
+    "intervalo": "5 MIN",
+    "tipo": "MOMENTUM",
+    "precio": 3.53,
+    "stop_loss": 3.49,
+    "soporte": 3.5,
+    "techo": 3.54,
+    "objetivo": 3.6,
+    "pct_sl": -1.01,
+    "pct_tp": 2.01,
+    "ratio": 2.0,
+    "motivo": "Cruce RSI 50 (48.8→56.4) > SMA20 (3.52 €)"
+  },
+  {
     "fecha": "04/12/2026 08:20",
     "hora_vela": "2026-12-04 09:00",
     "icono": "🇩🇪",
@@ -880,23 +898,5 @@
     "pct_tp": 2.67,
     "ratio": 2.0,
     "motivo": "Cruce RSI 50 (35.9→53.7) > SMA20 (614.64 €)"
-  },
-  {
-    "fecha": "03/12/2026 14:05",
-    "hora_vela": "2026-12-03 14:45",
-    "icono": "🇩🇪",
-    "ticker": "EQQQ.DE",
-    "nombre": "EQQQ.DE (InvescoMI3 NASDAQ100 ETF      R - XETRA)",
-    "intervalo": "15 MIN",
-    "tipo": "MOMENTUM",
-    "precio": 615.2,
-    "stop_loss": 607.17,
-    "soporte": 609.0,
-    "techo": 621.0,
-    "objetivo": 631.25,
-    "pct_sl": -1.3,
-    "pct_tp": 2.61,
-    "ratio": 2.0,
-    "motivo": "Cruce RSI 50 (38.1→56.9) > SMA20 (614.36 €)"
   }
 ]
