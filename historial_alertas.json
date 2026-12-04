@@ -1,5 +1,23 @@
 [
   {
+    "fecha": "04/12/2026 16:01",
+    "hora_vela": "2026-12-04 16:45",
+    "icono": "🇩🇪",
+    "ticker": "BY6.F",
+    "nombre": "BY6.F (BYD CO LTD-H - EUR (GF))",
+    "intervalo": "15 MIN",
+    "tipo": "MOMENTUM",
+    "precio": 6.47,
+    "stop_loss": 6.42,
+    "soporte": 6.44,
+    "techo": 6.51,
+    "objetivo": 6.57,
+    "pct_sl": -0.73,
+    "pct_tp": 1.46,
+    "ratio": 2.0,
+    "motivo": "Cruce RSI 50 (49.0→52.5) > SMA20 (6.47 €)"
+  },
+  {
     "fecha": "04/12/2026 15:55",
     "hora_vela": "2026-12-04 15:55",
     "icono": "₿",
@@ -880,23 +898,5 @@
     "pct_tp": -1.0,
     "ratio": 2.0,
     "motivo": "Techo BB Sup (3.52 €) + RSI 65.6 + Vol. alto"
-  },
-  {
-    "fecha": "04/12/2026 11:20",
-    "hora_vela": "2026-12-04 12:00",
-    "icono": "🇩🇪",
-    "ticker": "BY6.F",
-    "nombre": "BY6.F (BYD CO LTD-H - EUR (GF))",
-    "intervalo": "5 MIN",
-    "tipo": "MOMENTUM",
-    "precio": 6.47,
-    "stop_loss": 6.4,
-    "soporte": 6.42,
-    "techo": 6.47,
-    "objetivo": 6.63,
-    "pct_sl": -1.18,
-    "pct_tp": 2.36,
-    "ratio": 2.0,
-    "motivo": "Cruce RSI 50 (49.4→66.7) > SMA20 (6.44 €)"
   }
 ]
