@@ -108,14 +108,22 @@ def enviar_telegram(mensaje: str) -> bool:
         print("ERROR: Faltan credenciales en GitHub Secrets.")
         return False
     url = f"https://api.telegram.org/bot{TOKEN}/sendMessage"
-    payload = {
-        "chat_id": CHAT_ID,
-        "text": mensaje,
-        "parse_mode": "HTML"
-    }
-    resp = requests.post(url, json=payload, timeout=10)
-    print(f"Respuesta Telegram: {resp.status_code}")
-    return resp.status_code == 200
+    lista_chats = [cid.strip() for cid in str(CHAT_ID).split(",") if cid.strip()]
+    alguno_ok = False
+    for cid in lista_chats:
+        payload = {
+            "chat_id": cid,
+            "text": mensaje,
+            "parse_mode": "HTML"
+        }
+        try:
+            resp = requests.post(url, json=payload, timeout=10)
+            print(f"Respuesta Telegram ({cid}): {resp.status_code}")
+            if resp.status_code == 200:
+                alguno_ok = True
+        except Exception as e:
+            print(f"Error enviando a Telegram ({cid}): {e}")
+    return alguno_ok
 
 
 def calcular_niveles_operativos(df: pd.DataFrame, idx: int, tipo: str, precio: float) -> dict:
@@ -201,6 +209,7 @@ def evaluar_vela(df: pd.DataFrame, idx: int):
 def formatear_mensaje_telegram(nombre: str, ticker: str, etiqueta: str, tipo: str, precio: float, hora_vela: str, motivo: str, niveles: dict) -> str:
     icono = obtener_icono_activo(ticker)
     nombre_seguro = html.escape(nombre.upper())
+    ticker_seguro = html.escape(ticker)
     motivo_seguro = html.escape(motivo)
 
     if tipo == "COMPRA":
@@ -210,6 +219,7 @@ def formatear_mensaje_telegram(nombre: str, ticker: str, etiqueta: str, tipo: st
     else:
         cabecera = f"🟡🟡🟡 <b>MOMENTUM [{etiqueta}]</b> 🟡🟡🟡"
 
+    accion_tr = "COMPRAR" if tipo in ("COMPRA", "MOMENTUM") else "VENDER"
     marca_ratio = "✅" if niveles["ratio"] >= 1.8 else "⚠️"
 
     return (
@@ -223,7 +233,14 @@ def formatear_mensaje_telegram(nombre: str, ticker: str, etiqueta: str, tipo: st
         f"⚖️ <b>Ratio R/B:</b> <code>1 : {niveles['ratio']:.1f}</code> {marca_ratio}\n"
         f"━━━━━━━━━━━━━━━━━━━━\n"
         f"📊 <i>{motivo_seguro}</i>\n"
-        f"🕒 Vela: <code>{hora_vela}</code>"
+        f"🕒 Vela: <code>{hora_vela}</code>\n"
+        f"<blockquote expandable>"
+        f"⚡ <b>Datos para Orden Límite en Trade Republic:</b>\n"
+        f"• <b>Operación:</b> {accion_tr} <code>{ticker_seguro}</code>\n"
+        f"• <b>Precio Límite:</b> <code>{precio:,.2f} €</code>\n"
+        f"• <b>Stop Loss:</b> <code>{niveles['stop_loss']:,.2f} €</code>\n"
+        f"• <b>Objetivo (Take Profit):</b> <code>{niveles['objetivo']:,.2f} €</code>"
+        f"</blockquote>"
     )
 
 
