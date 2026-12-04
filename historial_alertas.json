@@ -1,5 +1,23 @@
 [
   {
+    "fecha": "04/12/2026 09:45",
+    "hora_vela": "2026-12-04 10:30",
+    "icono": "🍏",
+    "ticker": "APC.DE",
+    "nombre": "APC.DE (Apple Inc. - EUR)",
+    "intervalo": "15 MIN",
+    "tipo": "MOMENTUM",
+    "precio": 322.35,
+    "stop_loss": 316.9,
+    "soporte": 317.85,
+    "techo": 324.05,
+    "objetivo": 333.26,
+    "pct_sl": -1.69,
+    "pct_tp": 3.38,
+    "ratio": 2.0,
+    "motivo": "Cruce RSI 50 (45.8→63.6) > SMA20 (320.89 €)"
+  },
+  {
     "fecha": "04/12/2026 09:40",
     "hora_vela": "2026-12-04 10:15",
     "icono": "🇪🇸",
@@ -880,23 +898,5 @@
     "pct_tp": 1.19,
     "ratio": 2.0,
     "motivo": "Cruce RSI 50 (45.9→52.5) > SMA20 (23.64 €)"
-  },
-  {
-    "fecha": "03/12/2026 15:35",
-    "hora_vela": "2026-12-03 16:15",
-    "icono": "🌍",
-    "ticker": "EUNL.DE",
-    "nombre": "EUNL.DE (iShares Core MSCI World EUR)",
-    "intervalo": "5 MIN",
-    "tipo": "VENTA",
-    "precio": 130.6,
-    "stop_loss": 130.99,
-    "soporte": 129.91,
-    "techo": 130.6,
-    "objetivo": 129.29,
-    "pct_sl": 0.3,
-    "pct_tp": -1.0,
-    "ratio": 2.0,
-    "motivo": "Techo BB Sup (130.58 €) + RSI 63.0 + Vol. alto"
   }
 ]
