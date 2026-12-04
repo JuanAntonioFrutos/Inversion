@@ -1,5 +1,23 @@
 [
   {
+    "fecha": "04/12/2026 09:25",
+    "hora_vela": "2026-12-04 10:05",
+    "icono": "🍏",
+    "ticker": "APC.DE",
+    "nombre": "APC.DE (Apple Inc. - EUR)",
+    "intervalo": "5 MIN",
+    "tipo": "VENTA",
+    "precio": 322.35,
+    "stop_loss": 323.37,
+    "soporte": 318.25,
+    "techo": 322.4,
+    "objetivo": 318.25,
+    "pct_sl": 0.32,
+    "pct_tp": -1.27,
+    "ratio": 2.5,
+    "motivo": "Techo BB Sup (322.29 €) + RSI 82.7 + Vol. alto"
+  },
+  {
     "fecha": "04/12/2026 09:20",
     "hora_vela": "2026-12-04 00:00",
     "icono": "🍏",
@@ -880,23 +898,5 @@
     "pct_tp": 1.89,
     "ratio": 2.0,
     "motivo": "Cruce RSI 50 (49.3→52.1) > SMA20 (6.64 €)"
-  },
-  {
-    "fecha": "03/12/2026 14:20",
-    "hora_vela": "2026-12-03 15:00",
-    "icono": "🇩🇪",
-    "ticker": "BY6.F",
-    "nombre": "BY6.F (BYD CO LTD-H - EUR (GF))",
-    "intervalo": "1 HORA",
-    "tipo": "MOMENTUM",
-    "precio": 6.66,
-    "stop_loss": 6.54,
-    "soporte": 6.56,
-    "techo": 6.72,
-    "objetivo": 6.9,
-    "pct_sl": -1.8,
-    "pct_tp": 3.59,
-    "ratio": 2.0,
-    "motivo": "Cruce RSI 50 (42.6→59.9) > SMA20 (6.65 €)"
   }
 ]
