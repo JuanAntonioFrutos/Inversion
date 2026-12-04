@@ -1058,6 +1058,9 @@ with tab_principal:
                                 t_tipo = item_tg.get("tipo", "COMPRA")
                                 borde_c = "#00e676" if t_tipo == "COMPRA" else ("#ff5252" if t_tipo == "VENTA" else "#ffd54f")
                                 etiq_t = "🟢 COMPRA" if t_tipo == "COMPRA" else ("🔴 VENTA" if t_tipo == "VENTA" else "🟡 MOMENTUM")
+                                accion_tg = "COMPRAR" if t_tipo in ("COMPRA", "MOMENTUM") else "VENDER"
+                                ticker_tg = html.escape(str(item_tg.get("ticker") or item_tg.get("nombre", "")))
+
                                 st.markdown(f"""
                                 <div style="background-color:#1e2129; border-left:5px solid {borde_c}; padding:10px 12px; margin-bottom:8px; border-radius:6px; color:#f0f2f6; font-size:13px;">
                                     <strong>{etiq_t} [{html.escape(str(item_tg.get('intervalo', '')))}] — {item_tg.get('icono', '📌')} {html.escape(str(item_tg.get('nombre', '')))}</strong>
@@ -1067,6 +1070,15 @@ with tab_principal:
                                     🧱 Suelo/Techo: <code>{item_tg.get('soporte')} €</code> / <code>{item_tg.get('techo')} €</code> &nbsp;|&nbsp;
                                     🎯 Objetivo: <code>{item_tg.get('objetivo')} €</code> (Ratio <code>1:{item_tg.get('ratio')}</code>)<br>
                                     <small style="opacity:0.85;">📊 {html.escape(str(item_tg.get('motivo', '')))}</small>
+                                    <details style="margin-top:6px; font-family:sans-serif; font-size:12px; color:#cbd5e1;">
+                                        <summary style="cursor:pointer; color:#38bdf8; font-weight:600;">⚡ Ver datos para Orden Límite en Trade Republic</summary>
+                                        <div style="background:#13161c; padding:8px 10px; border-radius:4px; margin-top:4px; border:1px solid #2d3343;">
+                                            <b>Operación:</b> {accion_tg} <code>{ticker_tg}</code> &nbsp;|&nbsp;
+                                            <b>Límite:</b> <code>{item_tg.get('precio')} €</code> &nbsp;|&nbsp;
+                                            <b>Stop Loss:</b> <code>{item_tg.get('stop_loss')} €</code> &nbsp;|&nbsp;
+                                            <b>Objetivo:</b> <code>{item_tg.get('objetivo')} €</code>
+                                        </div>
+                                    </details>
                                 </div>
                                 """, unsafe_allow_html=True)
                     else:
@@ -1366,12 +1378,13 @@ def procesar_y_actualizar(enviar_notificaciones_externas: bool):
                             f"🧱 Suelo/Techo: <code>{niv['soporte']:.2f} €</code> / <code>{niv['techo']:.2f} €</code>\n"
                             f"🎯 Objetivo: <code>{niv['objetivo']:.2f} €</code> (Ratio <code>1:{niv['ratio']:.1f}</code>)\n"
                             f"📊 <i>{html.escape(alerta['motivo'])}</i>\n"
-                            f"━━━━━━━━━━━━━━━━━━\n"
-                            f"⚡ <b>ORDEN LÍMITE TRADE REPUBLIC:</b>\n"
-                            f"• Acción: <b>{accion_tr} {ticker}</b>\n"
-                            f"• Precio Límite: <code>{niv['precio']:.2f}</code> €\n"
-                            f"• Stop Loss sugerido: <code>{niv['stop_loss']:.2f}</code> €\n"
-                            f"• Toma de Beneficios: <code>{niv['objetivo']:.2f}</code> €"
+                            f"<blockquote expandable>"
+                            f"⚡ <b>Datos para Orden Límite en Trade Republic:</b>\n"
+                            f"• <b>Operación:</b> {accion_tr} <code>{ticker}</code>\n"
+                            f"• <b>Precio Límite:</b> <code>{niv['precio']:.2f} €</code>\n"
+                            f"• <b>Stop Loss:</b> <code>{niv['stop_loss']:.2f} €</code>\n"
+                            f"• <b>Objetivo (Take Profit):</b> <code>{niv['objetivo']:.2f} €</code>"
+                            f"</blockquote>"
                         )
                         enviar_telegram(msg_html)
 
