@@ -1,5 +1,23 @@
 [
   {
+    "fecha": "04/12/2026 11:05",
+    "hora_vela": "2026-12-04 11:00",
+    "icono": "🇩🇪",
+    "ticker": "IBE1.DE",
+    "nombre": "IBE1.DE (IBERDROLA SA - EUR (GY))",
+    "intervalo": "1 HORA",
+    "tipo": "VENTA",
+    "precio": 23.97,
+    "stop_loss": 24.06,
+    "soporte": 23.37,
+    "techo": 23.99,
+    "objetivo": 23.37,
+    "pct_sl": 0.38,
+    "pct_tp": -2.5,
+    "ratio": 5.0,
+    "motivo": "Techo BB Sup (23.96 €) + RSI 80.7 + Vol. alto"
+  },
+  {
     "fecha": "04/12/2026 11:01",
     "hora_vela": "2026-12-04 11:00",
     "icono": "₿",
@@ -880,23 +898,5 @@
     "pct_tp": 2.62,
     "ratio": 2.0,
     "motivo": "Cruce RSI 50 (49.6→53.2) > SMA20 (6.57 €)"
-  },
-  {
-    "fecha": "03/12/2026 18:15",
-    "hora_vela": "2026-12-03 18:55",
-    "icono": "🇩🇪",
-    "ticker": "BY6.F",
-    "nombre": "BY6.F (BYD CO LTD-H - EUR (GF))",
-    "intervalo": "5 MIN",
-    "tipo": "MOMENTUM",
-    "precio": 6.59,
-    "stop_loss": 6.51,
-    "soporte": 6.53,
-    "techo": 6.61,
-    "objetivo": 6.76,
-    "pct_sl": -1.25,
-    "pct_tp": 2.5,
-    "ratio": 2.0,
-    "motivo": "Cruce RSI 50 (40.1→51.1) > SMA20 (6.58 €)"
   }
 ]
