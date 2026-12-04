@@ -1,5 +1,23 @@
 [
   {
+    "fecha": "04/12/2026 08:15",
+    "hora_vela": "2026-12-04 08:00",
+    "icono": "🇩🇪",
+    "ticker": "3CP.F",
+    "nombre": "3CP.F (XIAOMI CORP-CLASS B - EUR (GF))",
+    "intervalo": "1 HORA",
+    "tipo": "COMPRA",
+    "precio": 2.82,
+    "stop_loss": 2.81,
+    "soporte": 2.82,
+    "techo": 2.94,
+    "objetivo": 2.94,
+    "pct_sl": -0.3,
+    "pct_tp": 4.27,
+    "ratio": 8.5,
+    "motivo": "Rebote en BB Inf (2.83 €) + RSI 28.5 + Vol. alto"
+  },
+  {
     "fecha": "04/12/2026 06:40",
     "hora_vela": "2026-12-04 06:30",
     "icono": "₿",
@@ -880,23 +898,5 @@
     "pct_tp": 8.89,
     "ratio": 2.0,
     "motivo": "Cruce RSI 50 (40.1→50.2) > SMA20 (48656.05 €)"
-  },
-  {
-    "fecha": "03/12/2026 14:05",
-    "hora_vela": "2026-12-03 14:45",
-    "icono": "🍏",
-    "ticker": "APC.DE",
-    "nombre": "APC.DE (Apple Inc. - EUR)",
-    "intervalo": "15 MIN",
-    "tipo": "MOMENTUM",
-    "precio": 322.6,
-    "stop_loss": 318.94,
-    "soporte": 319.9,
-    "techo": 323.2,
-    "objetivo": 329.92,
-    "pct_sl": -1.13,
-    "pct_tp": 2.27,
-    "ratio": 2.0,
-    "motivo": "Cruce RSI 50 (46.8→61.2) > SMA20 (321.73 €)"
   }
 ]
