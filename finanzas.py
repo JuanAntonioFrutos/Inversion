@@ -1345,6 +1345,7 @@ def procesar_y_actualizar(enviar_notificaciones_externas: bool):
                         "ticker": ticker,
                         "tipo": alerta["tipo"],
                         "texto": texto_alerta,
+                        "niveles": alerta["niveles"],
                         "color": alerta["color"]
                     })
 
@@ -1352,13 +1353,20 @@ def procesar_y_actualizar(enviar_notificaciones_externas: bool):
                     if enviar_notificaciones_externas and i == len(ventana_escaneo) - 1 and id_tg not in st.session_state.telegram_enviados_ids:
                         st.session_state.telegram_enviados_ids.add(id_tg)
                         niv = alerta["niveles"]
+                        accion_tr = "COMPRAR" if alerta["tipo"] in ("COMPRA", "MOMENTUM") else "VENDER"
                         msg_html = (
                             f"<b>{alerta['tipo']} [{INTERVALO_VELA}]</b> — {alerta['icono']} <b>{ticker}</b>\n"
-                            f"💵 Precio: <code>{niv['precio']:.2f} €</code>\n"
+                            f"💵 Precio señal: <code>{niv['precio']:.2f} €</code>\n"
                             f"🛡️ Stop Loss: <code>{niv['stop_loss']:.2f} €</code> ({niv['pct_sl']:+.2f}%)\n"
                             f"🧱 Suelo/Techo: <code>{niv['soporte']:.2f} €</code> / <code>{niv['techo']:.2f} €</code>\n"
                             f"🎯 Objetivo: <code>{niv['objetivo']:.2f} €</code> (Ratio <code>1:{niv['ratio']:.1f}</code>)\n"
-                            f"📊 <i>{html.escape(alerta['motivo'])}</i>"
+                            f"📊 <i>{html.escape(alerta['motivo'])}</i>\n"
+                            f"━━━━━━━━━━━━━━━━━━\n"
+                            f"⚡ <b>ORDEN LÍMITE TRADE REPUBLIC:</b>\n"
+                            f"• Acción: <b>{accion_tr} {ticker}</b>\n"
+                            f"• Precio Límite: <code>{niv['precio']:.2f}</code> €\n"
+                            f"• Stop Loss sugerido: <code>{niv['stop_loss']:.2f}</code> €\n"
+                            f"• Toma de Beneficios: <code>{niv['objetivo']:.2f}</code> €"
                         )
                         enviar_telegram(msg_html)
 
@@ -1389,18 +1397,27 @@ def procesar_y_actualizar(enviar_notificaciones_externas: bool):
         wrap_style = "white-space:normal;" if modo_movil else "white-space:nowrap;"
         for item in alertas_filtradas:
             texto_seguro = html.escape(item["texto"])
+            niv_item = item.get("niveles", {})
+            accion_web = "COMPRAR" if item["tipo"] in ("COMPRA", "MOMENTUM") else "VENDER"
+            ficha_orden = ""
+            if niv_item:
+                ficha_orden = (
+                    f'<details style="margin-top:6px; font-family:sans-serif; font-size:12px; color:#cbd5e1;">'
+                    f'<summary style="cursor:pointer; color:#38bdf8; font-weight:600;">⚡ Ver datos para Orden Límite en Trade Republic</summary>'
+                    f'<div style="background:#13161c; padding:8px 10px; border-radius:4px; margin-top:4px; border:1px solid #2d3343;">'
+                    f'<b>Operación:</b> {accion_web} <code>{html.escape(item["ticker"])}</code> &nbsp;|&nbsp; '
+                    f'<b>Límite:</b> <code>{niv_item["precio"]:.2f} €</code> &nbsp;|&nbsp; '
+                    f'<b>Stop Loss:</b> <code>{niv_item["stop_loss"]:.2f} €</code> &nbsp;|&nbsp; '
+                    f'<b>Objetivo:</b> <code>{niv_item["objetivo"]:.2f} €</code>'
+                    f'</div></details>'
+                )
+
             filas_html.append(
                 f'<div style="background-color:#1e2129; border-left:4px solid {item["color"]}; '
                 f'padding:8px 12px; margin-bottom:6px; border-radius:4px; '
                 f'font-family:monospace; font-size:12.5px; color:#f0f2f6; {wrap_style}">'
-                f'{texto_seguro}</div>'
+                f'{texto_seguro}{ficha_orden}</div>'
             )
-        caja_scroll_html = (
-            '<div style="max-height: 290px; overflow-y: auto; overflow-x: auto; '
-            'padding: 10px; border: 1px solid #31333f; border-radius: 8px; background-color: #0e1117;">'
-            + "".join(filas_html)
-            + '</div>'
-        )
         alertas_placeholder.markdown(caja_scroll_html, unsafe_allow_html=True)
 
     if resumen_mercado:
