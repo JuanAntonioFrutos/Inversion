@@ -1,5 +1,23 @@
 [
   {
+    "fecha": "04/12/2026 09:35",
+    "hora_vela": "2026-12-03 00:00",
+    "icono": "🇩🇪",
+    "ticker": "AUM5.F",
+    "nombre": "AUM5.F (AM S&P 500 SWAP ETF EUR ACC - EUR (GF))",
+    "intervalo": "1 DÍA",
+    "tipo": "MOMENTUM",
+    "precio": 137.1,
+    "stop_loss": 127.29,
+    "soporte": 127.68,
+    "techo": 138.46,
+    "objetivo": 156.73,
+    "pct_sl": -7.16,
+    "pct_tp": 14.31,
+    "ratio": 2.0,
+    "motivo": "Cruce RSI 50 (47.9→50.6) > SMA20 (134.24 €)"
+  },
+  {
     "fecha": "04/12/2026 09:25",
     "hora_vela": "2026-12-04 10:05",
     "icono": "🍏",
@@ -880,23 +898,5 @@
     "pct_tp": 2.63,
     "ratio": 2.0,
     "motivo": "Cruce RSI 50 (41.0→58.2) > SMA20 (29.29 €)"
-  },
-  {
-    "fecha": "03/12/2026 14:35",
-    "hora_vela": "2026-12-03 15:15",
-    "icono": "🇩🇪",
-    "ticker": "BY6.F",
-    "nombre": "BY6.F (BYD CO LTD-H - EUR (GF))",
-    "intervalo": "15 MIN",
-    "tipo": "MOMENTUM",
-    "precio": 6.64,
-    "stop_loss": 6.58,
-    "soporte": 6.6,
-    "techo": 6.67,
-    "objetivo": 6.77,
-    "pct_sl": -0.95,
-    "pct_tp": 1.89,
-    "ratio": 2.0,
-    "motivo": "Cruce RSI 50 (49.3→52.1) > SMA20 (6.64 €)"
   }
 ]
