@@ -1,5 +1,23 @@
 [
   {
+    "fecha": "05/12/2026 00:25",
+    "hora_vela": "2026-12-05 00:15",
+    "icono": "₿",
+    "ticker": "BTC-EUR",
+    "nombre": "BTC-EUR (Bitcoin EUR)",
+    "intervalo": "15 MIN",
+    "tipo": "COMPRA",
+    "precio": 41869.17,
+    "stop_loss": 41014.96,
+    "soporte": 41138.38,
+    "techo": 47660.31,
+    "objetivo": 47660.31,
+    "pct_sl": -2.04,
+    "pct_tp": 13.83,
+    "ratio": 6.8,
+    "motivo": "Rebote en BB Inf (42750.40 €) + RSI 15.8 + Vol. alto"
+  },
+  {
     "fecha": "05/12/2026 00:15",
     "hora_vela": "2026-12-05 00:10",
     "icono": "₿",
@@ -880,23 +898,5 @@
     "pct_tp": 2.48,
     "ratio": 2.0,
     "motivo": "Cruce RSI 50 (44.9→52.8) > SMA20 (613.94 €)"
-  },
-  {
-    "fecha": "04/12/2026 14:50",
-    "hora_vela": "2026-12-04 15:00",
-    "icono": "🇩🇪",
-    "ticker": "REP.DE",
-    "nombre": "REP.DE (REPSOL SA - EUR (GY))",
-    "intervalo": "1 HORA",
-    "tipo": "COMPRA",
-    "precio": 28.62,
-    "stop_loss": 28.53,
-    "soporte": 28.62,
-    "techo": 29.78,
-    "objetivo": 29.78,
-    "pct_sl": -0.3,
-    "pct_tp": 4.05,
-    "ratio": 8.1,
-    "motivo": "Rebote en BB Inf (28.71 €) + RSI 27.5 + Vol. alto"
   }
 ]
