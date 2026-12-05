@@ -1,5 +1,23 @@
 [
   {
+    "fecha": "05/12/2026 05:45",
+    "hora_vela": "2026-12-05 05:45",
+    "icono": "₿",
+    "ticker": "BTC-EUR",
+    "nombre": "BTC-EUR (Bitcoin EUR)",
+    "intervalo": "15 MIN",
+    "tipo": "MOMENTUM",
+    "precio": 41157.2,
+    "stop_loss": 39716.6,
+    "soporte": 39836.11,
+    "techo": 41838.29,
+    "objetivo": 44038.4,
+    "pct_sl": -3.5,
+    "pct_tp": 7.0,
+    "ratio": 2.0,
+    "motivo": "Cruce RSI 50 (46.6→55.3) > SMA20 (40964.08 €)"
+  },
+  {
     "fecha": "05/12/2026 04:10",
     "hora_vela": "2026-12-05 04:00",
     "icono": "₿",
@@ -880,23 +898,5 @@
     "pct_tp": 1.98,
     "ratio": 2.0,
     "motivo": "Cruce RSI 50 (46.3→50.4) > SMA20 (6.47 €)"
-  },
-  {
-    "fecha": "04/12/2026 15:25",
-    "hora_vela": "2026-12-04 16:00",
-    "icono": "🌍",
-    "ticker": "EUNL.DE",
-    "nombre": "EUNL.DE (iShares Core MSCI World EUR)",
-    "intervalo": "15 MIN",
-    "tipo": "COMPRA",
-    "precio": 129.59,
-    "stop_loss": 129.07,
-    "soporte": 129.46,
-    "techo": 130.67,
-    "objetivo": 130.89,
-    "pct_sl": -0.4,
-    "pct_tp": 1.0,
-    "ratio": 2.0,
-    "motivo": "Rebote en BB Inf (129.86 €) + RSI 26.3 + Vol. alto"
   }
 ]
