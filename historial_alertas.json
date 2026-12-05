@@ -1,5 +1,23 @@
 [
   {
+    "fecha": "05/12/2026 04:10",
+    "hora_vela": "2026-12-05 04:00",
+    "icono": "₿",
+    "ticker": "BTC-EUR",
+    "nombre": "BTC-EUR (Bitcoin EUR)",
+    "intervalo": "15 MIN",
+    "tipo": "MOMENTUM",
+    "precio": 41211.83,
+    "stop_loss": 38541.94,
+    "soporte": 38657.91,
+    "techo": 43731.22,
+    "objetivo": 46551.61,
+    "pct_sl": -6.48,
+    "pct_tp": 12.96,
+    "ratio": 2.0,
+    "motivo": "Cruce RSI 50 (41.7→50.1) > SMA20 (40997.72 €)"
+  },
+  {
     "fecha": "05/12/2026 03:30",
     "hora_vela": "2026-12-05 03:30",
     "icono": "₿",
@@ -880,23 +898,5 @@
     "pct_tp": 1.0,
     "ratio": 2.0,
     "motivo": "Rebote en BB Inf (129.86 €) + RSI 26.3 + Vol. alto"
-  },
-  {
-    "fecha": "04/12/2026 15:01",
-    "hora_vela": "2026-12-04 15:30",
-    "icono": "🇩🇪",
-    "ticker": "3CP.F",
-    "nombre": "3CP.F (XIAOMI CORP-CLASS B - EUR (GF))",
-    "intervalo": "15 MIN",
-    "tipo": "MOMENTUM",
-    "precio": 2.85,
-    "stop_loss": 2.79,
-    "soporte": 2.8,
-    "techo": 2.87,
-    "objetivo": 2.96,
-    "pct_sl": -1.96,
-    "pct_tp": 3.92,
-    "ratio": 2.0,
-    "motivo": "Cruce RSI 50 (48.2→51.5) > SMA20 (2.84 €)"
   }
 ]
