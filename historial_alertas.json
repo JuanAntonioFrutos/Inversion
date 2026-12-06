@@ -1,5 +1,23 @@
 [
   {
+    "fecha": "06/12/2026 12:25",
+    "hora_vela": "2026-12-06 12:15",
+    "icono": "₿",
+    "ticker": "BTC-EUR",
+    "nombre": "BTC-EUR (Bitcoin EUR)",
+    "intervalo": "5 MIN",
+    "tipo": "VENTA",
+    "precio": 42089.97,
+    "stop_loss": 42294.57,
+    "soporte": 41465.49,
+    "techo": 42168.07,
+    "objetivo": 41465.49,
+    "pct_sl": 0.49,
+    "pct_tp": -1.48,
+    "ratio": 3.0,
+    "motivo": "Techo BB Sup (42044.35 €) + RSI 58.6 + Vol. alto"
+  },
+  {
     "fecha": "06/12/2026 12:20",
     "hora_vela": "2026-12-06 12:00",
     "icono": "₿",
@@ -880,23 +898,5 @@
     "pct_tp": 9.98,
     "ratio": 2.0,
     "motivo": "Cruce RSI 50 (47.1→54.3) > SMA20 (40841.44 €)"
-  },
-  {
-    "fecha": "05/12/2026 10:40",
-    "hora_vela": "2026-12-05 10:35",
-    "icono": "₿",
-    "ticker": "BTC-EUR",
-    "nombre": "BTC-EUR (Bitcoin EUR)",
-    "intervalo": "5 MIN",
-    "tipo": "MOMENTUM",
-    "precio": 41475.64,
-    "stop_loss": 38847.1,
-    "soporte": 38963.99,
-    "techo": 41835.88,
-    "objetivo": 46732.73,
-    "pct_sl": -6.34,
-    "pct_tp": 12.68,
-    "ratio": 2.0,
-    "motivo": "Cruce RSI 50 (20.7→52.4) > SMA20 (41220.45 €)"
   }
 ]
