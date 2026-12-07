@@ -1,5 +1,23 @@
 [
   {
+    "fecha": "07/12/2026 19:45",
+    "hora_vela": "2026-12-07 19:45",
+    "icono": "₿",
+    "ticker": "BTC-EUR",
+    "nombre": "BTC-EUR (Bitcoin EUR)",
+    "intervalo": "15 MIN",
+    "tipo": "MOMENTUM",
+    "precio": 43915.09,
+    "stop_loss": 42707.06,
+    "soporte": 42835.57,
+    "techo": 44411.54,
+    "objetivo": 46331.14,
+    "pct_sl": -2.75,
+    "pct_tp": 5.5,
+    "ratio": 2.0,
+    "motivo": "Cruce RSI 50 (48.9→54.6) > SMA20 (43792.22 €)"
+  },
+  {
     "fecha": "07/12/2026 18:31",
     "hora_vela": "2026-12-07 18:25",
     "icono": "₿",
@@ -880,23 +898,5 @@
     "pct_tp": 2.09,
     "ratio": 2.0,
     "motivo": "Cruce RSI 50 (49.1→54.7) > SMA20 (23.96 €)"
-  },
-  {
-    "fecha": "07/12/2026 13:31",
-    "hora_vela": "2026-12-07 14:10",
-    "icono": "🇪🇸",
-    "ticker": "SAB.MC",
-    "nombre": "SAB.MC (BANCO DE SABADELL - Madrid Stock Exchange CATS)",
-    "intervalo": "5 MIN",
-    "tipo": "COMPRA",
-    "precio": 3.49,
-    "stop_loss": 3.48,
-    "soporte": 3.49,
-    "techo": 3.52,
-    "objetivo": 3.53,
-    "pct_sl": -0.36,
-    "pct_tp": 1.0,
-    "ratio": 2.0,
-    "motivo": "Rebote en BB Inf (3.50 €) + RSI 24.4 + Vol. alto"
   }
 ]
