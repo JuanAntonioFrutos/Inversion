@@ -1,5 +1,23 @@
 [
   {
+    "fecha": "07/12/2026 14:15",
+    "hora_vela": "2026-12-07 15:00",
+    "icono": "🍏",
+    "ticker": "APC.DE",
+    "nombre": "APC.DE (Apple Inc. - EUR)",
+    "intervalo": "15 MIN",
+    "tipo": "MOMENTUM",
+    "precio": 319.7,
+    "stop_loss": 317.44,
+    "soporte": 318.4,
+    "techo": 321.0,
+    "objetivo": 324.21,
+    "pct_sl": -0.71,
+    "pct_tp": 1.41,
+    "ratio": 2.0,
+    "motivo": "Cruce RSI 50 (48.6→54.8) > SMA20 (319.61 €)"
+  },
+  {
     "fecha": "07/12/2026 14:10",
     "hora_vela": "2026-12-07 14:45",
     "icono": "🍏",
@@ -880,23 +898,5 @@
     "pct_tp": -1.7,
     "ratio": 3.4,
     "motivo": "Techo BB Sup (44204.04 €) + RSI 81.7 + Vol. alto"
-  },
-  {
-    "fecha": "07/12/2026 04:15",
-    "hora_vela": "2026-12-07 04:15",
-    "icono": "₿",
-    "ticker": "BTC-EUR",
-    "nombre": "BTC-EUR (Bitcoin EUR)",
-    "intervalo": "5 MIN",
-    "tipo": "MOMENTUM",
-    "precio": 43548.43,
-    "stop_loss": 43048.03,
-    "soporte": 43177.56,
-    "techo": 43873.38,
-    "objetivo": 44549.24,
-    "pct_sl": -1.15,
-    "pct_tp": 2.3,
-    "ratio": 2.0,
-    "motivo": "Cruce RSI 50 (42.6→55.6) > SMA20 (43495.85 €)"
   }
 ]
