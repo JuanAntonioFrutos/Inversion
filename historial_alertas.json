@@ -1,5 +1,23 @@
 [
   {
+    "fecha": "07/12/2026 12:01",
+    "hora_vela": "2026-12-07 12:00",
+    "icono": "🇩🇪",
+    "ticker": "REP.DE",
+    "nombre": "REP.DE (REPSOL SA - EUR (GY))",
+    "intervalo": "1 HORA",
+    "tipo": "MOMENTUM",
+    "precio": 29.17,
+    "stop_loss": 28.53,
+    "soporte": 28.62,
+    "techo": 29.41,
+    "objetivo": 30.44,
+    "pct_sl": -2.18,
+    "pct_tp": 4.36,
+    "ratio": 2.0,
+    "motivo": "Cruce RSI 50 (49.7→53.7) > SMA20 (29.08 €)"
+  },
+  {
     "fecha": "07/12/2026 11:55",
     "hora_vela": "2026-12-07 12:30",
     "icono": "🍏",
@@ -880,23 +898,5 @@
     "pct_tp": 3.87,
     "ratio": 2.0,
     "motivo": "Cruce RSI 50 (49.3→53.6) > SMA20 (42629.11 €)"
-  },
-  {
-    "fecha": "06/12/2026 23:25",
-    "hora_vela": "2026-12-06 23:25",
-    "icono": "₿",
-    "ticker": "BTC-EUR",
-    "nombre": "BTC-EUR (Bitcoin EUR)",
-    "intervalo": "5 MIN",
-    "tipo": "MOMENTUM",
-    "precio": 42766.33,
-    "stop_loss": 41959.21,
-    "soporte": 42085.47,
-    "techo": 43158.49,
-    "objetivo": 44380.56,
-    "pct_sl": -1.89,
-    "pct_tp": 3.77,
-    "ratio": 2.0,
-    "motivo": "Cruce RSI 50 (44.9→50.0) > SMA20 (42654.92 €)"
   }
 ]
