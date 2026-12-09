@@ -67,6 +67,15 @@ st.set_page_config(
     initial_sidebar_state="auto"
 )
 
+# ==========================================
+# DISPARADOR REMOTO PARA CRON-JOB.ORG (0 MIN GITHUB)
+# ==========================================
+if st.query_params.get("ejecutar_bot") == "1":
+    import vigilante
+    nuevas = vigilante.analizar()
+    st.success(f"Bot ejecutado correctamente ({datetime.now().strftime('%H:%M:%S')}). Nuevas alertas: {nuevas}")
+    st.stop()
+    
 URL_ICONO = "https://raw.githubusercontent.com/JuanAntonioFrutos/Inversion/main/icono.png"
 
 st.markdown(
