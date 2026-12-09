@@ -12,7 +12,18 @@ CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "").strip().strip('"').strip("'")
 ARCHIVO_MEMORIA = "alertas_enviadas.json"
 ARCHIVO_HISTORIAL = "historial_alertas.json"
 
-# Temporalidades optimizadas (sin 5m para evitar ruido y mejorar recorrido neto tras comisiones)
+PARAMS_DEFECTO = {
+    "rsi_compra": 32,
+    "rsi_venta": 68,
+    "rsi_momentum": 50,
+    "vol_extra_pct": 15,
+    "ema_periodo": 50,
+    "margen_ema_pct": 0.5,
+    "ratio_objetivo": 2.2,
+    "exigir_ema50": True,
+    "incluir_momentum": True,
+}
+
 TEMPORALIDADES = [
     ("15 MIN", "15m", "15d", 3),  # Últimos 45 min (3 velas de 15m)
     ("1 HORA", "1h", "2mo", 2),   # Últimas 2 horas (2 velas de 1h)
@@ -20,38 +31,14 @@ TEMPORALIDADES = [
 ]
 
 ICONOS_ACTIVOS = {
-    "EUNL.DE": "🌍",
-    "SXR8.DE": "🇺🇸",
-    "SXRV.DE": "💻",
-    "IS3N.DE": "🌏",
-    "VWCE.DE": "🌐",
-    "EXSA.DE": "🇪🇺",
-    "APC.DE": "🍏",
-    "MSF.DE": "🪟",
-    "NVD.DE": "🤖",
-    "TL0.DE": "⚡",
-    "AMZ.DE": "📦",
-    "ABEA.DE": "🔎",
-    "FB2A.DE": "♾️",
-    "NFC.DE": "🎬",
-    "AMD.DE": "🔺",
-    "CCC3.DE": "🥤",
-    "SAP.DE": "🏢",
-    "SIE.DE": "⚙️",
-    "ALV.DE": "🛡️",
-    "DTE.DE": "📡",
-    "ASML.AS": "🔬",
-    "MC.PA": "👜",
-    "SAN.MC": "🏦",
-    "BBVA.MC": "🏦",
-    "ITX.MC": "👕",
-    "IBE.MC": "💡",
-    "BTC-EUR": "₿",
-    "ETH-EUR": "Ξ",
-    "SOL-EUR": "◎",
-    "XRP-EUR": "💧",
-    "ADA-EUR": "🔵",
-    "DOT-EUR": "🟣",
+    "EUNL.DE": "🌍", "SXR8.DE": "🇺🇸", "SXRV.DE": "💻", "IS3N.DE": "🌏",
+    "VWCE.DE": "🌐", "EXSA.DE": "🇪🇺", "APC.DE": "🍏", "MSF.DE": "🪟",
+    "NVD.DE": "🤖", "TL0.DE": "⚡", "AMZ.DE": "📦", "ABEA.DE": "🔎",
+    "FB2A.DE": "♾️", "NFC.DE": "🎬", "AMD.DE": "🔺", "CCC3.DE": "🥤",
+    "SAP.DE": "🏢", "SIE.DE": "⚙️", "ALV.DE": "🛡️", "DTE.DE": "📡",
+    "ASML.AS": "🔬", "MC.PA": "👜", "SAN.MC": "🏦", "BBVA.MC": "🏦",
+    "ITX.MC": "👕", "IBE.MC": "💡", "BTC-EUR": "₿", "ETH-EUR": "Ξ",
+    "SOL-EUR": "◎", "XRP-EUR": "💧", "ADA-EUR": "🔵", "DOT-EUR": "🟣",
 }
 
 
@@ -125,7 +112,7 @@ def enviar_telegram(mensaje: str) -> bool:
     return alguno_ok
 
 
-def calcular_niveles_operativos(df: pd.DataFrame, idx: int, tipo: str, precio: float) -> dict:
+def calcular_niveles_operativos(df: pd.DataFrame, idx: int, tipo: str, precio: float, ratio_obj: float) -> dict:
     inicio = max(0, idx + len(df) - 19) if idx < 0 else max(0, idx - 19)
     fin = (idx + len(df) + 1) if idx < 0 else (idx + 1)
     ventana = df.iloc[inicio:fin]
@@ -136,14 +123,14 @@ def calcular_niveles_operativos(df: pd.DataFrame, idx: int, tipo: str, precio: f
     if tipo in ("COMPRA", "MOMENTUM"):
         stop_loss = soporte * 0.995
         riesgo = max(precio - stop_loss, precio * 0.008)
-        objetivo = max(techo, precio + (riesgo * 2.2))
+        objetivo = max(techo, precio + (riesgo * ratio_obj))
         beneficio = objetivo - precio
         pct_sl = ((stop_loss - precio) / precio) * 100
         pct_tp = ((objetivo - precio) / precio) * 100
     else:
         stop_loss = techo * 1.005
         riesgo = max(stop_loss - precio, precio * 0.008)
-        objetivo = min(soporte, precio - (riesgo * 2.2))
+        objetivo = min(soporte, precio - (riesgo * ratio_obj))
         beneficio = precio - objetivo
         pct_sl = ((stop_loss - precio) / precio) * 100
         pct_tp = ((objetivo - precio) / precio) * 100
@@ -161,18 +148,26 @@ def calcular_niveles_operativos(df: pd.DataFrame, idx: int, tipo: str, precio: f
     }
 
 
-def evaluar_vela(df: pd.DataFrame, idx: int):
+def evaluar_vela(df: pd.DataFrame, idx: int, params: dict):
     close = df["Close"].squeeze()
     vol = df["Volume"].squeeze()
 
+    ema_per = int(params["ema_periodo"])
+    rsi_c = float(params["rsi_compra"])
+    rsi_v = float(params["rsi_venta"])
+    rsi_m = float(params["rsi_momentum"])
+    mult_vol = 1.0 + (float(params["vol_extra_pct"]) / 100.0)
+    margen_ema = 1.0 - (float(params["margen_ema_pct"]) / 100.0)
+    exigir_ema = bool(params["exigir_ema50"])
+    ver_mom = bool(params["incluir_momentum"])
+
     sma20 = close.rolling(20).mean()
-    ema50 = close.ewm(span=50, adjust=False).mean()
+    ema_t = close.ewm(span=ema_per, adjust=False).mean()
     std20 = close.rolling(20).std()
     bb_sup = sma20 + 2 * std20
     bb_inf = sma20 - 2 * std20
     vol_med = vol.rolling(20).mean()
 
-    # RSI Wilder (estándar TradingView)
     delta = close.diff()
     gain = delta.clip(lower=0).ewm(alpha=1/14, min_periods=14, adjust=False).mean()
     loss = (-delta.clip(upper=0)).ewm(alpha=1/14, min_periods=14, adjust=False).mean()
@@ -187,28 +182,28 @@ def evaluar_vela(df: pd.DataFrame, idx: int):
     inf = float(bb_inf.iloc[idx])
     sup = float(bb_sup.iloc[idx])
     sma = float(sma20.iloc[idx])
-    e50 = float(ema50.iloc[idx])
+    et = float(ema_t.iloc[idx])
     hora = str(df.index[idx])[:16]
 
-    if pd.isna(r) or pd.isna(inf) or pd.isna(vm) or pd.isna(e50):
+    if pd.isna(r) or pd.isna(inf) or pd.isna(vm) or pd.isna(et):
         return None
 
-    volumen_fuerte = v > (vm * 1.15)
-    tendencia_alcista = c >= (e50 * 0.995)  # Precio por encima o apoyado en EMA 50
+    volumen_fuerte = v > (vm * mult_vol)
+    tendencia_alcista = (c >= et * margen_ema) if exigir_ema else True
 
-    # 1. COMPRA EN SOBREVENTA (solo si el activo mantiene estructura alcista respecto a EMA 50)
-    if r <= 32 and c <= inf and volumen_fuerte and tendencia_alcista:
-        motivo = f"Sobreventa BB Inf ({inf:.2f} €) + RSI {r:.1f} + EMA50 ({e50:.2f} €) + Vol +15%"
+    if r <= rsi_c and c <= inf and volumen_fuerte and tendencia_alcista:
+        motivo = f"Sobreventa BB Inf ({inf:.2f} €) + RSI {r:.1f} + EMA{ema_per} ({et:.2f} €) + Vol {params['vol_extra_pct']:+d}%"
         return "COMPRA", c, r, hora, motivo
 
-    # 2. MOMENTUM CON TENDENCIA Y VOLUMEN (evita falsos cruces en lateral)
-    if r_prev < 50 <= r and c > sma and c > e50 and volumen_fuerte:
-        motivo = f"Ruptura RSI 50 ({r_prev:.1f}→{r:.1f}) > SMA20 & EMA50 ({e50:.2f} €) + Vol +15%"
-        return "MOMENTUM", c, r, hora, motivo
+    if ver_mom:
+        cruce_rsi = (r_prev < rsi_m <= r)
+        cond_extra = (c > sma and c > et and volumen_fuerte) if exigir_ema else (c > sma and volumen_fuerte)
+        if cruce_rsi and cond_extra:
+            motivo = f"Ruptura RSI {rsi_m:.0f} ({r_prev:.1f}→{r:.1f}) > SMA20 & EMA{ema_per} ({et:.2f} €) + Vol"
+            return "MOMENTUM", c, r, hora, motivo
 
-    # 3. VENTA / TOMA DE BENEFICIOS EN SOBRECOMPRA REAL (RSI >= 68 para dejar correr ganancias)
-    if c >= sup and r >= 68 and volumen_fuerte:
-        motivo = f"Sobrecompra Techo BB Sup ({sup:.2f} €) + RSI {r:.1f} + Vol +15%"
+    if c >= sup and r >= rsi_v and volumen_fuerte:
+        motivo = f"Sobrecompra Techo BB Sup ({sup:.2f} €) + RSI {r:.1f} + Vol {params['vol_extra_pct']:+d}%"
         return "VENTA", c, r, hora, motivo
 
     return None
@@ -261,8 +256,10 @@ def analizar():
     with open("cartera_guardada.json", "r", encoding="utf-8") as f:
         datos = json.load(f)
 
+    params = dict(PARAMS_DEFECTO)
     lista_cruda = []
     if isinstance(datos, dict):
+        params.update(datos.get("parametros_estrategia", {}))
         lista_cruda.extend(datos.get("seleccion_activa", []))
         pers = datos.get("tickers_personalizados", {})
         if isinstance(pers, dict):
@@ -284,24 +281,25 @@ def analizar():
     memoria = cargar_memoria()
     set_memoria = set(memoria)
     hubo_cambios = False
+    min_velas = max(55, int(params["ema_periodo"]) + 5)
 
     for nombre, ticker in pares:
         for etiqueta, intervalo, periodo, velas_atras in TEMPORALIDADES:
             try:
                 df = yf.download(ticker, period=periodo, interval=intervalo, progress=False)
-                if df.empty or len(df) < 55:
+                if df.empty or len(df) < min_velas:
                     continue
 
                 if isinstance(df.columns, pd.MultiIndex):
                     df.columns = df.columns.get_level_values(0)
 
                 for offset in range(-velas_atras, 0):
-                    senal = evaluar_vela(df, offset)
+                    senal = evaluar_vela(df, offset, params)
                     if senal:
                         tipo, precio, rsi_val, hora_vela, motivo = senal
                         clave_unica = f"{ticker}|{intervalo}|{tipo}|{hora_vela}"
                         if clave_unica not in set_memoria:
-                            niveles = calcular_niveles_operativos(df, offset, tipo, precio)
+                            niveles = calcular_niveles_operativos(df, offset, tipo, precio, float(params["ratio_objetivo"]))
                             mensaje = formatear_mensaje_telegram(
                                 nombre, ticker, etiqueta, tipo, precio, hora_vela, motivo, niveles
                             )
