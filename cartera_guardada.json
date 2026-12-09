@@ -24,5 +24,16 @@
     "IBE1.DE (IBERDROLA SA - EUR (GY))",
     "SAB.MC (BANCO DE SABADELL - Madrid Stock Exchange CATS)"
   ],
-  "niveles_manuales": {}
+  "niveles_manuales": {},
+  "parametros_estrategia": {
+    "rsi_compra": 20,
+    "rsi_venta": 68,
+    "rsi_momentum": 50,
+    "vol_extra_pct": 15,
+    "ema_periodo": 50,
+    "margen_ema_pct": 0.5,
+    "ratio_objetivo": 2.2,
+    "exigir_ema50": true,
+    "incluir_momentum": true
+  }
 }
