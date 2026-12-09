@@ -1,16 +1,31 @@
 import os
 import json
 import html
+import base64
 import requests
 import yfinance as yf
 import pandas as pd
 import numpy as np
 from datetime import datetime
 
-TOKEN = os.environ.get("TELEGRAM_TOKEN", "").strip().strip('"').strip("'")
-CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "").strip().strip('"').strip("'")
-ARCHIVO_MEMORIA = "alertas_enviadas.json"
-ARCHIVO_HISTORIAL = "historial_alertas.json"
+try:
+    import streamlit as st
+    _SECRETS = dict(st.secrets)
+except Exception:
+    _SECRETS = {}
+
+def _leer_secreto(clave: str) -> str:
+    val = os.environ.get(clave) or _SECRETS.get(clave, "")
+    return str(val).strip().strip('"').strip("'")
+
+TOKEN = _leer_secreto("TELEGRAM_TOKEN")
+CHAT_ID = _leer_secreto("TELEGRAM_CHAT_ID")
+GITHUB_TOKEN = _leer_secreto("GITHUB_TOKEN")
+
+DIRECTORIO_BASE = os.path.dirname(os.path.abspath(__file__))
+ARCHIVO_CARTERA = os.path.join(DIRECTORIO_BASE, "cartera_guardada.json")
+ARCHIVO_MEMORIA = os.path.join(DIRECTORIO_BASE, "alertas_enviadas.json")
+ARCHIVO_HISTORIAL = os.path.join(DIRECTORIO_BASE, "historial_alertas.json")
 
 PARAMS_DEFECTO = {
     "rsi_compra": 32,
@@ -25,9 +40,9 @@ PARAMS_DEFECTO = {
 }
 
 TEMPORALIDADES = [
-    ("15 MIN", "15m", "15d", 3),  # Últimos 45 min (3 velas de 15m)
-    ("1 HORA", "1h", "2mo", 2),   # Últimas 2 horas (2 velas de 1h)
-    ("1 DÍA", "1d", "6mo", 1),    # Vela diaria actual
+    ("15 MIN", "15m", "15d", 3),
+    ("1 HORA", "1h", "2mo", 2),
+    ("1 DÍA", "1d", "6mo", 1),
 ]
 
 ICONOS_ACTIVOS = {
@@ -40,6 +55,28 @@ ICONOS_ACTIVOS = {
     "ITX.MC": "👕", "IBE.MC": "💡", "BTC-EUR": "₿", "ETH-EUR": "Ξ",
     "SOL-EUR": "◎", "XRP-EUR": "💧", "ADA-EUR": "🔵", "DOT-EUR": "🟣",
 }
+
+
+def sincronizar_archivo_github(ruta_archivo: str, mensaje_commit: str):
+    if not GITHUB_TOKEN or not os.path.exists(ruta_archivo):
+        return
+    nombre_archivo = os.path.basename(ruta_archivo)
+    url = f"https://api.github.com/repos/JuanAntonioFrutos/Inversion/contents/{nombre_archivo}"
+    headers = {
+        "Authorization": f"Bearer {GITHUB_TOKEN}",
+        "Accept": "application/vnd.github+json"
+    }
+    try:
+        resp_get = requests.get(url, headers=headers, timeout=10)
+        sha = resp_get.json().get("sha") if resp_get.status_code == 200 else None
+        with open(ruta_archivo, "rb") as f:
+            contenido_b64 = base64.b64encode(f.read()).decode("utf-8")
+        payload = {"message": mensaje_commit, "content": contenido_b64, "branch": "main"}
+        if sha:
+            payload["sha"] = sha
+        requests.put(url, headers=headers, json=payload, timeout=10)
+    except Exception as e:
+        print(f"Error sincronizando {nombre_archivo} con GitHub: {e}")
 
 
 def obtener_icono_activo(ticker: str) -> str:
@@ -71,6 +108,7 @@ def cargar_memoria():
 def guardar_memoria(lista):
     with open(ARCHIVO_MEMORIA, "w", encoding="utf-8") as f:
         json.dump(lista[-500:], f, indent=2)
+    sincronizar_archivo_github(ARCHIVO_MEMORIA, "Actualizar memoria de alertas desde Streamlit")
 
 
 def registrar_alerta_web(registro: dict):
@@ -87,24 +125,20 @@ def registrar_alerta_web(registro: dict):
 
     with open(ARCHIVO_HISTORIAL, "w", encoding="utf-8") as f:
         json.dump(historial, f, indent=2, ensure_ascii=False)
+    sincronizar_archivo_github(ARCHIVO_HISTORIAL, "Actualizar historial de alertas desde Streamlit")
 
 
 def enviar_telegram(mensaje: str) -> bool:
     if not TOKEN or not CHAT_ID:
-        print("ERROR: Faltan credenciales en GitHub Secrets.")
+        print("ERROR: Faltan credenciales TELEGRAM_TOKEN o TELEGRAM_CHAT_ID.")
         return False
     url = f"https://api.telegram.org/bot{TOKEN}/sendMessage"
     lista_chats = [cid.strip() for cid in str(CHAT_ID).split(",") if cid.strip()]
     alguno_ok = False
     for cid in lista_chats:
-        payload = {
-            "chat_id": cid,
-            "text": mensaje,
-            "parse_mode": "HTML"
-        }
+        payload = {"chat_id": cid, "text": mensaje, "parse_mode": "HTML"}
         try:
             resp = requests.post(url, json=payload, timeout=10)
-            print(f"Respuesta Telegram ({cid}): {resp.status_code}")
             if resp.status_code == 200:
                 alguno_ok = True
         except Exception as e:
@@ -136,15 +170,10 @@ def calcular_niveles_operativos(df: pd.DataFrame, idx: int, tipo: str, precio: f
         pct_tp = ((objetivo - precio) / precio) * 100
 
     ratio = beneficio / riesgo if riesgo > 0 else 0.0
-
     return {
-        "soporte": soporte,
-        "techo": techo,
-        "stop_loss": stop_loss,
-        "objetivo": objetivo,
-        "pct_sl": pct_sl,
-        "pct_tp": pct_tp,
-        "ratio": ratio
+        "soporte": soporte, "techo": techo,
+        "stop_loss": stop_loss, "objetivo": objetivo,
+        "pct_sl": pct_sl, "pct_tp": pct_tp, "ratio": ratio
     }
 
 
@@ -248,12 +277,12 @@ def formatear_mensaje_telegram(nombre: str, ticker: str, etiqueta: str, tipo: st
     )
 
 
-def analizar():
-    if not os.path.exists("cartera_guardada.json"):
+def analizar() -> int:
+    if not os.path.exists(ARCHIVO_CARTERA):
         print("ERROR: No existe cartera_guardada.json")
-        return
+        return 0
 
-    with open("cartera_guardada.json", "r", encoding="utf-8") as f:
+    with open(ARCHIVO_CARTERA, "r", encoding="utf-8") as f:
         datos = json.load(f)
 
     params = dict(PARAMS_DEFECTO)
@@ -280,7 +309,7 @@ def analizar():
 
     memoria = cargar_memoria()
     set_memoria = set(memoria)
-    hubo_cambios = False
+    nuevas_alertas = 0
     min_velas = max(55, int(params["ema_periodo"]) + 5)
 
     for nombre, ticker in pares:
@@ -326,12 +355,14 @@ def analizar():
 
                             set_memoria.add(clave_unica)
                             memoria.append(clave_unica)
-                            hubo_cambios = True
+                            nuevas_alertas += 1
             except Exception as e:
                 print(f"Error en {ticker} ({intervalo}): {e}")
 
-    if hubo_cambios:
+    if nuevas_alertas > 0:
         guardar_memoria(memoria)
+
+    return nuevas_alertas
 
 
 if __name__ == "__main__":
