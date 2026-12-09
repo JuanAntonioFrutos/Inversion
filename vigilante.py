@@ -12,12 +12,11 @@ CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "").strip().strip('"').strip("'")
 ARCHIVO_MEMORIA = "alertas_enviadas.json"
 ARCHIVO_HISTORIAL = "historial_alertas.json"
 
-# Temporalidades y cuántas velas recientes revisar hacia atrás en cada pasada
+# Temporalidades optimizadas (sin 5m para evitar ruido y mejorar recorrido neto tras comisiones)
 TEMPORALIDADES = [
-    ("5 MIN", "5m", "5d", 6),    # Últimos 30 min (6 velas de 5m)
-    ("15 MIN", "15m", "5d", 4),  # Última hora (4 velas de 15m)
-    ("1 HORA", "1h", "1mo", 3),  # Últimas 3 horas (3 velas de 1h)
-    ("1 DÍA", "1d", "3mo", 1),   # Vela diaria actual
+    ("15 MIN", "15m", "15d", 3),  # Últimos 45 min (3 velas de 15m)
+    ("1 HORA", "1h", "2mo", 2),   # Últimas 2 horas (2 velas de 1h)
+    ("1 DÍA", "1d", "6mo", 1),    # Vela diaria actual
 ]
 
 ICONOS_ACTIVOS = {
@@ -97,7 +96,7 @@ def registrar_alerta_web(registro: dict):
             historial = []
 
     historial.insert(0, registro)
-    historial = historial[:50]  # Conservar las últimas 50 alertas para la web
+    historial = historial[:50]
 
     with open(ARCHIVO_HISTORIAL, "w", encoding="utf-8") as f:
         json.dump(historial, f, indent=2, ensure_ascii=False)
@@ -127,7 +126,6 @@ def enviar_telegram(mensaje: str) -> bool:
 
 
 def calcular_niveles_operativos(df: pd.DataFrame, idx: int, tipo: str, precio: float) -> dict:
-    # Tomamos las últimas 20 velas hasta el punto evaluado
     inicio = max(0, idx + len(df) - 19) if idx < 0 else max(0, idx - 19)
     fin = (idx + len(df) + 1) if idx < 0 else (idx + 1)
     ventana = df.iloc[inicio:fin]
@@ -136,18 +134,16 @@ def calcular_niveles_operativos(df: pd.DataFrame, idx: int, tipo: str, precio: f
     techo = float(ventana["High"].max())
 
     if tipo in ("COMPRA", "MOMENTUM"):
-        # Stop Loss un 0.3% por debajo del soporte reciente
-        stop_loss = soporte * 0.997
-        riesgo = max(precio - stop_loss, precio * 0.005)
-        objetivo = max(techo, precio + (riesgo * 2.0))
+        stop_loss = soporte * 0.995
+        riesgo = max(precio - stop_loss, precio * 0.008)
+        objetivo = max(techo, precio + (riesgo * 2.2))
         beneficio = objetivo - precio
         pct_sl = ((stop_loss - precio) / precio) * 100
         pct_tp = ((objetivo - precio) / precio) * 100
     else:
-        # En venta: Stop Loss un 0.3% por encima del techo reciente
-        stop_loss = techo * 1.003
-        riesgo = max(stop_loss - precio, precio * 0.005)
-        objetivo = min(soporte, precio - (riesgo * 2.0))
+        stop_loss = techo * 1.005
+        riesgo = max(stop_loss - precio, precio * 0.008)
+        objetivo = min(soporte, precio - (riesgo * 2.2))
         beneficio = precio - objetivo
         pct_sl = ((stop_loss - precio) / precio) * 100
         pct_tp = ((objetivo - precio) / precio) * 100
@@ -170,14 +166,16 @@ def evaluar_vela(df: pd.DataFrame, idx: int):
     vol = df["Volume"].squeeze()
 
     sma20 = close.rolling(20).mean()
+    ema50 = close.ewm(span=50, adjust=False).mean()
     std20 = close.rolling(20).std()
     bb_sup = sma20 + 2 * std20
     bb_inf = sma20 - 2 * std20
     vol_med = vol.rolling(20).mean()
 
+    # RSI Wilder (estándar TradingView)
     delta = close.diff()
-    gain = delta.clip(lower=0).rolling(14).mean()
-    loss = (-delta.clip(upper=0)).rolling(14).mean()
+    gain = delta.clip(lower=0).ewm(alpha=1/14, min_periods=14, adjust=False).mean()
+    loss = (-delta.clip(upper=0)).ewm(alpha=1/14, min_periods=14, adjust=False).mean()
     rs = gain / loss.replace(0, np.nan)
     rsi = 100 - (100 / (1 + rs))
 
@@ -189,20 +187,30 @@ def evaluar_vela(df: pd.DataFrame, idx: int):
     inf = float(bb_inf.iloc[idx])
     sup = float(bb_sup.iloc[idx])
     sma = float(sma20.iloc[idx])
+    e50 = float(ema50.iloc[idx])
     hora = str(df.index[idx])[:16]
 
-    if pd.isna(r) or pd.isna(inf) or pd.isna(vm):
+    if pd.isna(r) or pd.isna(inf) or pd.isna(vm) or pd.isna(e50):
         return None
 
-    if r <= 30 and c <= inf and v > vm:
-        motivo = f"Rebote en BB Inf ({inf:.2f} €) + RSI {r:.1f} + Vol. alto"
+    volumen_fuerte = v > (vm * 1.15)
+    tendencia_alcista = c >= (e50 * 0.995)  # Precio por encima o apoyado en EMA 50
+
+    # 1. COMPRA EN SOBREVENTA (solo si el activo mantiene estructura alcista respecto a EMA 50)
+    if r <= 32 and c <= inf and volumen_fuerte and tendencia_alcista:
+        motivo = f"Sobreventa BB Inf ({inf:.2f} €) + RSI {r:.1f} + EMA50 ({e50:.2f} €) + Vol +15%"
         return "COMPRA", c, r, hora, motivo
-    elif c >= sup and r > 50 and v > vm:
-        motivo = f"Techo BB Sup ({sup:.2f} €) + RSI {r:.1f} + Vol. alto"
-        return "VENTA", c, r, hora, motivo
-    elif r_prev <= 50 and r > 50 and c > sma:
-        motivo = f"Cruce RSI 50 ({r_prev:.1f}→{r:.1f}) > SMA20 ({sma:.2f} €)"
+
+    # 2. MOMENTUM CON TENDENCIA Y VOLUMEN (evita falsos cruces en lateral)
+    if r_prev < 50 <= r and c > sma and c > e50 and volumen_fuerte:
+        motivo = f"Ruptura RSI 50 ({r_prev:.1f}→{r:.1f}) > SMA20 & EMA50 ({e50:.2f} €) + Vol +15%"
         return "MOMENTUM", c, r, hora, motivo
+
+    # 3. VENTA / TOMA DE BENEFICIOS EN SOBRECOMPRA REAL (RSI >= 68 para dejar correr ganancias)
+    if c >= sup and r >= 68 and volumen_fuerte:
+        motivo = f"Sobrecompra Techo BB Sup ({sup:.2f} €) + RSI {r:.1f} + Vol +15%"
+        return "VENTA", c, r, hora, motivo
+
     return None
 
 
@@ -233,6 +241,7 @@ def formatear_mensaje_telegram(nombre: str, ticker: str, etiqueta: str, tipo: st
         f"⚖️ <b>Ratio R/B:</b> <code>1 : {niveles['ratio']:.1f}</code> {marca_ratio}\n"
         f"━━━━━━━━━━━━━━━━━━━━\n"
         f"📊 <i>{motivo_seguro}</i>\n"
+        f"⏱️ <i>Operar y cerrar en temporalidad: <b>{etiqueta}</b></i>\n"
         f"🕒 Vela: <code>{hora_vela}</code>\n"
         f"<blockquote expandable>"
         f"⚡ <b>Datos para Orden Límite en Trade Republic:</b>\n"
@@ -280,7 +289,7 @@ def analizar():
         for etiqueta, intervalo, periodo, velas_atras in TEMPORALIDADES:
             try:
                 df = yf.download(ticker, period=periodo, interval=intervalo, progress=False)
-                if df.empty or len(df) < 25:
+                if df.empty or len(df) < 55:
                     continue
 
                 if isinstance(df.columns, pd.MultiIndex):
