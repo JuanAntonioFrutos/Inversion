@@ -114,6 +114,19 @@ ARCHIVO_CARTERA = os.path.join(DIRECTORIO_BASE, "cartera_guardada.json")
 ARCHIVO_HISTORIAL_TG = os.path.join(DIRECTORIO_BASE, "historial_alertas.json")
 ARCHIVO_OPS = os.path.join(DIRECTORIO_BASE, "operaciones_usuarios.json")
 
+# Valores por defecto de la estrategia
+PARAMS_ESTRATEGIA_DEFECTO = {
+    "rsi_compra": 32,
+    "rsi_venta": 68,
+    "rsi_momentum": 50,
+    "vol_extra_pct": 15,
+    "ema_periodo": 50,
+    "margen_ema_pct": 0.5,
+    "ratio_objetivo": 2.2,
+    "exigir_ema50": True,
+    "incluir_momentum": True,
+}
+
 # Catálogo base de activos populares en Trade Republic (EUR)
 CATALOGO_TRADE_REPUBLIC = {
     "EUNL.DE (iShares Core MSCI World EUR)": "EUNL.DE",
@@ -189,16 +202,31 @@ SELECCION_POR_DEFECTO = [
 ]
 
 
+def obtener_parametros_actuales() -> dict:
+    return {
+        "rsi_compra": int(st.session_state.get("param_rsi_compra", PARAMS_ESTRATEGIA_DEFECTO["rsi_compra"])),
+        "rsi_venta": int(st.session_state.get("param_rsi_venta", PARAMS_ESTRATEGIA_DEFECTO["rsi_venta"])),
+        "rsi_momentum": int(st.session_state.get("param_rsi_momentum", PARAMS_ESTRATEGIA_DEFECTO["rsi_momentum"])),
+        "vol_extra_pct": int(st.session_state.get("param_vol_extra_pct", PARAMS_ESTRATEGIA_DEFECTO["vol_extra_pct"])),
+        "ema_periodo": int(st.session_state.get("param_ema_periodo", PARAMS_ESTRATEGIA_DEFECTO["ema_periodo"])),
+        "margen_ema_pct": float(st.session_state.get("param_margen_ema_pct", PARAMS_ESTRATEGIA_DEFECTO["margen_ema_pct"])),
+        "ratio_objetivo": float(st.session_state.get("param_ratio_objetivo", PARAMS_ESTRATEGIA_DEFECTO["ratio_objetivo"])),
+        "exigir_ema50": bool(st.session_state.get("param_exigir_ema50", PARAMS_ESTRATEGIA_DEFECTO["exigir_ema50"])),
+        "incluir_momentum": bool(st.session_state.get("param_incluir_momentum", PARAMS_ESTRATEGIA_DEFECTO["incluir_momentum"])),
+    }
+
+
 def generar_json_cartera() -> str:
     datos = {
         "tickers_personalizados": st.session_state.tickers_personalizados,
         "seleccion_activa": st.session_state.seleccion_activa,
-        "niveles_manuales": st.session_state.niveles_manuales
+        "niveles_manuales": st.session_state.niveles_manuales,
+        "parametros_estrategia": obtener_parametros_actuales()
     }
     return json.dumps(datos, ensure_ascii=False, indent=2)
 
 
-def cargar_cartera_desde_disco() -> tuple[dict, list, dict]:
+def cargar_cartera_desde_disco() -> tuple[dict, list, dict, dict]:
     if os.path.exists(ARCHIVO_CARTERA):
         try:
             with open(ARCHIVO_CARTERA, "r", encoding="utf-8") as f:
@@ -206,29 +234,51 @@ def cargar_cartera_desde_disco() -> tuple[dict, list, dict]:
                 personalizados = datos.get("tickers_personalizados", {})
                 seleccionados = datos.get("seleccion_activa", SELECCION_POR_DEFECTO)
                 niveles = datos.get("niveles_manuales", {})
-                return personalizados, seleccionados, niveles
+                params_guardados = {**PARAMS_ESTRATEGIA_DEFECTO, **datos.get("parametros_estrategia", {})}
+                return personalizados, seleccionados, niveles, params_guardados
         except Exception:
             pass
-    return {}, list(SELECCION_POR_DEFECTO), {}
+    return {}, list(SELECCION_POR_DEFECTO), {}, dict(PARAMS_ESTRATEGIA_DEFECTO)
 
 
 def guardar_cartera_en_disco():
     try:
         with open(ARCHIVO_CARTERA, "w", encoding="utf-8") as f:
             f.write(generar_json_cartera())
-        subir_a_github(ARCHIVO_CARTERA, "Actualizar cartera desde Streamlit")
+        subir_a_github(ARCHIVO_CARTERA, "Actualizar cartera y parámetros desde Streamlit")
     except Exception as e:
         st.sidebar.error(f"No se pudo guardar la cartera: {e}")
+
+
+def restablecer_parametros_defecto():
+    st.session_state.param_rsi_compra = PARAMS_ESTRATEGIA_DEFECTO["rsi_compra"]
+    st.session_state.param_rsi_venta = PARAMS_ESTRATEGIA_DEFECTO["rsi_venta"]
+    st.session_state.param_rsi_momentum = PARAMS_ESTRATEGIA_DEFECTO["rsi_momentum"]
+    st.session_state.param_vol_extra_pct = PARAMS_ESTRATEGIA_DEFECTO["vol_extra_pct"]
+    st.session_state.param_ema_periodo = PARAMS_ESTRATEGIA_DEFECTO["ema_periodo"]
+    st.session_state.param_margen_ema_pct = PARAMS_ESTRATEGIA_DEFECTO["margen_ema_pct"]
+    st.session_state.param_ratio_objetivo = PARAMS_ESTRATEGIA_DEFECTO["ratio_objetivo"]
+    st.session_state.param_exigir_ema50 = PARAMS_ESTRATEGIA_DEFECTO["exigir_ema50"]
+    st.session_state.param_incluir_momentum = PARAMS_ESTRATEGIA_DEFECTO["incluir_momentum"]
 
 
 # ==========================================
 # INICIALIZACIÓN SEGURA DEL ESTADO DE SESIÓN
 # ==========================================
 if "cartera_cargada" not in st.session_state:
-    pers_guardados, sel_guardada, niveles_guardados = cargar_cartera_desde_disco()
+    pers_guardados, sel_guardada, niveles_guardados, params_init = cargar_cartera_desde_disco()
     st.session_state.tickers_personalizados = pers_guardados
     st.session_state.seleccion_activa = sel_guardada
     st.session_state.niveles_manuales = niveles_guardados
+    st.session_state.param_rsi_compra = int(params_init["rsi_compra"])
+    st.session_state.param_rsi_venta = int(params_init["rsi_venta"])
+    st.session_state.param_rsi_momentum = int(params_init["rsi_momentum"])
+    st.session_state.param_vol_extra_pct = int(params_init["vol_extra_pct"])
+    st.session_state.param_ema_periodo = int(params_init["ema_periodo"])
+    st.session_state.param_margen_ema_pct = float(params_init["margen_ema_pct"])
+    st.session_state.param_ratio_objetivo = float(params_init["ratio_objetivo"])
+    st.session_state.param_exigir_ema50 = bool(params_init["exigir_ema50"])
+    st.session_state.param_incluir_momentum = bool(params_init["incluir_momentum"])
     st.session_state.cartera_cargada = True
 
 if "telegram_enviados_ids" not in st.session_state:
@@ -332,7 +382,7 @@ def buscar_tickers_trade_republic(consulta: str, solo_eur_tr: bool) -> dict:
 
 
 # ==========================================
-# PANEL LATERAL (BUSCADOR, CARTERA, DISEÑO Y CONTROLES)
+# PANEL LATERAL (BUSCADOR, CARTERA, PARÁMETROS Y CONTROLES)
 # ==========================================
 with st.sidebar:
     st.header("🔍 Buscador Trade Republic")
@@ -364,7 +414,7 @@ with st.sidebar:
             st.rerun()
 
     st.divider()
-    st.header("⚙️ Cartera y Parámetros")
+    st.header("⚙️ Cartera y Temporalidad")
 
     catalogo_completo = obtener_catalogo_actual()
 
@@ -429,8 +479,103 @@ with st.sidebar:
         )
         st.session_state.ticker_seleccionado_grafico = catalogo_completo[etiqueta_elegida_sidebar]
 
-    INTERVALO_VELA = st.selectbox("Temporalidad de vela", ["5m", "15m", "1h", "1d"], index=1)
+    INTERVALO_VELA = st.selectbox("Temporalidad de vela (recomendado 15m, 1h o 1d)", ["15m", "1h", "1d", "5m"], index=0)
     ESPERA_SEGUNDOS = st.number_input("Frecuencia de revisión (segundos)", min_value=30, max_value=3600, value=300, step=30)
+
+    st.divider()
+    st.subheader("🎛️ Parámetros de Estrategia (Interactivos)")
+    st.caption("Ajusta los umbrales en tiempo real o vuelve a la configuración recomendada.")
+
+    confirmar_tendencia_ema50 = st.checkbox(
+        "Exigir Tendencia Alcista (Precio ≥ EMA)",
+        key="param_exigir_ema50",
+        help="Filtra entradas en contra de tendencia."
+    )
+    incluir_momentum_en_lista = st.checkbox(
+        "Incluir alertas Momentum (Cruce RSI)",
+        key="param_incluir_momentum"
+    )
+
+    col_p1, col_p2 = st.columns(2)
+    with col_p1:
+        rsi_compra_val = st.number_input(
+            "RSI Compra (≤)",
+            min_value=15,
+            max_value=45,
+            step=1,
+            key="param_rsi_compra",
+            help="Por defecto: 32"
+        )
+        rsi_mom_val = st.number_input(
+            "RSI Momentum",
+            min_value=40,
+            max_value=60,
+            step=1,
+            key="param_rsi_momentum",
+            help="Por defecto: 50"
+        )
+        ema_periodo_val = st.number_input(
+            "EMA Tendencia",
+            min_value=20,
+            max_value=200,
+            step=5,
+            key="param_ema_periodo",
+            help="Por defecto: 50 periodos"
+        )
+    with col_p2:
+        rsi_venta_val = st.number_input(
+            "RSI Venta (≥)",
+            min_value=55,
+            max_value=85,
+            step=1,
+            key="param_rsi_venta",
+            help="Por defecto: 68"
+        )
+        vol_extra_val = st.number_input(
+            "Volumen vs Media (%)",
+            min_value=-20,
+            max_value=100,
+            step=5,
+            key="param_vol_extra_pct",
+            help="Por defecto: +15% sobre la media de 20 velas"
+        )
+        ratio_obj_val = st.number_input(
+            "Ratio R/B objetivo",
+            min_value=1.0,
+            max_value=5.0,
+            step=0.1,
+            format="%.1f",
+            key="param_ratio_objetivo",
+            help="Por defecto: 2.2 (1 : 2.2)"
+        )
+
+    margen_ema_val = st.slider(
+        "Tolerancia apoyo en EMA (%)",
+        min_value=0.0,
+        max_value=3.0,
+        step=0.1,
+        format="%.1f%%",
+        key="param_margen_ema_pct",
+        help="Permite señal de compra si el precio toca la EMA hasta un 0.5% por debajo."
+    )
+
+    col_btn_reset, col_btn_save = st.columns(2)
+    with col_btn_reset:
+        st.button(
+            "🔄 Restablecer",
+            on_click=restablecer_parametros_defecto,
+            use_container_width=True,
+            help="Devuelve RSI (32/50/68), Volumen (+15%), EMA (50) y Ratio (2.2) a sus valores por defecto."
+        )
+    with col_btn_save:
+        if st.button("☁️ Guardar al Bot", use_container_width=True, help="Guarda estos parámetros en GitHub para que vigilante.py los use."):
+            guardar_cartera_en_disco()
+
+    alcance_alertas = st.selectbox(
+        "Historial a escanear para alertas",
+        ["Todo el periodo descargado (máx. alertas)", "Últimas 100 velas (misma vista gráfico)"],
+        index=0
+    )
 
     st.divider()
     st.subheader("🎨 Orden de Paneles en Pantalla")
@@ -442,25 +587,9 @@ with st.sidebar:
     orden_paneles = [pos_1, pos_2, pos_3]
 
     st.divider()
-    st.subheader("🎯 Filtro de Estrategia")
-    alcance_alertas = st.selectbox(
-        "Historial a escanear para alertas",
-        ["Todo el periodo descargado (máx. alertas)", "Últimas 100 velas (misma vista gráfico)"],
-        index=0
-    )
-    confirmar_bb_media = st.checkbox(
-        "Exigir precio > Banda Media de Bollinger en Alerta Momentum (RSI 50)",
-        value=True
-    )
-    incluir_momentum_en_lista = st.checkbox(
-        "Incluir alertas Momentum (RSI 50) en historial y gráfico",
-        value=True
-    )
-
-    st.divider()
     st.subheader("📊 Capas del Gráfico")
-    mostrar_bollinger = st.checkbox("Mostrar Bandas de Bollinger", value=True)
-    mostrar_rsi = st.checkbox("Mostrar RSI (Niveles 30 y 50)", value=True)
+    mostrar_bollinger = st.checkbox("Mostrar Bandas de Bollinger y EMA", value=True)
+    mostrar_rsi = st.checkbox("Mostrar Panel RSI", value=True)
     mostrar_volumen = st.checkbox("Mostrar Volúmenes Compra/Venta", value=True)
     mostrar_senales = st.checkbox("Marcar Señales Compra/Momentum/Venta", value=True)
     mostrar_niveles_auto = st.checkbox("Mostrar Suelo, Techo y Stop Loss automáticos", value=True)
@@ -512,6 +641,8 @@ with st.sidebar:
 
     ejecutar = st.toggle("🟢 Activar Monitor en Tiempo Real", value=False)
 
+PARAMS_ACTIVOS = obtener_parametros_actuales()
+
 
 # ==========================================
 # FUNCIÓN FISCAL IRPF ESPAÑA (BASE DEL AHORRO)
@@ -547,42 +678,62 @@ def calcular_irpf_espana(beneficio_neto: float) -> tuple[float, float]:
 
 
 # ==========================================
-# DESPLEGABLE EDUCATIVO DE ESTRATEGIA
+# DESPLEGABLE EDUCATIVO DE ESTRATEGIA (DINÁMICO)
 # ==========================================
-def renderizar_guia_estrategia(exigir_bb_media: bool, ver_momentum: bool, intervalo: str):
-    with st.expander("📖 Guía de Estrategia, Stop Loss, Soportes y Filtros Activos", expanded=False):
+def renderizar_guia_estrategia(params: dict, intervalo: str):
+    with st.expander("📖 Guía de Estrategia Swing, Filtro EMA, Gestión de Comisiones y Reglas Activas", expanded=False):
         col_ind, col_reglas = st.columns([1.15, 1])
 
         with col_ind:
-            st.markdown("### 📐 Indicadores y Gestión del Riesgo")
+            st.markdown("### 📐 Indicadores y Lógica de Recorrido Largo")
             st.markdown(
-                """
-                * **Bandas de Bollinger (20 sesiones, ±2 desv.):** Canal dinámico de volatilidad alrededor de la media móvil (**SMA 20**).
-                * **RSI (14 periodos):** Mide la fuerza del movimiento (`≤ 30` sobreventa, `50` frontera de momentum, `≥ 70` sobrecompra).
-                * **Volumen (> Media 20):** Valida que haya participación real detrás de cada señal.
-                * **Suelo (Soporte) y Techo (Resistencia):** Mínimo y máximo de las últimas 20 velas.
-                * **Stop Loss y Ratio Riesgo/Beneficio:** El Stop Loss se calcula justo por debajo del suelo (`-0.3%`) para compras y por encima del techo (`+0.3%`) para ventas. Se busca que el objetivo potencial sea al menos **2 veces** el riesgo asumido (`1 : 2.0`).
+                f"""
+                * **Media Móvil Exponencial (EMA {params['ema_periodo']}):** Define la **tendencia principal**. Buscamos compras o rupturas cuando el precio acompaña la tendencia alcista (`Precio ≥ EMA {params['ema_periodo']}` con tolerancia del `{params['margen_ema_pct']:.1f}%`).
+                * **Bandas de Bollinger (20 sesiones, ±2 desv.):** Miden la volatilidad y los extremos del precio alrededor de la **SMA 20**.
+                * **RSI Wilder (14 periodos):** Exigimos sobreventa clara (`≤ {params['rsi_compra']}`) para comprar y **sobrecompra real (`≥ {params['rsi_venta']}`) para vender**, dejando correr los beneficios.
+                * **Volumen Fuerte (`{params['vol_extra_pct']:+d}%` sobre Media 20):** Filtra los movimientos laterales sin interés institucional.
+                * **Stop Loss y Ratio Riesgo/Beneficio (`1 : {params['ratio_objetivo']:.1f}`):** El Stop Loss se coloca un `0.5%` por debajo del soporte de 20 velas, buscando objetivos al menos **{params['ratio_objetivo']:.1f} veces superiores** al riesgo asumido.
                 """
             )
 
         with col_reglas:
-            st.markdown("### ⚙️ Reglas de Señal Activas")
-            st.success("**1. 🟢 COMPRA (`▲`):** Precio ≤ BB Inferior + RSI ≤ 30 + Volumen > Media 20.")
-            if not ver_momentum:
-                st.warning("**2. 🟡 MOMENTUM (`◆`):** Desactivada.")
-            elif exigir_bb_media:
-                st.info("**2. 🟡 MOMENTUM (`◆`) Conservador:** RSI cruza 50 al alza + Precio > BB Media.")
+            st.markdown("### ⚙️ Reglas Activas en Este Momento")
+            if params["exigir_ema50"]:
+                st.success(f"**1. 🟢 COMPRA (`▲`) en Tendencia:** Precio ≤ BB Inf + RSI ≤ {params['rsi_compra']} + Apoyo EMA {params['ema_periodo']} + Vol {params['vol_extra_pct']:+d}%.")
             else:
-                st.warning("**2. 🟡 MOMENTUM (`◆`) Temprano:** RSI cruza 50 al alza.")
-            st.error("**3. 🔴 VENTA (`▼`):** Precio ≥ BB Superior + RSI > 50 + Volumen > Media 20.")
-            st.caption(f"⏱️ **Temporalidad activa:** `{intervalo}`")
+                st.success(f"**1. 🟢 COMPRA (`▲`) Rebote:** Precio ≤ BB Inf + RSI ≤ {params['rsi_compra']} + Vol {params['vol_extra_pct']:+d}%.")
+
+            if not params["incluir_momentum"]:
+                st.warning("**2. 🟡 MOMENTUM (`◆`):** Desactivada.")
+            elif params["exigir_ema50"]:
+                st.info(f"**2. 🟡 MOMENTUM (`◆`) con Fuerza:** RSI cruza {params['rsi_momentum']} al alza + Precio > SMA 20 y EMA {params['ema_periodo']} + Vol {params['vol_extra_pct']:+d}%.")
+            else:
+                st.warning(f"**2. 🟡 MOMENTUM (`◆`) Básico:** RSI cruza {params['rsi_momentum']} al alza + Precio > SMA 20 + Vol {params['vol_extra_pct']:+d}%.")
+
+            st.error(f"**3. 🔴 VENTA (`▼`) Sobrecompra Real:** Precio ≥ BB Sup + **RSI ≥ {params['rsi_venta']}** + Vol {params['vol_extra_pct']:+d}%.")
+            st.info(
+                "💡 **Regla de Oro para Comisiones (2 € ida y vuelta):**\n"
+                "- Opera y cierra **siempre en la misma temporalidad** (`15m`, `1h` o `1d`).\n"
+                "- Evita velas de `5m`, donde los recorridos son demasiado cortos para compensar la comisión."
+            )
+            st.caption(f"⏱️ **Temporalidad activa en gráfico:** `{intervalo}`")
 
 
 # ==========================================
 # CÁLCULO DE INDICADORES Y NIVELES OPERATIVOS
 # ==========================================
-def calcular_indicadores(df: pd.DataFrame, exigir_bb_media: bool, ver_momentum: bool) -> pd.DataFrame:
+def calcular_indicadores(df: pd.DataFrame, params: dict) -> pd.DataFrame:
+    ema_per = int(params["ema_periodo"])
+    rsi_c = float(params["rsi_compra"])
+    rsi_v = float(params["rsi_venta"])
+    rsi_m = float(params["rsi_momentum"])
+    mult_vol = 1.0 + (float(params["vol_extra_pct"]) / 100.0)
+    margen_ema = 1.0 - (float(params["margen_ema_pct"]) / 100.0)
+    exigir_ema = bool(params["exigir_ema50"])
+    ver_mom = bool(params["incluir_momentum"])
+
     df["BB_Media"] = df["Close"].rolling(window=20).mean()
+    df["EMA_Tendencia"] = df["Close"].ewm(span=ema_per, adjust=False).mean()
     std = df["Close"].rolling(window=20).std()
     df["BB_Superior"] = df["BB_Media"] + (2 * std)
     df["BB_Inferior"] = df["BB_Media"] - (2 * std)
@@ -599,21 +750,28 @@ def calcular_indicadores(df: pd.DataFrame, exigir_bb_media: bool, ver_momentum: 
     df["Vol_Venta"] = np.where(df["Close"] < df["Open"], df["Volume"], 0)
     df["Vol_Media_20"] = df["Volume"].rolling(window=20).mean()
 
-    volumen_alto = df["Volume"] > df["Vol_Media_20"]
-    df["Senal_Compra"] = (df["RSI"] <= 30) & (df["Close"] <= df["BB_Inferior"]) & volumen_alto
-    df["Senal_Venta"] = (df["Close"] >= df["BB_Superior"]) & (df["RSI"] > 50) & volumen_alto
+    volumen_valido = df["Volume"] > (df["Vol_Media_20"] * mult_vol)
+    if exigir_ema:
+        tendencia_alcista = df["Close"] >= (df["EMA_Tendencia"] * margen_ema)
+        df["Senal_Compra"] = (df["RSI"] <= rsi_c) & (df["Close"] <= df["BB_Inferior"]) & volumen_valido & tendencia_alcista
+    else:
+        df["Senal_Compra"] = (df["RSI"] <= rsi_c) & (df["Close"] <= df["BB_Inferior"]) & volumen_valido
 
-    if ver_momentum:
-        cruce_rsi_50 = (df["RSI"].shift(1) < 50) & (df["RSI"] >= 50)
-        condicion_precio = (df["Close"] > df["BB_Media"]) if exigir_bb_media else True
-        df["Senal_Momentum"] = cruce_rsi_50 & condicion_precio
+    df["Senal_Venta"] = (df["Close"] >= df["BB_Superior"]) & (df["RSI"] >= rsi_v) & volumen_valido
+
+    if ver_mom:
+        cruce_rsi = (df["RSI"].shift(1) < rsi_m) & (df["RSI"] >= rsi_m)
+        if exigir_ema:
+            df["Senal_Momentum"] = cruce_rsi & (df["Close"] > df["BB_Media"]) & (df["Close"] > df["EMA_Tendencia"]) & volumen_valido
+        else:
+            df["Senal_Momentum"] = cruce_rsi & (df["Close"] > df["BB_Media"]) & volumen_valido
     else:
         df["Senal_Momentum"] = False
 
     return df
 
 
-def calcular_niveles_operativos(df: pd.DataFrame, idx: int = -1, tipo: str = "COMPRA") -> dict:
+def calcular_niveles_operativos(df: pd.DataFrame, idx: int = -1, tipo: str = "COMPRA", ratio_obj: float = 2.2) -> dict:
     pos = idx if idx >= 0 else len(df) + idx
     inicio = max(0, pos - 19)
     ventana = df.iloc[inicio:pos + 1]
@@ -623,16 +781,16 @@ def calcular_niveles_operativos(df: pd.DataFrame, idx: int = -1, tipo: str = "CO
     techo = float(ventana["High"].max())
 
     if tipo in ("COMPRA", "MOMENTUM"):
-        stop_loss = soporte * 0.997
-        riesgo = max(precio - stop_loss, precio * 0.005)
-        objetivo = max(techo, precio + (riesgo * 2.0))
+        stop_loss = soporte * 0.995
+        riesgo = max(precio - stop_loss, precio * 0.008)
+        objetivo = max(techo, precio + (riesgo * ratio_obj))
         beneficio = objetivo - precio
         pct_sl = ((stop_loss - precio) / precio) * 100
         pct_tp = ((objetivo - precio) / precio) * 100
     else:
-        stop_loss = techo * 1.003
-        riesgo = max(stop_loss - precio, precio * 0.005)
-        objetivo = min(soporte, precio - (riesgo * 2.0))
+        stop_loss = techo * 1.005
+        riesgo = max(stop_loss - precio, precio * 0.008)
+        objetivo = min(soporte, precio - (riesgo * ratio_obj))
         beneficio = precio - objetivo
         pct_sl = ((stop_loss - precio) / precio) * 100
         pct_tp = ((objetivo - precio) / precio) * 100
@@ -651,7 +809,7 @@ def calcular_niveles_operativos(df: pd.DataFrame, idx: int = -1, tipo: str = "CO
     }
 
 
-def evaluar_vela(ticker: str, df: pd.DataFrame, pos: int, exigir_bb_media: bool, ver_momentum: bool) -> dict | None:
+def evaluar_vela(ticker: str, df: pd.DataFrame, pos: int, params: dict) -> dict | None:
     fila_actual = df.iloc[pos]
     fila_anterior = df.iloc[pos - 1]
 
@@ -661,18 +819,30 @@ def evaluar_vela(ticker: str, df: pd.DataFrame, pos: int, exigir_bb_media: bool,
     bb_inf = float(fila_actual["BB_Inferior"])
     bb_sup = float(fila_actual["BB_Superior"])
     bb_med = float(fila_actual["BB_Media"])
+    ema_t = float(fila_actual["EMA_Tendencia"])
     vol_actual = float(fila_actual["Volume"])
     vol_medio = float(fila_actual["Vol_Media_20"])
 
-    if pd.isna(rsi_actual) or pd.isna(bb_inf) or pd.isna(vol_medio):
+    if pd.isna(rsi_actual) or pd.isna(bb_inf) or pd.isna(vol_medio) or pd.isna(ema_t):
         return None
 
-    volumen_alto = vol_actual > vol_medio
+    ema_per = int(params["ema_periodo"])
+    rsi_c = float(params["rsi_compra"])
+    rsi_v = float(params["rsi_venta"])
+    rsi_m = float(params["rsi_momentum"])
+    mult_vol = 1.0 + (float(params["vol_extra_pct"]) / 100.0)
+    margen_ema = 1.0 - (float(params["margen_ema_pct"]) / 100.0)
+    ratio_obj = float(params["ratio_objetivo"])
+    exigir_ema = bool(params["exigir_ema50"])
+    ver_mom = bool(params["incluir_momentum"])
+
+    volumen_fuerte = vol_actual > (vol_medio * mult_vol)
+    tendencia_alcista = (precio >= ema_t * margen_ema) if exigir_ema else True
     icono = obtener_icono_activo(ticker)
 
-    if rsi_actual <= 30 and precio <= bb_inf and volumen_alto:
-        niv = calcular_niveles_operativos(df, pos, "COMPRA")
-        motivo = f"BB Inf: {bb_inf:.2f} € | RSI: {rsi_actual:.1f} | Vol > Media"
+    if rsi_actual <= rsi_c and precio <= bb_inf and volumen_fuerte and tendencia_alcista:
+        niv = calcular_niveles_operativos(df, pos, "COMPRA", ratio_obj)
+        motivo = f"Sobreventa BB Inf ({bb_inf:.2f} €) + RSI {rsi_actual:.1f} + EMA{ema_per} ({ema_t:.2f} €) + Vol {params['vol_extra_pct']:+d}%"
         return {
             "tipo": "COMPRA",
             "color": "#00e676",
@@ -687,12 +857,12 @@ def evaluar_vela(ticker: str, df: pd.DataFrame, pos: int, exigir_bb_media: bool,
             )
         }
 
-    if ver_momentum:
-        cruce_rsi_50 = (rsi_anterior < 50 <= rsi_actual)
-        condicion_precio = (precio > bb_med) if exigir_bb_media else True
-        if cruce_rsi_50 and condicion_precio:
-            niv = calcular_niveles_operativos(df, pos, "MOMENTUM")
-            motivo = f"RSI: {rsi_anterior:.1f}→{rsi_actual:.1f} | BB Med: {bb_med:.2f} €"
+    if ver_mom:
+        cruce_rsi = (rsi_anterior < rsi_m <= rsi_actual)
+        condicion_extra = (precio > bb_med and precio > ema_t and volumen_fuerte) if exigir_ema else (precio > bb_med and volumen_fuerte)
+        if cruce_rsi and condicion_extra:
+            niv = calcular_niveles_operativos(df, pos, "MOMENTUM", ratio_obj)
+            motivo = f"Ruptura RSI {rsi_m:.0f} ({rsi_anterior:.1f}→{rsi_actual:.1f}) > SMA20 & EMA{ema_per} ({ema_t:.2f} €) + Vol"
             return {
                 "tipo": "MOMENTUM",
                 "color": "#ffd54f",
@@ -707,9 +877,9 @@ def evaluar_vela(ticker: str, df: pd.DataFrame, pos: int, exigir_bb_media: bool,
                 )
             }
 
-    if precio >= bb_sup and rsi_actual > 50 and volumen_alto:
-        niv = calcular_niveles_operativos(df, pos, "VENTA")
-        motivo = f"BB Sup: {bb_sup:.2f} € | RSI: {rsi_actual:.1f} | Vol > Media"
+    if precio >= bb_sup and rsi_actual >= rsi_v and volumen_fuerte:
+        niv = calcular_niveles_operativos(df, pos, "VENTA", ratio_obj)
+        motivo = f"Sobrecompra Techo BB Sup ({bb_sup:.2f} €) + RSI {rsi_actual:.1f} + Vol {params['vol_extra_pct']:+d}%"
         return {
             "tipo": "VENTA",
             "color": "#ff5252",
@@ -733,6 +903,7 @@ def evaluar_vela(ticker: str, df: pd.DataFrame, pos: int, exigir_bb_media: bool,
 def construir_grafico(
     ticker: str,
     df: pd.DataFrame,
+    params: dict,
     ver_bb: bool,
     ver_rsi: bool,
     ver_vol: bool,
@@ -790,7 +961,7 @@ def construir_grafico(
         fig.add_trace(go.Scatter(
             x=df.index, y=df["BB_Media"],
             line=dict(color="#ff9800", width=1.2, dash="dot"),
-            name="BB Media"
+            name="SMA 20"
         ), row=1, col=1)
 
         fig.add_trace(go.Scatter(
@@ -800,6 +971,13 @@ def construir_grafico(
             fillcolor="rgba(33, 150, 243, 0.08)",
             name="BB Inf"
         ), row=1, col=1)
+
+        if "EMA_Tendencia" in df.columns:
+            fig.add_trace(go.Scatter(
+                x=df.index, y=df["EMA_Tendencia"],
+                line=dict(color="#00e5ff", width=1.8),
+                name=f"EMA {params['ema_periodo']}"
+            ), row=1, col=1)
 
     if ver_niveles_auto and niveles_auto:
         fig.add_hline(
@@ -921,9 +1099,9 @@ def construir_grafico(
             name="RSI (14)"
         ), row=fila_actual, col=1)
 
-        fig.add_hline(y=50, line_dash="dash", line_color="#ffa726", row=fila_actual, col=1)
-        fig.add_hline(y=30, line_dash="dash", line_color="#26a69a", row=fila_actual, col=1)
-        fig.add_hline(y=70, line_dash="dot", line_color="rgba(239, 83, 80, 0.5)", row=fila_actual, col=1)
+        fig.add_hline(y=params["rsi_venta"], line_dash="dot", line_color="rgba(239, 83, 80, 0.65)", row=fila_actual, col=1)
+        fig.add_hline(y=params["rsi_momentum"], line_dash="dash", line_color="#ffa726", row=fila_actual, col=1)
+        fig.add_hline(y=params["rsi_compra"], line_dash="dash", line_color="#26a69a", row=fila_actual, col=1)
 
         fig.update_yaxes(title_text="RSI", range=[0, 100], row=fila_actual, col=1)
 
@@ -983,7 +1161,7 @@ tab_principal, tab_grafica_dedicada, tab_calculadora = st.tabs([
 # PESTAÑA 1: PANEL PRINCIPAL (ALERTAS, GRÁFICO Y TABLA)
 # ------------------------------------------
 with tab_principal:
-    renderizar_guia_estrategia(confirmar_bb_media, incluir_momentum_en_lista, INTERVALO_VELA)
+    renderizar_guia_estrategia(PARAMS_ACTIVOS, INTERVALO_VELA)
 
     placeholders = {}
     for idx, nombre_bloque in enumerate(orden_paneles):
@@ -992,7 +1170,6 @@ with tab_principal:
         placeholders[nombre_bloque] = st.container()
 
     with placeholders["🔔 Alertas Detectadas"]:
-        # Filtros compartidos para Escaneo en Vivo e Historial de Telegram
         if modo_movil:
             filtro_ticker_alertas = st.multiselect(
                 "Filtrar por activo(s)",
@@ -1002,7 +1179,7 @@ with tab_principal:
             )
             filtro_tipo_alertas = st.selectbox(
                 "Tipo de señal",
-                options=["Todas las señales", "🟢 Solo Compras", "🔴 Solo Ventas", "🟡 Solo Momentum (RSI 50)"],
+                options=["Todas las señales", "🟢 Solo Compras", "🔴 Solo Ventas", "🟡 Solo Momentum (RSI)"],
                 index=0
             )
         else:
@@ -1017,7 +1194,7 @@ with tab_principal:
             with col_filtro_tipo:
                 filtro_tipo_alertas = st.selectbox(
                     "Filtrar por tipo de señal",
-                    options=["Todas las señales", "🟢 Solo Compras", "🔴 Solo Ventas", "🟡 Solo Momentum (RSI 50)"],
+                    options=["Todas las señales", "🟢 Solo Compras", "🔴 Solo Ventas", "🟡 Solo Momentum (RSI)"],
                     index=0
                 )
 
@@ -1046,7 +1223,7 @@ with tab_principal:
                             hist_tg_filtrado = [item for item in hist_tg_filtrado if item.get("tipo") == "COMPRA"]
                         elif filtro_tipo_alertas == "🔴 Solo Ventas":
                             hist_tg_filtrado = [item for item in hist_tg_filtrado if item.get("tipo") == "VENTA"]
-                        elif filtro_tipo_alertas == "🟡 Solo Momentum (RSI 50)":
+                        elif filtro_tipo_alertas == "🟡 Solo Momentum (RSI)":
                             hist_tg_filtrado = [item for item in hist_tg_filtrado if item.get("tipo") == "MOMENTUM"]
 
                         st.caption(f"Mostrando {len(hist_tg_filtrado)} de {len(hist_tg)} alertas enviadas a Telegram")
@@ -1312,7 +1489,8 @@ def procesar_y_actualizar(enviar_notificaciones_externas: bool):
     resumen_mercado = []
     datos_por_ticker = {}
     alertas_detectadas_sesion = []
-    periodo = "60d" if INTERVALO_VELA == "1d" else "7d"
+    periodo = "6mo" if INTERVALO_VELA == "1d" else ("2mo" if INTERVALO_VELA == "1h" else "15d")
+    min_velas = max(55, int(PARAMS_ACTIVOS["ema_periodo"]) + 5)
 
     for ticker in TICKERS:
         try:
@@ -1320,18 +1498,20 @@ def procesar_y_actualizar(enviar_notificaciones_externas: bool):
             if isinstance(datos.columns, pd.MultiIndex):
                 datos.columns = datos.columns.get_level_values(0)
 
-            if datos.empty or len(datos) < 22:
+            if datos.empty or len(datos) < min_velas:
                 continue
 
-            df_ind = calcular_indicadores(datos, confirmar_bb_media, incluir_momentum_en_lista)
+            df_ind = calcular_indicadores(datos, PARAMS_ACTIVOS)
             ultima = df_ind.iloc[-1]
             datos_por_ticker[ticker] = df_ind
-            niveles_ult = calcular_niveles_operativos(df_ind, -1, "COMPRA")
+            niveles_ult = calcular_niveles_operativos(df_ind, -1, "COMPRA", float(PARAMS_ACTIVOS["ratio_objetivo"]))
 
+            col_ema_nombre = f"EMA {PARAMS_ACTIVOS['ema_periodo']}"
             resumen_mercado.append({
                 "Activo": f"{obtener_icono_activo(ticker)} {ticker}",
                 "Ticker": ticker,
                 "Precio (€)": round(float(ultima["Close"]), 2),
+                col_ema_nombre: round(float(ultima["EMA_Tendencia"]), 2),
                 "Suelo 20v": round(niveles_ult["soporte"], 2),
                 "Techo 20v": round(niveles_ult["techo"], 2),
                 "Stop Loss": round(niveles_ult["stop_loss"], 2),
@@ -1347,13 +1527,7 @@ def procesar_y_actualizar(enviar_notificaciones_externas: bool):
                 pos_real = offset_inicio + i
                 timestamp_vela = ventana_escaneo.index[i]
 
-                alerta = evaluar_vela(
-                    ticker,
-                    df_ind,
-                    pos_real,
-                    confirmar_bb_media,
-                    incluir_momentum_en_lista
-                )
+                alerta = evaluar_vela(ticker, df_ind, pos_real, PARAMS_ACTIVOS)
                 if alerta:
                     hora_vela = timestamp_vela.strftime("%d/%m/%Y %H:%M")
                     texto_alerta = f"[{hora_vela}]  {alerta['mensaje']}"
@@ -1366,7 +1540,7 @@ def procesar_y_actualizar(enviar_notificaciones_externas: bool):
                         "color": alerta["color"]
                     })
 
-                    id_tg = f"{ticker}_{str(timestamp_vela)}_{confirmar_bb_media}"
+                    id_tg = f"{ticker}_{str(timestamp_vela)}_{PARAMS_ACTIVOS['rsi_compra']}_{PARAMS_ACTIVOS['rsi_venta']}"
                     if enviar_notificaciones_externas and i == len(ventana_escaneo) - 1 and id_tg not in st.session_state.telegram_enviados_ids:
                         st.session_state.telegram_enviados_ids.add(id_tg)
                         niv = alerta["niveles"]
@@ -1378,6 +1552,7 @@ def procesar_y_actualizar(enviar_notificaciones_externas: bool):
                             f"🧱 Suelo/Techo: <code>{niv['soporte']:.2f} €</code> / <code>{niv['techo']:.2f} €</code>\n"
                             f"🎯 Objetivo: <code>{niv['objetivo']:.2f} €</code> (Ratio <code>1:{niv['ratio']:.1f}</code>)\n"
                             f"📊 <i>{html.escape(alerta['motivo'])}</i>\n"
+                            f"⏱️ <i>Operar y cerrar en temporalidad: <b>{INTERVALO_VELA}</b></i>\n"
                             f"<blockquote expandable>"
                             f"⚡ <b>Datos para Orden Límite en Trade Republic:</b>\n"
                             f"• <b>Operación:</b> {accion_tr} <code>{ticker}</code>\n"
@@ -1401,7 +1576,7 @@ def procesar_y_actualizar(enviar_notificaciones_externas: bool):
         alertas_filtradas = [a for a in alertas_filtradas if a["tipo"] == "COMPRA"]
     elif filtro_tipo_alertas == "🔴 Solo Ventas":
         alertas_filtradas = [a for a in alertas_filtradas if a["tipo"] == "VENTA"]
-    elif filtro_tipo_alertas == "🟡 Solo Momentum (RSI 50)":
+    elif filtro_tipo_alertas == "🟡 Solo Momentum (RSI)":
         alertas_filtradas = [a for a in alertas_filtradas if a["tipo"] == "MOMENTUM"]
 
     header_alertas_placeholder.subheader(
@@ -1409,7 +1584,7 @@ def procesar_y_actualizar(enviar_notificaciones_externas: bool):
     )
 
     if not alertas_filtradas:
-        alertas_placeholder.info("Ningún activo cumple las condiciones con los filtros seleccionados.")
+        alertas_placeholder.info("Ningún activo cumple las condiciones con los parámetros actuales.")
     else:
         filas_html = []
         wrap_style = "white-space:normal;" if modo_movil else "white-space:nowrap;"
@@ -1447,8 +1622,9 @@ def procesar_y_actualizar(enviar_notificaciones_externas: bool):
 
     if resumen_mercado:
         df_resumen = pd.DataFrame(resumen_mercado)
-        cols_visibles = ["Activo", "Precio (€)", "Suelo 20v", "Techo 20v", "Stop Loss", "RSI (14)"] if modo_movil else [
-            "Activo", "Precio (€)", "Suelo 20v", "Techo 20v", "Stop Loss", "RSI (14)", "BB Inf", "BB Sup"
+        col_ema_nombre = f"EMA {PARAMS_ACTIVOS['ema_periodo']}"
+        cols_visibles = ["Activo", "Precio (€)", col_ema_nombre, "Suelo 20v", "Techo 20v", "Stop Loss", "RSI (14)"] if modo_movil else [
+            "Activo", "Precio (€)", col_ema_nombre, "Suelo 20v", "Techo 20v", "Stop Loss", "RSI (14)", "BB Inf", "BB Sup"
         ]
         evento_tabla = tabla_placeholder.dataframe(
             df_resumen[cols_visibles],
@@ -1470,7 +1646,7 @@ def procesar_y_actualizar(enviar_notificaciones_externas: bool):
     ticker_actual = st.session_state.ticker_seleccionado_grafico
     if ticker_actual in datos_por_ticker:
         df_graf = datos_por_ticker[ticker_actual]
-        niveles_auto = calcular_niveles_operativos(df_graf, -1, "COMPRA")
+        niveles_auto = calcular_niveles_operativos(df_graf, -1, "COMPRA", float(PARAMS_ACTIVOS["ratio_objetivo"]))
 
         with panel_metricas_placeholder.container():
             if modo_movil:
@@ -1500,6 +1676,7 @@ def procesar_y_actualizar(enviar_notificaciones_externas: bool):
         fig = construir_grafico(
             ticker_actual,
             df_graf.tail(100),
+            PARAMS_ACTIVOS,
             mostrar_bollinger,
             mostrar_rsi,
             mostrar_volumen,
@@ -1518,14 +1695,14 @@ def procesar_y_actualizar(enviar_notificaciones_externas: bool):
         }
         grafico_placeholder.plotly_chart(fig, use_container_width=True, config=config_plotly)
 
-        # Renderizar también la gráfica dedicada con las 3 vistas independientes sincronizadas
         niveles_man_ded = st.session_state.niveles_manuales.get(ticker_actual, {"suelo": 0.0, "techo": 0.0})
         fig_dedicada = construir_grafico(
             ticker_actual,
             df_graf.tail(num_velas_ver),
+            PARAMS_ACTIVOS,
             mostrar_bollinger,
-            True,   # Siempre visible RSI en la pestaña dedicada
-            True,   # Siempre visible Volumen en la pestaña dedicada
+            True,
+            True,
             mostrar_senales,
             mostrar_niveles_auto,
             niveles_auto,
@@ -1729,9 +1906,6 @@ with tab_principal:
         df_resumen_u = pd.DataFrame(resumen_usuarios)
         st.dataframe(df_resumen_u, use_container_width=True, hide_index=True)
 
-        # ======================================================================
-        # ESTIMACIÓN FISCAL ANUAL (IRPF ESPAÑA - COMPENSACIÓN PÉRDIDAS Y GANANCIAS)
-        # ======================================================================
         st.subheader("🏛️ Estimación Fiscal Anual (IRPF España - Compensación de Pérdidas y Ganancias)")
         df_ops["anio"] = pd.to_datetime(df_ops["fecha"]).dt.year
         anios_disponibles = sorted(df_ops["anio"].unique().tolist(), reverse=True)
@@ -1745,7 +1919,7 @@ with tab_principal:
 
             for t in ops_u["ticker"].unique():
                 ops_t = ops_u[ops_u["ticker"] == t]
-                lotes_compra = []  # [cantidad_restante, coste_unitario_con_comision]
+                lotes_compra = []
 
                 for _, row in ops_t.iterrows():
                     cant = float(row["cantidad"])
