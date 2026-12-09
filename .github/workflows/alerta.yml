@@ -1,7 +1,9 @@
-name: Vigilante Bolsa Trade Republic
+name: Vigilante Trade Republic
+
 on:
   schedule:
-    - cron: '*/15 * * * *'
+    # Cada 15 minutos, de 07:00 a 21:59 UTC (08:00 a 22:59 hora España)
+    - cron: '*/15 7-21 * * *'
   workflow_dispatch:
 
 permissions:
@@ -11,19 +13,27 @@ jobs:
   vigilar:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - run: pip install yfinance pandas numpy requests
-      - name: Ejecutar análisis
+          cache: 'pip'
+
+      - name: Instalar dependencias
+        run: pip install yfinance pandas numpy requests
+
+      - name: Ejecutar vigilante
         env:
           TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: python vigilante.py
-      - name: Guardar registro de alertas enviadas
+
+      - name: Guardar memoria e historial en GitHub
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add alertas_enviadas.json historial_alertas.json || true
-          git diff --quiet && git diff --staged --quiet || (git commit -m "Actualizar registro e historial de alertas" && git push)
+          git config --local user.email "action@github.com"
+          git config --local user.name "GitHub Action"
+          git add alertas_enviadas.json historial_alertas.json
+          git diff --quiet && git diff --staged --quiet || (git commit -m "Actualizar memoria e historial de alertas" && git push)
