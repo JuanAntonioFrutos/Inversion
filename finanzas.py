@@ -663,7 +663,9 @@ with st.sidebar:
                 "📊 <i>Prueba de flujo completo Telegram + Historial Web</i>\n"
                 f"🕒 Vela: <code>{datetime.now().strftime('%Y-%m-%d %H:%M')}</code>"
             )
-            enviar_telegram(msg_sim)
+            url_sim = f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/sendMessage"
+            for cid in [c.strip() for c in str(TELEGRAM_CHAT_ID).split(",") if c.strip()]:
+                requests.post(url_sim, json={"chat_id": cid, "text": msg_sim, "parse_mode": "HTML"}, timeout=10)
 
             hist_actual = []
             if os.path.exists(ARCHIVO_HISTORIAL_TG):
