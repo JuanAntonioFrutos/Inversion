@@ -648,6 +648,57 @@ with st.sidebar:
         else:
             st.warning("Falta el Bot Token o el Chat ID.")
 
+
+    if st.button("🚨 Simular alerta real completa (TG + Historial)", use_container_width=True):
+        if TELEGRAM_TOKEN and TELEGRAM_CHAT_ID:
+            msg_sim = (
+                "🟢🟢🟢 <b>COMPRA [15 MIN] (TEST)</b> 🟢🟢🟢\n"
+                "₿ <b>BTC-EUR (TEST SISTEMA)</b>\n"
+                "━━━━━━━━━━━━━━━━━━━━\n"
+                "💵 <b>Precio:</b>    <code>55,000.00 €</code>\n"
+                "🛡️ <b>Stop Loss:</b> <code>54,500.00 €</code> (-0.91%)\n"
+                "🎯 <b>Objetivo:</b>  <code>56,100.00 €</code> (+2.00%)\n"
+                "⚖️ <b>Ratio R/B:</b> <code>1 : 2.2</code> ✅\n"
+                "━━━━━━━━━━━━━━━━━━━━\n"
+                "📊 <i>Prueba de flujo completo Telegram + Historial Web</i>\n"
+                f"🕒 Vela: <code>{datetime.now().strftime('%Y-%m-%d %H:%M')}</code>"
+            )
+            enviar_telegram(msg_sim)
+
+            hist_actual = []
+            if os.path.exists(ARCHIVO_HISTORIAL_TG):
+                try:
+                    with open(ARCHIVO_HISTORIAL_TG, "r", encoding="utf-8") as f:
+                        hist_actual = json.load(f)
+                except Exception:
+                    hist_actual = []
+
+            hist_actual.insert(0, {
+                "fecha": datetime.now().strftime("%d/%m/%Y %H:%M"),
+                "hora_vela": datetime.now().strftime("%Y-%m-%d %H:%M"),
+                "icono": "₿",
+                "ticker": "BTC-EUR",
+                "nombre": "BTC-EUR (TEST SISTEMA)",
+                "intervalo": "15 MIN",
+                "tipo": "COMPRA",
+                "precio": 55000.00,
+                "stop_loss": 54500.00,
+                "soporte": 54770.00,
+                "techo": 56100.00,
+                "objetivo": 56100.00,
+                "pct_sl": -0.91,
+                "pct_tp": 2.00,
+                "ratio": 2.2,
+                "motivo": "Prueba de flujo completo Telegram + Historial Web"
+            })
+            with open(ARCHIVO_HISTORIAL_TG, "w", encoding="utf-8") as f:
+                json.dump(hist_actual[:50], f, indent=2, ensure_ascii=False)
+            subir_a_github(ARCHIVO_HISTORIAL_TG, "Test alerta simulada desde Streamlit")
+            st.success("✅ Alerta simulada enviada a Telegram y guardada en el Historial.")
+            st.rerun()
+        else:
+            st.warning("Falta el Bot Token o el Chat ID.")
+
     ejecutar = st.toggle("🟢 Activar Monitor en Tiempo Real", value=False)
 
 PARAMS_ACTIVOS = obtener_parametros_actuales()
