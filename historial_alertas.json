@@ -1,5 +1,23 @@
 [
   {
+    "fecha": "10/12/2026 12:27",
+    "hora_vela": "2026-12-10 12:27",
+    "icono": "₿",
+    "ticker": "BTC-EUR",
+    "nombre": "BTC-EUR (TEST SISTEMA)",
+    "intervalo": "15 MIN",
+    "tipo": "COMPRA",
+    "precio": 55000.0,
+    "stop_loss": 54500.0,
+    "soporte": 54770.0,
+    "techo": 56100.0,
+    "objetivo": 56100.0,
+    "pct_sl": -0.91,
+    "pct_tp": 2.0,
+    "ratio": 2.2,
+    "motivo": "Prueba de flujo completo Telegram + Historial Web"
+  },
+  {
     "fecha": "10/12/2026 12:26",
     "hora_vela": "2026-12-10 12:26",
     "icono": "₿",
@@ -880,23 +898,5 @@
     "pct_tp": 1.41,
     "ratio": 2.0,
     "motivo": "Cruce RSI 50 (48.6→54.8) > SMA20 (319.61 €)"
-  },
-  {
-    "fecha": "07/12/2026 14:10",
-    "hora_vela": "2026-12-07 14:45",
-    "icono": "🍏",
-    "ticker": "APC.DE",
-    "nombre": "APC.DE (Apple Inc. - EUR)",
-    "intervalo": "15 MIN",
-    "tipo": "MOMENTUM",
-    "precio": 320.1,
-    "stop_loss": 317.35,
-    "soporte": 318.3,
-    "techo": 321.0,
-    "objetivo": 325.61,
-    "pct_sl": -0.86,
-    "pct_tp": 1.72,
-    "ratio": 2.0,
-    "motivo": "Cruce RSI 50 (46.5→50.9) > SMA20 (319.57 €)"
   }
 ]
