@@ -31,7 +31,7 @@
     "rsi_momentum": 50,
     "vol_extra_pct": 15,
     "ema_periodo": 50,
-    "margen_ema_pct": 0.5,
+    "margen_ema_pct": 2.4,
     "ratio_objetivo": 2.2,
     "exigir_ema50": true,
     "incluir_momentum": true
