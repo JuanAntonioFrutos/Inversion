@@ -295,7 +295,99 @@ if "telegram_enviados_ids" not in st.session_state:
 
 if "ticker_seleccionado_grafico" not in st.session_state:
     st.session_state.ticker_seleccionado_grafico = None
+def evaluar_perfil_parametros(params: dict) -> tuple[str, str, str]:
+    """Compara los parámetros actuales frente a PARAMS_ESTRATEGIA_DEFECTO."""
+    score = 0
+    # Positivo = más permisivo (más alertas), Negativo = más restrictivo (menos alertas)
+    score += (params["rsi_compra"] - PARAMS_ESTRATEGIA_DEFECTO["rsi_compra"]) * 0.4
+    score += (PARAMS_ESTRATEGIA_DEFECTO["rsi_venta"] - params["rsi_venta"]) * 0.4
+    score += (PARAMS_ESTRATEGIA_DEFECTO["vol_extra_pct"] - params["vol_extra_pct"]) * 0.12
+    score += (params["margen_ema_pct"] - PARAMS_ESTRATEGIA_DEFECTO["margen_ema_pct"]) * 1.5
+    if not params["exigir_ema50"] and PARAMS_ESTRATEGIA_DEFECTO["exigir_ema50"]:
+        score += 3.5
+    elif params["exigir_ema50"] and not PARAMS_ESTRATEGIA_DEFECTO["exigir_ema50"]:
+        score -= 3.5
+    if params["incluir_momentum"] and not PARAMS_ESTRATEGIA_DEFECTO["incluir_momentum"]:
+        score += 2.5
+    elif not params["incluir_momentum"] and PARAMS_ESTRATEGIA_DEFECTO["incluir_momentum"]:
+        score -= 2.5
 
+    if score >= 2.0:
+        return "🟢 Más Permisivo", "Generará más alertas que la configuración recomendada (mayor frecuencia, menor filtro).", "#00e676"
+    elif score <= -2.0:
+        return "🟠 Más Restrictivo", "Generará menos alertas pero más exigentes (mayor filtro de calidad y recorrido).", "#ff9800"
+    else:
+        return "🔵 Equilibrado (Estándar)", "Sensibilidad similar a la estrategia recomendada por defecto.", "#38bdf8"
+
+
+def simular_backtest_estrategia(datos_dict: dict, params: dict, capital_op: float = 1000.0, comision_total: float = 2.0) -> dict:
+    """Simula el resultado económico de las señales detectadas en los datos descargados."""
+    ops = []
+    ratio_obj = float(params["ratio_objetivo"])
+
+    for ticker, df in datos_dict.items():
+        if len(df) < 30:
+            continue
+        i = 1
+        while i < len(df) - 1:
+            alerta = evaluar_vela(ticker, df, i, params)
+            if alerta and alerta["tipo"] in ("COMPRA", "MOMENTUM"):
+                niv = alerta["niveles"]
+                entrada = niv["precio"]
+                sl = niv["stop_loss"]
+                tp = niv["objetivo"]
+                if entrada <= 0:
+                    i += 1
+                    continue
+
+                titulos = capital_op / entrada
+                salida = float(df["Close"].iloc[-1])
+                motivo_cierre = "Abierta (fin periodo)"
+                vela_salida = i
+
+                for j in range(i + 1, len(df)):
+                    low_j = float(df["Low"].iloc[j])
+                    high_j = float(df["High"].iloc[j])
+                    if low_j <= sl:
+                        salida = sl
+                        motivo_cierre = "Stop Loss 🛡️"
+                        vela_salida = j
+                        break
+                    if high_j >= tp:
+                        salida = tp
+                        motivo_cierre = "Objetivo TP 🎯"
+                        vela_salida = j
+                        break
+
+                pnl_neto = ((salida - entrada) * titulos) - comision_total
+                ops.append({
+                    "Activo": ticker,
+                    "Señal": alerta["tipo"],
+                    "Fecha Entrada": df.index[i].strftime("%d/%m %H:%M"),
+                    "Entrada (€)": round(entrada, 2),
+                    "Salida (€)": round(salida, 2),
+                    "Resultado": motivo_cierre,
+                    "P&L Neto (€)": round(pnl_neto, 2),
+                    "Rentab. (%)": round((pnl_neto / capital_op) * 100, 2)
+                })
+                i = vela_salida + 1
+            else:
+                i += 1
+
+    total_ops = len(ops)
+    ganadoras = sum(1 for o in ops if o["P&L Neto (€)"] > 0)
+    pnl_total = sum(o["P&L Neto (€)"] for o in ops)
+    win_rate = (ganadoras / total_ops * 100) if total_ops > 0 else 0.0
+    beneficio_medio = (pnl_total / total_ops) if total_ops > 0 else 0.0
+
+    return {
+        "total_ops": total_ops,
+        "ganadoras": ganadoras,
+        "win_rate": win_rate,
+        "pnl_total": pnl_total,
+        "beneficio_medio": beneficio_medio,
+        "detalle": ops
+    }
 
 def obtener_catalogo_actual() -> dict:
     return {**CATALOGO_TRADE_REPUBLIC, **st.session_state.tickers_personalizados}
@@ -567,6 +659,18 @@ with st.sidebar:
         key="param_margen_ema_pct",
         help="Permite señal de compra si el precio toca la EMA hasta un 0.5% por debajo."
     )
+
+    params_preview = obtener_parametros_actuales()
+        etiqueta_perfil, desc_perfil, color_perfil = evaluar_perfil_parametros(params_preview)
+        st.markdown(
+            f"""
+            <div style="background-color:#1e2129; border-left:4px solid {color_perfil}; padding:8px 10px; border-radius:6px; margin-bottom:10px;">
+                <div style="font-weight:700; font-size:13px; color:{color_perfil};">{etiqueta_perfil}</div>
+                <div style="font-size:11.5px; color:#cbd5e1; margin-top:2px;">{desc_perfil}</div>
+            </div>
+            """,
+            unsafe_allow_html=True
+        )
 
     col_btn_reset, col_btn_save = st.columns(2)
     with col_btn_reset:
@@ -1641,9 +1745,56 @@ def procesar_y_actualizar(enviar_notificaciones_externas: bool):
     elif filtro_tipo_alertas == "🟡 Solo Momentum (RSI)":
         alertas_filtradas = [a for a in alertas_filtradas if a["tipo"] == "MOMENTUM"]
 
+# Comparativa de alertas con parámetros por defecto
+    alertas_defecto_count = 0
+    for t_def, df_def in datos_por_ticker.items():
+        v_def = df_def.tail(100) if "100 velas" in alcance_alertas else df_def
+        off_def = len(df_def) - len(v_def)
+        for idx_d in range(1, len(v_def)):
+            if evaluar_vela(t_def, df_def, off_def + idx_d, PARAMS_ESTRATEGIA_DEFECTO):
+                alertas_defecto_count += 1
+
+    diff_alertas = len(alertas_detectadas_sesion) - alertas_defecto_count
+    texto_diff = f"{diff_alertas:+d} vs recomendados ({alertas_defecto_count})"
+
     header_alertas_placeholder.subheader(
-        f"🔔 Alertas Detectadas ({len(alertas_filtradas)} de {len(alertas_detectadas_sesion)})"
+        f"🔔 Alertas Detectadas ({len(alertas_filtradas)} de {len(alertas_detectadas_sesion)} | {texto_diff})"
     )
+
+    with placeholders["🔔 Alertas Detectadas"]:
+        with st.expander("📈 Simular Rentabilidad de los Parámetros Actuales (Backtest con Comisiones)", expanded=False):
+            c_bt1, c_bt2 = st.columns(2)
+            cap_bt = c_bt1.number_input("Capital por operación (€)", min_value=50.0, value=1000.0, step=100.0, key="bt_capital")
+            com_bt = c_bt2.number_input("Comisión ida y vuelta (€)", min_value=0.0, value=2.0, step=0.5, key="bt_comision")
+
+            res_actual = simular_backtest_estrategia(datos_por_ticker, PARAMS_ACTIVOS, cap_bt, com_bt)
+            res_def = simular_backtest_estrategia(datos_por_ticker, PARAMS_ESTRATEGIA_DEFECTO, cap_bt, com_bt)
+
+            m_bt1, m_bt2, m_bt3, m_bt4 = st.columns(4)
+            m_bt1.metric(
+                "Operaciones Simuladas",
+                f"{res_actual['total_ops']}",
+                f"{res_actual['total_ops'] - res_def['total_ops']:+d} vs estándar"
+            )
+            m_bt2.metric(
+                "Tasa de Acierto",
+                f"{res_actual['win_rate']:.1f}%",
+                f"{res_actual['win_rate'] - res_def['win_rate']:+.1f}% vs estándar"
+            )
+            m_bt3.metric(
+                "Beneficio Neto Total",
+                f"{res_actual['pnl_total']:+,.2f} €",
+                f"{res_actual['pnl_total'] - res_def['pnl_total']:+,.2f} € vs estándar"
+            )
+            m_bt4.metric(
+                "Media por Operación",
+                f"{res_actual['beneficio_medio']:+,.2f} €"
+            )
+
+            if res_actual["detalle"]:
+                st.dataframe(pd.DataFrame(res_actual["detalle"]), use_container_width=True, hide_index=True)
+            else:
+                st.info("No hay operaciones de compra/momentum suficientes en este periodo con los filtros actuales.")
 
     if not alertas_filtradas:
         alertas_placeholder.info("Ningún activo cumple las condiciones con los parámetros actuales.")
