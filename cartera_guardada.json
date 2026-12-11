@@ -26,7 +26,7 @@
   ],
   "niveles_manuales": {},
   "parametros_estrategia": {
-    "rsi_compra": 20,
+    "rsi_compra": 32,
     "rsi_venta": 68,
     "rsi_momentum": 50,
     "vol_extra_pct": 15,
