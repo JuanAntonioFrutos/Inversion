@@ -26,14 +26,14 @@
   ],
   "niveles_manuales": {},
   "parametros_estrategia": {
-    "rsi_compra": 32,
-    "rsi_venta": 68,
+    "rsi_compra": 45,
+    "rsi_venta": 55,
     "rsi_momentum": 50,
-    "vol_extra_pct": 15,
-    "ema_periodo": 50,
-    "margen_ema_pct": 2.4,
+    "vol_extra_pct": 20,
+    "ema_periodo": 20,
+    "margen_ema_pct": 3.0,
     "ratio_objetivo": 2.2,
-    "exigir_ema50": true,
+    "exigir_ema50": false,
     "incluir_momentum": true
   }
 }
