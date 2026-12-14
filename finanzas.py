@@ -661,16 +661,16 @@ with st.sidebar:
     )
 
     params_preview = obtener_parametros_actuales()
-        etiqueta_perfil, desc_perfil, color_perfil = evaluar_perfil_parametros(params_preview)
-        st.markdown(
-            f"""
-            <div style="background-color:#1e2129; border-left:4px solid {color_perfil}; padding:8px 10px; border-radius:6px; margin-bottom:10px;">
-                <div style="font-weight:700; font-size:13px; color:{color_perfil};">{etiqueta_perfil}</div>
-                <div style="font-size:11.5px; color:#cbd5e1; margin-top:2px;">{desc_perfil}</div>
-            </div>
-            """,
-            unsafe_allow_html=True
-        )
+    etiqueta_perfil, desc_perfil, color_perfil = evaluar_perfil_parametros(params_preview)
+    st.markdown(
+        f"""
+        <div style="background-color:#1e2129; border-left:4px solid {color_perfil}; padding:8px 10px; border-radius:6px; margin-bottom:10px;">
+            <div style="font-weight:700; font-size:13px; color:{color_perfil};">{etiqueta_perfil}</div>
+            <div style="font-size:11.5px; color:#cbd5e1; margin-top:2px;">{desc_perfil}</div>
+        </div>
+        """,
+        unsafe_allow_html=True
+    )
 
     col_btn_reset, col_btn_save = st.columns(2)
     with col_btn_reset:
