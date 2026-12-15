@@ -1,5 +1,23 @@
 [
   {
+    "fecha": "15/12/2026 18:30",
+    "hora_vela": "2026-12-15 18:00",
+    "icono": "₿",
+    "ticker": "BTC-EUR",
+    "nombre": "BTC-EUR (Bitcoin EUR)",
+    "intervalo": "15 MIN",
+    "tipo": "MOMENTUM",
+    "precio": 42270.37,
+    "stop_loss": 41297.47,
+    "soporte": 41505.0,
+    "techo": 42784.69,
+    "objetivo": 44410.74,
+    "pct_sl": -2.3,
+    "pct_tp": 5.06,
+    "ratio": 2.2,
+    "motivo": "Ruptura RSI 50 (43.3→59.2) > SMA20 & EMA20 (41933.06 €) + Vol"
+  },
+  {
     "fecha": "15/12/2026 17:00",
     "hora_vela": "2026-12-15 00:00",
     "icono": "🇪🇸",
@@ -880,23 +898,5 @@
     "pct_tp": -1.19,
     "ratio": 2.4,
     "motivo": "Techo BB Sup (3.53 €) + RSI 60.0 + Vol. alto"
-  },
-  {
-    "fecha": "07/12/2026 15:40",
-    "hora_vela": "2026-12-07 16:20",
-    "icono": "🇪🇸",
-    "ticker": "SAB.MC",
-    "nombre": "SAB.MC (BANCO DE SABADELL - Madrid Stock Exchange CATS)",
-    "intervalo": "5 MIN",
-    "tipo": "VENTA",
-    "precio": 3.53,
-    "stop_loss": 3.54,
-    "soporte": 3.5,
-    "techo": 3.53,
-    "objetivo": 3.5,
-    "pct_sl": 0.3,
-    "pct_tp": -1.0,
-    "ratio": 2.0,
-    "motivo": "Techo BB Sup (3.53 €) + RSI 85.7 + Vol. alto"
   }
 ]
