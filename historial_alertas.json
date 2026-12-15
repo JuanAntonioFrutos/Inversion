@@ -2,6 +2,24 @@
   {
     "fecha": "15/12/2026 15:15",
     "hora_vela": "2026-12-15 15:00",
+    "icono": "₿",
+    "ticker": "BTC-EUR",
+    "nombre": "BTC-EUR (Bitcoin EUR)",
+    "intervalo": "15 MIN",
+    "tipo": "COMPRA",
+    "precio": 41549.09,
+    "stop_loss": 41341.34,
+    "soporte": 41549.09,
+    "techo": 42882.8,
+    "objetivo": 42882.8,
+    "pct_sl": -0.5,
+    "pct_tp": 3.21,
+    "ratio": 4.0,
+    "motivo": "Sobreventa BB Inf (41669.62 €) + RSI 33.7 + EMA20 (42137.45 €) + Vol +20%"
+  },
+  {
+    "fecha": "15/12/2026 15:15",
+    "hora_vela": "2026-12-15 15:00",
     "icono": "🌍",
     "ticker": "EUNL.DE",
     "nombre": "EUNL.DE (iShares Core MSCI World EUR)",
@@ -880,23 +898,5 @@
     "pct_tp": 6.87,
     "ratio": 2.0,
     "motivo": "Cruce RSI 50 (40.6→54.0) > SMA20 (43336.07 €)"
-  },
-  {
-    "fecha": "07/12/2026 15:25",
-    "hora_vela": "2026-12-07 15:00",
-    "icono": "₿",
-    "ticker": "BTC-EUR",
-    "nombre": "BTC-EUR (Bitcoin EUR)",
-    "intervalo": "5 MIN",
-    "tipo": "VENTA",
-    "precio": 43511.54,
-    "stop_loss": 43763.64,
-    "soporte": 42450.08,
-    "techo": 43632.74,
-    "objetivo": 42450.08,
-    "pct_sl": 0.58,
-    "pct_tp": -2.44,
-    "ratio": 4.2,
-    "motivo": "Techo BB Sup (43286.25 €) + RSI 65.0 + Vol. alto"
   }
 ]
