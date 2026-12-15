@@ -32,7 +32,4 @@
 
         Lee y escribe directamente en GitHub. Cuando tú abres la web de Streamlit para editar tu cartera o borrar alertas, Streamlit guarda los cambios en GitHub y, en la siguiente ronda de 15 minutos, PythonAnywhere los recoge automáticamente.
 
-Nota importante sobre cron-job.org: Asegúrate de tener un único cronjob activo en cron-job.org (el que apunta a [juanksk.pythonanywhere.com/arrancar?key=](https://juanksk.pythonanywhere.com/arrancar?key=)...). Si tuvieras todavía alguno antiguo apuntando a finanzasksk.streamlit.app, puedes borrarlo sin problema porque ya no hace falta.
-
-
 
