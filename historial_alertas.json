@@ -1,5 +1,23 @@
 [
   {
+    "fecha": "15/12/2026 04:15",
+    "hora_vela": "2026-12-15 04:00",
+    "icono": "₿",
+    "ticker": "BTC-EUR",
+    "nombre": "BTC-EUR (Bitcoin EUR)",
+    "intervalo": "15 MIN",
+    "tipo": "COMPRA",
+    "precio": 41672.17,
+    "stop_loss": 41312.61,
+    "soporte": 41520.21,
+    "techo": 42719.67,
+    "objetivo": 42719.67,
+    "pct_sl": -0.86,
+    "pct_tp": 2.51,
+    "ratio": 2.9,
+    "motivo": "Sobreventa BB Inf (41873.22 €) + RSI 23.3 + EMA20 (42347.70 €) + Vol +20%"
+  },
+  {
     "fecha": "15/12/2026 03:00",
     "hora_vela": "2026-12-15 02:00",
     "icono": "₿",
@@ -880,23 +898,5 @@
     "pct_tp": 3.41,
     "ratio": 2.0,
     "motivo": "Cruce RSI 50 (46.2→51.6) > SMA20 (320.67 €)"
-  },
-  {
-    "fecha": "07/12/2026 14:50",
-    "hora_vela": "2026-12-07 15:30",
-    "icono": "🍏",
-    "ticker": "APC.DE",
-    "nombre": "APC.DE (Apple Inc. - EUR)",
-    "intervalo": "15 MIN",
-    "tipo": "VENTA",
-    "precio": 322.4,
-    "stop_loss": 323.82,
-    "soporte": 318.85,
-    "techo": 322.85,
-    "objetivo": 318.85,
-    "pct_sl": 0.44,
-    "pct_tp": -1.1,
-    "ratio": 2.2,
-    "motivo": "Techo BB Sup (321.53 €) + RSI 73.7 + Vol. alto"
   }
 ]
