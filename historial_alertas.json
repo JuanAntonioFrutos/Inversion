@@ -1,5 +1,23 @@
 [
   {
+    "fecha": "15/12/2026 16:45",
+    "hora_vela": "2026-12-15 16:00",
+    "icono": "🌍",
+    "ticker": "EUNL.DE",
+    "nombre": "EUNL.DE (iShares Core MSCI World EUR)",
+    "intervalo": "1 HORA",
+    "tipo": "COMPRA",
+    "precio": 124.17,
+    "stop_loss": 123.52,
+    "soporte": 124.14,
+    "techo": 127.05,
+    "objetivo": 127.05,
+    "pct_sl": -0.52,
+    "pct_tp": 2.32,
+    "ratio": 2.9,
+    "motivo": "Sobreventa BB Inf (124.51 €) + RSI 30.3 + EMA20 (125.77 €) + Vol +20%"
+  },
+  {
     "fecha": "15/12/2026 15:30",
     "hora_vela": "2026-12-15 16:00",
     "icono": "🇩🇪",
@@ -880,23 +898,5 @@
     "pct_tp": 2.13,
     "ratio": 2.0,
     "motivo": "Cruce RSI 50 (47.3→50.4) > SMA20 (598.24 €)"
-  },
-  {
-    "fecha": "07/12/2026 15:35",
-    "hora_vela": "2026-12-07 15:45",
-    "icono": "🇩🇪",
-    "ticker": "IBE1.DE",
-    "nombre": "IBE1.DE (IBERDROLA SA - EUR (GY))",
-    "intervalo": "15 MIN",
-    "tipo": "VENTA",
-    "precio": 24.15,
-    "stop_loss": 24.22,
-    "soporte": 23.85,
-    "techo": 24.15,
-    "objetivo": 23.85,
-    "pct_sl": 0.3,
-    "pct_tp": -1.24,
-    "ratio": 2.5,
-    "motivo": "Techo BB Sup (24.12 €) + RSI 67.2 + Vol. alto"
   }
 ]
