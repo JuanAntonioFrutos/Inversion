@@ -12,19 +12,19 @@
 
 2. ¿Cómo se reparten las piezas exactamente?
 
-    GitHub: Es la única fuente de la verdad. Contiene tu código.
+    -GitHub: Es la única fuente de la verdad. Contiene tu código.
 
-    PythonAnywhere (El motor invisible 24/7):
+    -PythonAnywhere (El motor invisible 24/7):
 
         Tiene una copia clonada de GitHub, más dos archivos locales exclusivos que no están en GitHub: bucle_vigilante.py (el reloj que espera cada 15 minutos) y flask_app.py (la puerta de entrada HTTP para cron-job.org), además de tu archivo .env.
 
         Cada 15 minutos, bucle_vigilante.py descarga lo último de GitHub (git reset --hard origin/main), ejecuta vigilante.py, te avisa por Telegram si hay novedades y sube la memoria actualizada (alertas_enviadas.json) de vuelta a GitHub.
 
-    cron-job.org (El desfibrilador):
+    -Cron-job.org (El desfibrilador):
 
         Llama periódicamente a [https://juanksk.pythonanywhere.com. Si bucle_vigilante.py ya está corriendo, no hace nada; si el servidor lo había detenido, lo vuelve a arrancar.
 
-    Streamlit Cloud (Tu panel visual):
+    -Streamlit Cloud (Tu panel visual):
 
         Lee y escribe directamente en GitHub. Cuando tú abres la web de Streamlit para editar tu cartera o borrar alertas, Streamlit guarda los cambios en GitHub y, en la siguiente ronda de 15 minutos, PythonAnywhere los recoge automáticamente.
 
