@@ -1,6 +1,24 @@
 [
   {
     "fecha": "16/12/2026 15:30",
+    "hora_vela": "2026-12-16 16:00",
+    "icono": "🇩🇪",
+    "ticker": "EQQQ.DE",
+    "nombre": "EQQQ.DE (InvescoMI3 NASDAQ100 ETF      R - XETRA)",
+    "intervalo": "15 MIN",
+    "tipo": "MOMENTUM",
+    "precio": 596.6,
+    "stop_loss": 588.84,
+    "soporte": 591.8,
+    "techo": 596.6,
+    "objetivo": 613.67,
+    "pct_sl": -1.3,
+    "pct_tp": 2.86,
+    "ratio": 2.2,
+    "motivo": "Ruptura RSI 50 (39.9→57.0) > SMA20 & EMA20 (594.66 €) + Vol"
+  },
+  {
+    "fecha": "16/12/2026 15:30",
     "hora_vela": "2026-12-16 15:00",
     "icono": "₿",
     "ticker": "BTC-EUR",
@@ -880,23 +898,5 @@
     "pct_tp": 4.74,
     "ratio": 5.4,
     "motivo": "Sobreventa BB Inf (42146.82 €) + RSI 29.8 + EMA20 (43136.62 €) + Vol +20%"
-  },
-  {
-    "fecha": "14/12/2026 23:45",
-    "hora_vela": "2026-12-14 23:00",
-    "icono": "₿",
-    "ticker": "BTC-EUR",
-    "nombre": "BTC-EUR (Bitcoin EUR)",
-    "intervalo": "1 HORA",
-    "tipo": "COMPRA",
-    "precio": 42576.97,
-    "stop_loss": 41757.52,
-    "soporte": 41967.36,
-    "techo": 44195.83,
-    "objetivo": 44379.75,
-    "pct_sl": -1.92,
-    "pct_tp": 4.23,
-    "ratio": 2.2,
-    "motivo": "Sobreventa BB Inf (42583.99 €) + RSI 34.1 + EMA20 (43407.50 €) + Vol +20%"
   }
 ]
