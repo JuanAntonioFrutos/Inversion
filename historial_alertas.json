@@ -1,5 +1,23 @@
 [
   {
+    "fecha": "16/12/2026 11:30",
+    "hora_vela": "2026-12-16 11:00",
+    "icono": "🇩🇪",
+    "ticker": "BY6.F",
+    "nombre": "BY6.F (BYD CO LTD-H - EUR (GF))",
+    "intervalo": "1 HORA",
+    "tipo": "COMPRA",
+    "precio": 6.59,
+    "stop_loss": 6.56,
+    "soporte": 6.59,
+    "techo": 7.04,
+    "objetivo": 7.04,
+    "pct_sl": -0.56,
+    "pct_tp": 6.81,
+    "ratio": 8.5,
+    "motivo": "Sobreventa BB Inf (6.59 €) + RSI 33.3 + EMA20 (6.80 €) + Vol +20%"
+  },
+  {
     "fecha": "16/12/2026 10:45",
     "hora_vela": "2026-12-16 11:15",
     "icono": "🇪🇸",
@@ -880,23 +898,5 @@
     "pct_tp": 5.5,
     "ratio": 2.0,
     "motivo": "Cruce RSI 50 (48.9→54.6) > SMA20 (43792.22 €)"
-  },
-  {
-    "fecha": "07/12/2026 18:31",
-    "hora_vela": "2026-12-07 18:25",
-    "icono": "₿",
-    "ticker": "BTC-EUR",
-    "nombre": "BTC-EUR (Bitcoin EUR)",
-    "intervalo": "5 MIN",
-    "tipo": "VENTA",
-    "precio": 44307.3,
-    "stop_loss": 44554.14,
-    "soporte": 43428.83,
-    "techo": 44420.88,
-    "objetivo": 43428.83,
-    "pct_sl": 0.56,
-    "pct_tp": -1.98,
-    "ratio": 3.6,
-    "motivo": "Techo BB Sup (44298.45 €) + RSI 69.5 + Vol. alto"
   }
 ]
