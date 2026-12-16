@@ -1,5 +1,23 @@
 [
   {
+    "fecha": "16/12/2026 22:00",
+    "hora_vela": "2026-12-16 21:00",
+    "icono": "₿",
+    "ticker": "BTC-EUR",
+    "nombre": "BTC-EUR (Bitcoin EUR)",
+    "intervalo": "1 HORA",
+    "tipo": "MOMENTUM",
+    "precio": 41167.75,
+    "stop_loss": 39629.82,
+    "soporte": 39828.96,
+    "techo": 42059.2,
+    "objetivo": 44551.2,
+    "pct_sl": -3.74,
+    "pct_tp": 8.22,
+    "ratio": 2.2,
+    "motivo": "Ruptura RSI 50 (48.3→50.3) > SMA20 & EMA20 (40993.46 €) + Vol"
+  },
+  {
     "fecha": "16/12/2026 21:45",
     "hora_vela": "2026-12-16 21:00",
     "icono": "🇩🇪",
@@ -880,23 +898,5 @@
     "pct_tp": 4.28,
     "ratio": 5.2,
     "motivo": "Sobreventa BB Inf (40843.49 €) + RSI 16.2 + EMA20 (41705.84 €) + Vol +20%"
-  },
-  {
-    "fecha": "15/12/2026 05:30",
-    "hora_vela": "2026-12-15 05:00",
-    "icono": "₿",
-    "ticker": "BTC-EUR",
-    "nombre": "BTC-EUR (Bitcoin EUR)",
-    "intervalo": "1 HORA",
-    "tipo": "COMPRA",
-    "precio": 41470.0,
-    "stop_loss": 41242.39,
-    "soporte": 41449.64,
-    "techo": 43977.55,
-    "objetivo": 43977.55,
-    "pct_sl": -0.55,
-    "pct_tp": 6.05,
-    "ratio": 7.6,
-    "motivo": "Sobreventa BB Inf (41473.69 €) + RSI 23.1 + EMA20 (42763.34 €) + Vol +20%"
   }
 ]
