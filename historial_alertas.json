@@ -1,5 +1,23 @@
 [
   {
+    "fecha": "16/12/2026 09:15",
+    "hora_vela": "2026-12-16 09:00",
+    "icono": "🇩🇪",
+    "ticker": "BY6.F",
+    "nombre": "BY6.F (BYD CO LTD-H - EUR (GF))",
+    "intervalo": "1 HORA",
+    "tipo": "COMPRA",
+    "precio": 6.66,
+    "stop_loss": 6.56,
+    "soporte": 6.59,
+    "techo": 7.04,
+    "objetivo": 7.04,
+    "pct_sl": -1.58,
+    "pct_tp": 5.7,
+    "ratio": 3.6,
+    "motivo": "Sobreventa BB Inf (6.68 €) + RSI 37.0 + EMA20 (6.84 €) + Vol +20%"
+  },
+  {
     "fecha": "16/12/2026 09:00",
     "hora_vela": "2026-12-16 09:30",
     "icono": "🇪🇸",
@@ -880,23 +898,5 @@
     "pct_tp": 3.27,
     "ratio": 2.0,
     "motivo": "Cruce RSI 50 (37.7→50.6) > SMA20 (43833.97 €)"
-  },
-  {
-    "fecha": "07/12/2026 16:05",
-    "hora_vela": "2026-12-07 16:45",
-    "icono": "🇪🇸",
-    "ticker": "SAB.MC",
-    "nombre": "SAB.MC (BANCO DE SABADELL - Madrid Stock Exchange CATS)",
-    "intervalo": "15 MIN",
-    "tipo": "VENTA",
-    "precio": 3.54,
-    "stop_loss": 3.55,
-    "soporte": 3.49,
-    "techo": 3.54,
-    "objetivo": 3.49,
-    "pct_sl": 0.36,
-    "pct_tp": -1.41,
-    "ratio": 2.8,
-    "motivo": "Techo BB Sup (3.54 €) + RSI 79.1 + Vol. alto"
   }
 ]
