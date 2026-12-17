@@ -1,5 +1,23 @@
 [
   {
+    "fecha": "17/12/2026 08:30",
+    "hora_vela": "2026-12-17 09:00",
+    "icono": "🇪🇸",
+    "ticker": "SAB.MC",
+    "nombre": "SAB.MC (BANCO DE SABADELL - Madrid Stock Exchange CATS)",
+    "intervalo": "15 MIN",
+    "tipo": "MOMENTUM",
+    "precio": 3.32,
+    "stop_loss": 3.22,
+    "soporte": 3.24,
+    "techo": 3.32,
+    "objetivo": 3.53,
+    "pct_sl": -2.93,
+    "pct_tp": 6.44,
+    "ratio": 2.2,
+    "motivo": "Ruptura RSI 50 (48.8→71.2) > SMA20 & EMA20 (3.27 €) + Vol"
+  },
+  {
     "fecha": "17/12/2026 01:45",
     "hora_vela": "2026-12-17 01:00",
     "icono": "₿",
@@ -880,23 +898,5 @@
     "pct_tp": 1.82,
     "ratio": 2.2,
     "motivo": "Sobreventa BB Inf (3.37 €) + RSI 25.0 + EMA20 (3.39 €) + Vol +20%"
-  },
-  {
-    "fecha": "15/12/2026 08:00",
-    "hora_vela": "2026-12-11 00:00",
-    "icono": "🇩🇪",
-    "ticker": "REP.DE",
-    "nombre": "REP.DE (REPSOL SA - EUR (GY))",
-    "intervalo": "1 DÍA",
-    "tipo": "COMPRA",
-    "precio": 26.22,
-    "stop_loss": 25.81,
-    "soporte": 25.94,
-    "techo": 31.19,
-    "objetivo": 31.19,
-    "pct_sl": -1.56,
-    "pct_tp": 18.96,
-    "ratio": 12.1,
-    "motivo": "Sobreventa BB Inf (26.46 €) + RSI 32.3 + EMA20 (28.41 €) + Vol +20%"
   }
 ]
