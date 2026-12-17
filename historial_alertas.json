@@ -1,5 +1,23 @@
 [
   {
+    "fecha": "17/12/2026 08:45",
+    "hora_vela": "2026-12-17 09:15",
+    "icono": "🇩🇪",
+    "ticker": "BY6.F",
+    "nombre": "BY6.F (BYD CO LTD-H - EUR (GF))",
+    "intervalo": "15 MIN",
+    "tipo": "MOMENTUM",
+    "precio": 6.62,
+    "stop_loss": 6.53,
+    "soporte": 6.56,
+    "techo": 6.65,
+    "objetivo": 6.81,
+    "pct_sl": -1.33,
+    "pct_tp": 2.92,
+    "ratio": 2.2,
+    "motivo": "Ruptura RSI 50 (45.6→50.2) > SMA20 & EMA20 (6.61 €) + Vol"
+  },
+  {
     "fecha": "17/12/2026 08:30",
     "hora_vela": "2026-12-17 09:00",
     "icono": "🇪🇸",
@@ -880,23 +898,5 @@
     "pct_tp": 2.44,
     "ratio": 2.7,
     "motivo": "Sobreventa BB Inf (310.71 €) + RSI 27.9 + EMA20 (315.09 €) + Vol +20%"
-  },
-  {
-    "fecha": "15/12/2026 08:30",
-    "hora_vela": "2026-12-15 09:00",
-    "icono": "🇪🇸",
-    "ticker": "SAB.MC",
-    "nombre": "SAB.MC (BANCO DE SABADELL - Madrid Stock Exchange CATS)",
-    "intervalo": "15 MIN",
-    "tipo": "COMPRA",
-    "precio": 3.35,
-    "stop_loss": 3.32,
-    "soporte": 3.34,
-    "techo": 3.4,
-    "objetivo": 3.41,
-    "pct_sl": -0.83,
-    "pct_tp": 1.82,
-    "ratio": 2.2,
-    "motivo": "Sobreventa BB Inf (3.37 €) + RSI 25.0 + EMA20 (3.39 €) + Vol +20%"
   }
 ]
