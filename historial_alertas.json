@@ -1,5 +1,23 @@
 [
   {
+    "fecha": "17/12/2026 15:15",
+    "hora_vela": "2026-12-17 15:45",
+    "icono": "🌍",
+    "ticker": "EUNL.DE",
+    "nombre": "EUNL.DE (iShares Core MSCI World EUR)",
+    "intervalo": "15 MIN",
+    "tipo": "VENTA",
+    "precio": 127.25,
+    "stop_loss": 127.89,
+    "soporte": 125.96,
+    "techo": 127.25,
+    "objetivo": 125.01,
+    "pct_sl": 0.5,
+    "pct_tp": -1.76,
+    "ratio": 2.2,
+    "motivo": "Sobrecompra Techo BB Sup (126.87 €) + RSI 74.6 + Vol +20%"
+  },
+  {
     "fecha": "17/12/2026 15:00",
     "hora_vela": "2026-12-17 15:30",
     "icono": "🇩🇪",
@@ -880,23 +898,5 @@
     "pct_tp": 1.76,
     "ratio": 2.2,
     "motivo": "Sobreventa BB Inf (590.92 €) + RSI 29.3 + EMA20 (595.45 €) + Vol +20%"
-  },
-  {
-    "fecha": "15/12/2026 15:30",
-    "hora_vela": "2026-12-15 15:45",
-    "icono": "🇩🇪",
-    "ticker": "EQQQ.DE",
-    "nombre": "EQQQ.DE (InvescoMI3 NASDAQ100 ETF      R - XETRA)",
-    "intervalo": "15 MIN",
-    "tipo": "COMPRA",
-    "precio": 591.7,
-    "stop_loss": 588.44,
-    "soporte": 591.4,
-    "techo": 598.2,
-    "objetivo": 602.11,
-    "pct_sl": -0.55,
-    "pct_tp": 1.76,
-    "ratio": 2.2,
-    "motivo": "Sobreventa BB Inf (591.93 €) + RSI 33.0 + EMA20 (596.03 €) + Vol +20%"
   }
 ]
