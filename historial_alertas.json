@@ -1,5 +1,23 @@
 [
   {
+    "fecha": "17/12/2026 15:00",
+    "hora_vela": "2026-12-17 15:30",
+    "icono": "🌍",
+    "ticker": "EUNL.DE",
+    "nombre": "EUNL.DE (iShares Core MSCI World EUR)",
+    "intervalo": "15 MIN",
+    "tipo": "VENTA",
+    "precio": 126.76,
+    "stop_loss": 127.44,
+    "soporte": 125.96,
+    "techo": 126.81,
+    "objetivo": 124.53,
+    "pct_sl": 0.54,
+    "pct_tp": -1.76,
+    "ratio": 2.2,
+    "motivo": "Sobrecompra Techo BB Sup (126.60 €) + RSI 68.4 + Vol +20%"
+  },
+  {
     "fecha": "17/12/2026 14:45",
     "hora_vela": "2026-12-17 15:15",
     "icono": "🍏",
@@ -880,23 +898,5 @@
     "pct_tp": 1.83,
     "ratio": 2.3,
     "motivo": "Sobreventa BB Inf (124.79 €) + RSI 34.5 + EMA20 (125.94 €) + Vol +20%"
-  },
-  {
-    "fecha": "15/12/2026 15:00",
-    "hora_vela": "2026-12-15 15:30",
-    "icono": "🇪🇸",
-    "ticker": "SAB.MC",
-    "nombre": "SAB.MC (BANCO DE SABADELL - Madrid Stock Exchange CATS)",
-    "intervalo": "15 MIN",
-    "tipo": "MOMENTUM",
-    "precio": 3.34,
-    "stop_loss": 3.27,
-    "soporte": 3.29,
-    "techo": 3.35,
-    "objetivo": 3.47,
-    "pct_sl": -1.87,
-    "pct_tp": 4.12,
-    "ratio": 2.2,
-    "motivo": "Ruptura RSI 50 (44.5→52.7) > SMA20 & EMA20 (3.32 €) + Vol"
   }
 ]
