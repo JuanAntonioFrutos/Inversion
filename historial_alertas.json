@@ -1,5 +1,23 @@
 [
   {
+    "fecha": "17/12/2026 15:30",
+    "hora_vela": "2026-12-17 16:00",
+    "icono": "🌍",
+    "ticker": "EUNL.DE",
+    "nombre": "EUNL.DE (iShares Core MSCI World EUR)",
+    "intervalo": "15 MIN",
+    "tipo": "VENTA",
+    "precio": 127.4,
+    "stop_loss": 128.1,
+    "soporte": 125.96,
+    "techo": 127.46,
+    "objetivo": 125.16,
+    "pct_sl": 0.55,
+    "pct_tp": -1.76,
+    "ratio": 2.2,
+    "motivo": "Sobrecompra Techo BB Sup (127.10 €) + RSI 76.1 + Vol +20%"
+  },
+  {
     "fecha": "17/12/2026 15:15",
     "hora_vela": "2026-12-17 15:00",
     "icono": "🇩🇪",
@@ -880,23 +898,5 @@
     "pct_tp": 2.39,
     "ratio": 3.0,
     "motivo": "Sobreventa BB Inf (2.91 €) + RSI 43.4 + EMA20 (2.94 €) + Vol +20%"
-  },
-  {
-    "fecha": "15/12/2026 18:30",
-    "hora_vela": "2026-12-15 18:00",
-    "icono": "₿",
-    "ticker": "BTC-EUR",
-    "nombre": "BTC-EUR (Bitcoin EUR)",
-    "intervalo": "15 MIN",
-    "tipo": "MOMENTUM",
-    "precio": 42270.37,
-    "stop_loss": 41297.47,
-    "soporte": 41505.0,
-    "techo": 42784.69,
-    "objetivo": 44410.74,
-    "pct_sl": -2.3,
-    "pct_tp": 5.06,
-    "ratio": 2.2,
-    "motivo": "Ruptura RSI 50 (43.3→59.2) > SMA20 & EMA20 (41933.06 €) + Vol"
   }
 ]
