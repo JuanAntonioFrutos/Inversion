@@ -1,5 +1,23 @@
 [
   {
+    "fecha": "17/12/2026 20:30",
+    "hora_vela": "2026-12-17 20:15",
+    "icono": "₿",
+    "ticker": "BTC-EUR",
+    "nombre": "BTC-EUR (Bitcoin EUR)",
+    "intervalo": "15 MIN",
+    "tipo": "MOMENTUM",
+    "precio": 42904.66,
+    "stop_loss": 41871.48,
+    "soporte": 42081.89,
+    "techo": 43369.99,
+    "objetivo": 45177.65,
+    "pct_sl": -2.41,
+    "pct_tp": 5.3,
+    "ratio": 2.2,
+    "motivo": "Ruptura RSI 50 (48.7→53.9) > SMA20 & EMA20 (42841.26 €) + Vol"
+  },
+  {
     "fecha": "17/12/2026 16:00",
     "hora_vela": "2026-12-17 00:00",
     "icono": "🇩🇪",
@@ -880,23 +898,5 @@
     "pct_tp": 4.72,
     "ratio": 2.2,
     "motivo": "Ruptura RSI 50 (48.5→52.1) > SMA20 & EMA20 (41558.70 €) + Vol"
-  },
-  {
-    "fecha": "16/12/2026 02:45",
-    "hora_vela": "2026-12-16 02:30",
-    "icono": "₿",
-    "ticker": "BTC-EUR",
-    "nombre": "BTC-EUR (Bitcoin EUR)",
-    "intervalo": "15 MIN",
-    "tipo": "MOMENTUM",
-    "precio": 41682.03,
-    "stop_loss": 40760.35,
-    "soporte": 40965.17,
-    "techo": 42112.73,
-    "objetivo": 43709.74,
-    "pct_sl": -2.21,
-    "pct_tp": 4.86,
-    "ratio": 2.2,
-    "motivo": "Ruptura RSI 50 (46.0→53.3) > SMA20 & EMA20 (41517.22 €) + Vol"
   }
 ]
