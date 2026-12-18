@@ -2,6 +2,24 @@
   {
     "fecha": "18/12/2026 15:30",
     "hora_vela": "2026-12-18 16:00",
+    "icono": "🍏",
+    "ticker": "APC.DE",
+    "nombre": "APC.DE (Apple Inc. - EUR)",
+    "intervalo": "15 MIN",
+    "tipo": "VENTA",
+    "precio": 310.35,
+    "stop_loss": 312.76,
+    "soporte": 305.65,
+    "techo": 311.2,
+    "objetivo": 304.89,
+    "pct_sl": 0.78,
+    "pct_tp": -1.76,
+    "ratio": 2.2,
+    "motivo": "Sobrecompra Techo BB Sup (310.26 €) + RSI 59.1 + Vol +20%"
+  },
+  {
+    "fecha": "18/12/2026 15:30",
+    "hora_vela": "2026-12-18 16:00",
     "icono": "🌍",
     "ticker": "EUNL.DE",
     "nombre": "EUNL.DE (iShares Core MSCI World EUR)",
@@ -880,23 +898,5 @@
     "pct_tp": 3.89,
     "ratio": 2.2,
     "motivo": "Ruptura RSI 50 (44.9→53.0) > SMA20 & EMA20 (594.61 €) + Vol"
-  },
-  {
-    "fecha": "16/12/2026 15:30",
-    "hora_vela": "2026-12-16 16:00",
-    "icono": "🇩🇪",
-    "ticker": "EQQQ.DE",
-    "nombre": "EQQQ.DE (InvescoMI3 NASDAQ100 ETF      R - XETRA)",
-    "intervalo": "15 MIN",
-    "tipo": "MOMENTUM",
-    "precio": 596.6,
-    "stop_loss": 588.84,
-    "soporte": 591.8,
-    "techo": 596.6,
-    "objetivo": 613.67,
-    "pct_sl": -1.3,
-    "pct_tp": 2.86,
-    "ratio": 2.2,
-    "motivo": "Ruptura RSI 50 (39.9→57.0) > SMA20 & EMA20 (594.66 €) + Vol"
   }
 ]
