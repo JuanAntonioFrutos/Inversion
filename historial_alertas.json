@@ -1,6 +1,24 @@
 [
   {
     "fecha": "18/12/2026 16:15",
+    "hora_vela": "2026-12-18 16:30",
+    "icono": "🍏",
+    "ticker": "APC.DE",
+    "nombre": "APC.DE (Apple Inc. - EUR)",
+    "intervalo": "15 MIN",
+    "tipo": "VENTA",
+    "precio": 313.95,
+    "stop_loss": 316.57,
+    "soporte": 305.65,
+    "techo": 315.0,
+    "objetivo": 305.65,
+    "pct_sl": 0.84,
+    "pct_tp": -2.64,
+    "ratio": 3.2,
+    "motivo": "Sobrecompra Techo BB Sup (312.65 €) + RSI 68.3 + Vol +20%"
+  },
+  {
+    "fecha": "18/12/2026 16:15",
     "hora_vela": "2026-12-18 16:45",
     "icono": "🌍",
     "ticker": "EUNL.DE",
@@ -880,23 +898,5 @@
     "pct_tp": 3.47,
     "ratio": 4.3,
     "motivo": "Sobreventa BB Inf (2.88 €) + RSI 40.1 + EMA20 (2.92 €) + Vol +20%"
-  },
-  {
-    "fecha": "16/12/2026 16:45",
-    "hora_vela": "2026-12-16 17:15",
-    "icono": "🇪🇸",
-    "ticker": "SAB.MC",
-    "nombre": "SAB.MC (BANCO DE SABADELL - Madrid Stock Exchange CATS)",
-    "intervalo": "15 MIN",
-    "tipo": "MOMENTUM",
-    "precio": 3.27,
-    "stop_loss": 3.22,
-    "soporte": 3.24,
-    "techo": 3.28,
-    "objetivo": 3.38,
-    "pct_sl": -1.5,
-    "pct_tp": 3.31,
-    "ratio": 2.2,
-    "motivo": "Ruptura RSI 50 (49.5→50.3) > SMA20 & EMA20 (3.27 €) + Vol"
   }
 ]
