@@ -37,6 +37,11 @@ PARAMS_DEFECTO = {
     "ratio_objetivo": 2.2,
     "exigir_ema50": True,
     "incluir_momentum": True,
+    "solo_primera_alerta": True,
+    "usar_sl_tp": True,
+    "capital_compra": 1000.0,
+    "stop_loss_pct": 2.5,
+    "take_profit_pct": 5.5,
 }
 
 TEMPORALIDADES = [
@@ -146,7 +151,7 @@ def enviar_telegram(mensaje: str) -> bool:
     return alguno_ok
 
 
-def calcular_niveles_operativos(df: pd.DataFrame, idx: int, tipo: str, precio: float, ratio_obj: float) -> dict:
+def calcular_niveles_operativos(df: pd.DataFrame, idx: int, tipo: str, precio: float, ratio_obj: float, params: dict = None) -> dict:
     inicio = max(0, idx + len(df) - 19) if idx < 0 else max(0, idx - 19)
     fin = (idx + len(df) + 1) if idx < 0 else (idx + 1)
     ventana = df.iloc[inicio:fin]
@@ -154,20 +159,24 @@ def calcular_niveles_operativos(df: pd.DataFrame, idx: int, tipo: str, precio: f
     soporte = float(ventana["Low"].min())
     techo = float(ventana["High"].max())
 
+    params = params or PARAMS_DEFECTO
+    sl_pct = float(params.get("stop_loss_pct", 2.5))
+    tp_pct = float(params.get("take_profit_pct", 5.5))
+
     if tipo in ("COMPRA", "MOMENTUM"):
-        stop_loss = soporte * 0.995
-        riesgo = max(precio - stop_loss, precio * 0.008)
-        objetivo = max(techo, precio + (riesgo * ratio_obj))
+        stop_loss = precio * (1.0 - sl_pct / 100.0)
+        objetivo = precio * (1.0 + tp_pct / 100.0)
+        riesgo = max(precio - stop_loss, precio * 0.001)
         beneficio = objetivo - precio
-        pct_sl = ((stop_loss - precio) / precio) * 100
-        pct_tp = ((objetivo - precio) / precio) * 100
+        pct_sl = -sl_pct
+        pct_tp = tp_pct
     else:
-        stop_loss = techo * 1.005
-        riesgo = max(stop_loss - precio, precio * 0.008)
-        objetivo = min(soporte, precio - (riesgo * ratio_obj))
+        stop_loss = precio * (1.0 + sl_pct / 100.0)
+        objetivo = precio * (1.0 - tp_pct / 100.0)
+        riesgo = max(stop_loss - precio, precio * 0.001)
         beneficio = precio - objetivo
-        pct_sl = ((stop_loss - precio) / precio) * 100
-        pct_tp = ((objetivo - precio) / precio) * 100
+        pct_sl = sl_pct
+        pct_tp = -tp_pct
 
     ratio = beneficio / riesgo if riesgo > 0 else 0.0
     return {
@@ -286,6 +295,7 @@ def analizar() -> int:
         datos = json.load(f)
 
     params = dict(PARAMS_DEFECTO)
+    niveles = calcular_niveles_operativos(df, offset, tipo, precio, float(params["ratio_objetivo"]), params)
     lista_cruda = []
     if isinstance(datos, dict):
         params.update(datos.get("parametros_estrategia", {}))
