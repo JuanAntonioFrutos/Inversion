@@ -1,6 +1,24 @@
 [
   {
     "fecha": "18/12/2026 09:45",
+    "hora_vela": "2026-12-17 00:00",
+    "icono": "🇩🇪",
+    "ticker": "ICGA.F",
+    "nombre": "ICGA.F (ISHARES MSCI CHINA USD ACC - EUR (GF))",
+    "intervalo": "1 DÍA",
+    "tipo": "MOMENTUM",
+    "precio": 4.52,
+    "stop_loss": 4.22,
+    "soporte": 4.24,
+    "techo": 4.54,
+    "objetivo": 5.18,
+    "pct_sl": -6.67,
+    "pct_tp": 14.68,
+    "ratio": 2.2,
+    "motivo": "Ruptura RSI 50 (47.5→52.8) > SMA20 & EMA20 (4.47 €) + Vol"
+  },
+  {
+    "fecha": "18/12/2026 09:45",
     "hora_vela": "2026-12-18 10:00",
     "icono": "🇩🇪",
     "ticker": "BY6.F",
@@ -880,23 +898,5 @@
     "pct_tp": 6.81,
     "ratio": 8.5,
     "motivo": "Sobreventa BB Inf (6.59 €) + RSI 33.3 + EMA20 (6.80 €) + Vol +20%"
-  },
-  {
-    "fecha": "16/12/2026 10:45",
-    "hora_vela": "2026-12-16 11:15",
-    "icono": "🇪🇸",
-    "ticker": "SAB.MC",
-    "nombre": "SAB.MC (BANCO DE SABADELL - Madrid Stock Exchange CATS)",
-    "intervalo": "15 MIN",
-    "tipo": "COMPRA",
-    "precio": 3.25,
-    "stop_loss": 3.23,
-    "soporte": 3.25,
-    "techo": 3.35,
-    "objetivo": 3.35,
-    "pct_sl": -0.5,
-    "pct_tp": 3.02,
-    "ratio": 3.8,
-    "motivo": "Sobreventa BB Inf (3.25 €) + RSI 22.9 + EMA20 (3.30 €) + Vol +20%"
   }
 ]
