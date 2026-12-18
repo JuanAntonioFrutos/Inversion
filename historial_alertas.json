@@ -1,5 +1,23 @@
 [
   {
+    "fecha": "18/12/2026 13:30",
+    "hora_vela": "2026-12-18 13:15",
+    "icono": "₿",
+    "ticker": "BTC-EUR",
+    "nombre": "BTC-EUR (Bitcoin EUR)",
+    "intervalo": "15 MIN",
+    "tipo": "COMPRA",
+    "precio": 41065.93,
+    "stop_loss": 40736.1,
+    "soporte": 40940.81,
+    "techo": 41754.62,
+    "objetivo": 41791.54,
+    "pct_sl": -0.8,
+    "pct_tp": 1.77,
+    "ratio": 2.2,
+    "motivo": "Sobreventa BB Inf (41130.72 €) + RSI 30.5 + EMA20 (41458.08 €) + Vol +20%"
+  },
+  {
     "fecha": "18/12/2026 10:30",
     "hora_vela": "2026-12-18 10:15",
     "icono": "₿",
@@ -880,23 +898,5 @@
     "pct_tp": 1.76,
     "ratio": 2.2,
     "motivo": "Sobreventa BB Inf (305.87 €) + RSI 31.9 + EMA20 (306.86 €) + Vol +20%"
-  },
-  {
-    "fecha": "16/12/2026 14:15",
-    "hora_vela": "2026-12-16 14:45",
-    "icono": "🇪🇸",
-    "ticker": "SAB.MC",
-    "nombre": "SAB.MC (BANCO DE SABADELL - Madrid Stock Exchange CATS)",
-    "intervalo": "15 MIN",
-    "tipo": "MOMENTUM",
-    "precio": 3.28,
-    "stop_loss": 3.22,
-    "soporte": 3.24,
-    "techo": 3.3,
-    "objetivo": 3.41,
-    "pct_sl": -1.8,
-    "pct_tp": 3.97,
-    "ratio": 2.2,
-    "motivo": "Ruptura RSI 50 (44.0→54.2) > SMA20 & EMA20 (3.27 €) + Vol"
   }
 ]
