@@ -227,10 +227,6 @@ def evaluar_vela(df: pd.DataFrame, idx: int, params: dict):
     if pd.isna(r) or pd.isna(inf) or pd.isna(vm) or pd.isna(et):
         return None
 
-    ver_compra = bool(params.get("incluir_compra", True))
-    if ver_compra and r <= rsi_c and c <= inf and volumen_fuerte and tendencia_alcista:
-
-    
     volumen_fuerte = v > (vm * mult_vol)
     tendencia_alcista = (c >= et * margen_ema) if exigir_ema else True
 
@@ -238,7 +234,8 @@ def evaluar_vela(df: pd.DataFrame, idx: int, params: dict):
     vela_verde = c >= o
     rsi_subiendo = r > r_prev
 
-    if r <= rsi_c and c <= inf and volumen_fuerte and tendencia_alcista and rsi_subiendo and vela_verde:
+    ver_compra = bool(params.get("incluir_compra", True))
+    if ver_compra and r <= rsi_c and c <= inf and volumen_fuerte and tendencia_alcista and rsi_subiendo and vela_verde:
         motivo = f"Sobreventa BB Inf ({inf:.2f} €) + RSI {r:.1f} + EMA{ema_per} ({et:.2f} €) + Vol {params['vol_extra_pct']:+d}%"
         return "COMPRA", c, r, hora, motivo
 
@@ -304,7 +301,7 @@ def analizar():
         datos = json.load(f)
 
     params = dict(PARAMS_DEFECTO)
-    niveles = calcular_niveles_operativos(df, offset, tipo, precio, float(params["ratio_objetivo"]), params)
+    
     lista_cruda = []
     if isinstance(datos, dict):
         params.update(datos.get("parametros_estrategia", {}))
