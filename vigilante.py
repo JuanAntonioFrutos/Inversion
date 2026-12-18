@@ -229,7 +229,11 @@ def evaluar_vela(df: pd.DataFrame, idx: int, params: dict):
     volumen_fuerte = v > (vm * mult_vol)
     tendencia_alcista = (c >= et * margen_ema) if exigir_ema else True
 
-    if r <= rsi_c and c <= inf and volumen_fuerte and tendencia_alcista:
+    o = float(df["Open"].iloc[idx])
+    vela_verde = c >= o
+    rsi_subiendo = r > r_prev
+
+    if r <= rsi_c and c <= inf and volumen_fuerte and tendencia_alcista and rsi_subiendo and vela_verde:
         motivo = f"Sobreventa BB Inf ({inf:.2f} €) + RSI {r:.1f} + EMA{ema_per} ({et:.2f} €) + Vol {params['vol_extra_pct']:+d}%"
         return "COMPRA", c, r, hora, motivo
 
