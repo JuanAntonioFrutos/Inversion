@@ -1,5 +1,23 @@
 [
   {
+    "fecha": "18/12/2026 16:30",
+    "hora_vela": "2026-12-18 17:00",
+    "icono": "🌍",
+    "ticker": "EUNL.DE",
+    "nombre": "EUNL.DE (iShares Core MSCI World EUR)",
+    "intervalo": "15 MIN",
+    "tipo": "VENTA",
+    "precio": 130.07,
+    "stop_loss": 130.72,
+    "soporte": 128.01,
+    "techo": 130.07,
+    "objetivo": 127.78,
+    "pct_sl": 0.5,
+    "pct_tp": -1.76,
+    "ratio": 2.2,
+    "motivo": "Sobrecompra Techo BB Sup (129.99 €) + RSI 90.1 + Vol +20%"
+  },
+  {
     "fecha": "18/12/2026 16:15",
     "hora_vela": "2026-12-18 16:30",
     "icono": "🍏",
@@ -880,23 +898,5 @@
     "pct_tp": 8.22,
     "ratio": 2.2,
     "motivo": "Ruptura RSI 50 (48.3→50.3) > SMA20 & EMA20 (40993.46 €) + Vol"
-  },
-  {
-    "fecha": "16/12/2026 21:45",
-    "hora_vela": "2026-12-16 21:00",
-    "icono": "🇩🇪",
-    "ticker": "3CP.F",
-    "nombre": "3CP.F (XIAOMI CORP-CLASS B - EUR (GF))",
-    "intervalo": "1 HORA",
-    "tipo": "COMPRA",
-    "precio": 2.88,
-    "stop_loss": 2.86,
-    "soporte": 2.87,
-    "techo": 2.98,
-    "objetivo": 2.98,
-    "pct_sl": -0.81,
-    "pct_tp": 3.47,
-    "ratio": 4.3,
-    "motivo": "Sobreventa BB Inf (2.88 €) + RSI 40.1 + EMA20 (2.92 €) + Vol +20%"
   }
 ]
