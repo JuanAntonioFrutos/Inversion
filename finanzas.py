@@ -134,6 +134,12 @@ PARAMS_ESTRATEGIA_DEFECTO = {
     "ratio_objetivo": 2.2,
     "exigir_ema50": True,
     "incluir_momentum": True,
+    # --- NUEVOS PARÁMETROS ---
+    "solo_primera_alerta": True,
+    "usar_sl_tp": True,
+    "capital_compra": 1000.0,
+    "stop_loss_pct": 2.5,
+    "take_profit_pct": 5.5,
 }
 
 # Catálogo base de activos populares en Trade Republic (EUR)
@@ -222,6 +228,11 @@ def obtener_parametros_actuales() -> dict:
         "ratio_objetivo": float(st.session_state.get("param_ratio_objetivo", PARAMS_ESTRATEGIA_DEFECTO["ratio_objetivo"])),
         "exigir_ema50": bool(st.session_state.get("param_exigir_ema50", PARAMS_ESTRATEGIA_DEFECTO["exigir_ema50"])),
         "incluir_momentum": bool(st.session_state.get("param_incluir_momentum", PARAMS_ESTRATEGIA_DEFECTO["incluir_momentum"])),
+        "solo_primera_alerta": bool(st.session_state.get("param_solo_primera", True)),
+        "usar_sl_tp": bool(st.session_state.get("param_usar_sl_tp", True)),
+        "capital_compra": float(st.session_state.get("param_capital_compra", 1000.0)),
+        "stop_loss_pct": float(st.session_state.get("param_sl_pct", 2.5)),
+        "take_profit_pct": float(st.session_state.get("param_tp_pct", 5.5)),
     }
 
 
@@ -321,9 +332,12 @@ def evaluar_perfil_parametros(params: dict) -> tuple[str, str, str]:
 
 
 def simular_backtest_estrategia(datos_dict: dict, params: dict, capital_op: float = 1000.0, comision_total: float = 2.0) -> dict:
-    """Simula el resultado económico de las señales detectadas en los datos descargados."""
+    """Simula el resultado económico respetando los botones de 1ª alerta y uso de SL/TP."""
     ops = []
-    ratio_obj = float(params["ratio_objetivo"])
+    solo_primera = bool(params.get("solo_primera_alerta", True))
+    usar_sl_tp = bool(params.get("usar_sl_tp", True))
+    sl_pct = float(params.get("stop_loss_pct", 2.5))
+    tp_pct = float(params.get("take_profit_pct", 5.5))
 
     for ticker, df in datos_dict.items():
         if len(df) < 30:
@@ -332,32 +346,39 @@ def simular_backtest_estrategia(datos_dict: dict, params: dict, capital_op: floa
         while i < len(df) - 1:
             alerta = evaluar_vela(ticker, df, i, params)
             if alerta and alerta["tipo"] in ("COMPRA", "MOMENTUM"):
-                niv = alerta["niveles"]
-                entrada = niv["precio"]
-                sl = niv["stop_loss"]
-                tp = niv["objetivo"]
+                entrada = float(alerta["niveles"]["precio"])
                 if entrada <= 0:
                     i += 1
                     continue
 
+                sl = entrada * (1.0 - sl_pct / 100.0)
+                tp = entrada * (1.0 + tp_pct / 100.0)
                 titulos = capital_op / entrada
                 salida = float(df["Close"].iloc[-1])
                 motivo_cierre = "Abierta (fin periodo)"
-                vela_salida = i
+                vela_salida = len(df) - 1
 
                 for j in range(i + 1, len(df)):
-                    low_j = float(df["Low"].iloc[j])
-                    high_j = float(df["High"].iloc[j])
-                    if low_j <= sl:
-                        salida = sl
-                        motivo_cierre = "Stop Loss 🛡️"
-                        vela_salida = j
-                        break
-                    if high_j >= tp:
-                        salida = tp
-                        motivo_cierre = "Objetivo TP 🎯"
-                        vela_salida = j
-                        break
+                    if usar_sl_tp:
+                        low_j = float(df["Low"].iloc[j])
+                        high_j = float(df["High"].iloc[j])
+                        if low_j <= sl:
+                            salida = sl
+                            motivo_cierre = f"Stop Loss (-{sl_pct:.1f}%) 🛡️"
+                            vela_salida = j
+                            break
+                        if high_j >= tp:
+                            salida = tp
+                            motivo_cierre = f"Objetivo TP (+{tp_pct:.1f}%) 🎯"
+                            vela_salida = j
+                            break
+                    else:
+                        alerta_salida = evaluar_vela(ticker, df, j, params)
+                        if alerta_salida and alerta_salida["tipo"] == "VENTA":
+                            salida = float(alerta_salida["niveles"]["precio"])
+                            motivo_cierre = "Alerta VENTA 🔴"
+                            vela_salida = j
+                            break
 
                 pnl_neto = ((salida - entrada) * titulos) - comision_total
                 ops.append({
@@ -370,7 +391,8 @@ def simular_backtest_estrategia(datos_dict: dict, params: dict, capital_op: floa
                     "P&L Neto (€)": round(pnl_neto, 2),
                     "Rentab. (%)": round((pnl_neto / capital_op) * 100, 2)
                 })
-                i = vela_salida + 1
+                # Si "solo_primera" está activo, salta hasta después de cerrar esa operación
+                i = (vela_salida + 1) if solo_primera else (i + 1)
             else:
                 i += 1
 
@@ -660,6 +682,56 @@ with st.sidebar:
         help="Permite señal de compra si el precio toca la EMA hasta un 0.5% por debajo."
     )
 
+st.divider()
+    st.subheader("🛡️ Gestión de Riesgo (Web y Telegram)")
+    solo_primera_val = st.checkbox(
+        "Entrar solo en la 1ª alerta del mismo activo",
+        key="param_solo_primera",
+        help="Evita abrir varias compras seguidas en el mismo activo mientras ya hay una operación abierta."
+    )
+    usar_sl_tp_val = st.checkbox(
+        "Respetar Stop Loss y Take Profit",
+        key="param_usar_sl_tp",
+        help="Si lo desmarcas, el backtest ignora el SL/TP y cierra solo con alerta de VENTA."
+    )
+    capital_compra_val = st.number_input(
+        "Cantidad a invertir por compra (€)",
+        min_value=50.0,
+        max_value=50000.0,
+        step=100.0,
+        key="param_capital_compra"
+    )
+    sl_pct_val = st.slider(
+        "Stop Loss (%)",
+        min_value=0.5,
+        max_value=10.0,
+        step=0.1,
+        format="-%.1f%%",
+        key="param_sl_pct"
+    )
+    tp_pct_val = st.slider(
+        "Take Profit / Objetivo (%)",
+        min_value=1.0,
+        max_value=20.0,
+        step=0.5,
+        format="+%.1f%%",
+        key="param_tp_pct"
+    )
+
+    comision_pct = (2.0 / capital_compra_val) * 100
+    ratio_actual = tp_pct_val / sl_pct_val if sl_pct_val > 0 else 0
+    with st.expander("ℹ️ Guía rápida SL / TP y consecuencias"):
+        st.markdown(f"""
+        * **Stop Loss actual: `-{sl_pct_val:.1f}%`** *(Recomendado: **1.5%–3.5%** acciones/ETFs, **3.0%–6.0%** BTC-EUR)*
+          * Muy bajo (`<1%`): te saca por ruido de 15 min (~8/10 fallos).
+          * Muy alto (`>6%`): pérdidas más grandes por fallo.
+        * **Take Profit actual: `+{tp_pct_val:.1f}%`** *(Ratio `1 : {ratio_actual:.2f}`)*
+          * Muy bajo (`<2%`): las comisiones se comen el beneficio.
+          * Muy alto (`>10%`): cuesta más llegar antes de que se gire.
+        * **Comisión Trade Republic (2 € ida y vuelta):** con `{capital_compra_val:.0f} €`, equivale a **`-{comision_pct:.2f}%`** fijo por operación.
+        """)
+
+
     params_preview = obtener_parametros_actuales()
     etiqueta_perfil, desc_perfil, color_perfil = evaluar_perfil_parametros(params_preview)
     st.markdown(
@@ -937,7 +1009,7 @@ def calcular_indicadores(df: pd.DataFrame, params: dict) -> pd.DataFrame:
     return df
 
 
-def calcular_niveles_operativos(df: pd.DataFrame, idx: int = -1, tipo: str = "COMPRA", ratio_obj: float = 2.2) -> dict:
+def calcular_niveles_operativos(df: pd.DataFrame, idx: int = -1, tipo: str = "COMPRA", ratio_obj: float = 2.2, params: dict = None) -> dict:
     pos = idx if idx >= 0 else len(df) + idx
     inicio = max(0, pos - 19)
     ventana = df.iloc[inicio:pos + 1]
@@ -946,20 +1018,24 @@ def calcular_niveles_operativos(df: pd.DataFrame, idx: int = -1, tipo: str = "CO
     soporte = float(ventana["Low"].min())
     techo = float(ventana["High"].max())
 
+    params = params or PARAMS_ACTIVOS
+    sl_pct = float(params.get("stop_loss_pct", 2.5))
+    tp_pct = float(params.get("take_profit_pct", 5.5))
+
     if tipo in ("COMPRA", "MOMENTUM"):
-        stop_loss = soporte * 0.995
-        riesgo = max(precio - stop_loss, precio * 0.008)
-        objetivo = max(techo, precio + (riesgo * ratio_obj))
+        stop_loss = precio * (1.0 - sl_pct / 100.0)
+        objetivo = precio * (1.0 + tp_pct / 100.0)
+        riesgo = max(precio - stop_loss, precio * 0.001)
         beneficio = objetivo - precio
-        pct_sl = ((stop_loss - precio) / precio) * 100
-        pct_tp = ((objetivo - precio) / precio) * 100
+        pct_sl = -sl_pct
+        pct_tp = tp_pct
     else:
-        stop_loss = techo * 1.005
-        riesgo = max(stop_loss - precio, precio * 0.008)
-        objetivo = min(soporte, precio - (riesgo * ratio_obj))
+        stop_loss = precio * (1.0 + sl_pct / 100.0)
+        objetivo = precio * (1.0 - tp_pct / 100.0)
+        riesgo = max(stop_loss - precio, precio * 0.001)
         beneficio = precio - objetivo
-        pct_sl = ((stop_loss - precio) / precio) * 100
-        pct_tp = ((objetivo - precio) / precio) * 100
+        pct_sl = sl_pct
+        pct_tp = -tp_pct
 
     ratio = beneficio / riesgo if riesgo > 0 else 0.0
 
