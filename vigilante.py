@@ -37,6 +37,7 @@ PARAMS_DEFECTO = {
     "ratio_objetivo": 2.2,
     "exigir_ema50": True,
     "incluir_momentum": True,
+    "incluir_compra": True,
     "solo_primera_alerta": True,
     "usar_sl_tp": True,
     "capital_compra": 1000.0,
@@ -226,6 +227,10 @@ def evaluar_vela(df: pd.DataFrame, idx: int, params: dict):
     if pd.isna(r) or pd.isna(inf) or pd.isna(vm) or pd.isna(et):
         return None
 
+    ver_compra = bool(params.get("incluir_compra", True))
+    if ver_compra and r <= rsi_c and c <= inf and volumen_fuerte and tendencia_alcista:
+
+    
     volumen_fuerte = v > (vm * mult_vol)
     tendencia_alcista = (c >= et * margen_ema) if exigir_ema else True
 
