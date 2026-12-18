@@ -1001,11 +1001,14 @@ def calcular_indicadores(df: pd.DataFrame, params: dict) -> pd.DataFrame:
     df["Vol_Media_20"] = df["Volume"].rolling(window=20).mean()
 
     volumen_valido = df["Volume"] > (df["Vol_Media_20"] * mult_vol)
+    vela_verde = df["Close"] >= df["Open"]
+    rsi_subiendo = df["RSI"] > df["RSI"].shift(1)
+
     if exigir_ema:
         tendencia_alcista = df["Close"] >= (df["EMA_Tendencia"] * margen_ema)
-        df["Senal_Compra"] = (df["RSI"] <= rsi_c) & (df["Close"] <= df["BB_Inferior"]) & volumen_valido & tendencia_alcista
+        df["Senal_Compra"] = (df["RSI"] <= rsi_c) & (df["Close"] <= df["BB_Inferior"]) & volumen_valido & tendencia_alcista & rsi_subiendo & vela_verde
     else:
-        df["Senal_Compra"] = (df["RSI"] <= rsi_c) & (df["Close"] <= df["BB_Inferior"]) & volumen_valido
+        df["Senal_Compra"] = (df["RSI"] <= rsi_c) & (df["Close"] <= df["BB_Inferior"]) & volumen_valido & rsi_subiendo & vela_verde
 
     df["Senal_Venta"] = (df["Close"] >= df["BB_Superior"]) & (df["RSI"] >= rsi_v) & volumen_valido
 
@@ -1094,7 +1097,11 @@ def evaluar_vela(ticker: str, df: pd.DataFrame, pos: int, params: dict) -> dict 
     tendencia_alcista = (precio >= ema_t * margen_ema) if exigir_ema else True
     icono = obtener_icono_activo(ticker)
 
-    if rsi_actual <= rsi_c and precio <= bb_inf and volumen_fuerte and tendencia_alcista:
+    apertura = float(fila_actual["Open"])
+    vela_verde = precio >= apertura
+    rsi_subiendo = rsi_actual > rsi_anterior
+
+    if rsi_actual <= rsi_c and precio <= bb_inf and volumen_fuerte and tendencia_alcista and rsi_subiendo and vela_verde:
         niv = calcular_niveles_operativos(df, pos, "COMPRA", ratio_obj)
         motivo = f"Sobreventa BB Inf ({bb_inf:.2f} €) + RSI {rsi_actual:.1f} + EMA{ema_per} ({ema_t:.2f} €) + Vol {params['vol_extra_pct']:+d}%"
         return {
