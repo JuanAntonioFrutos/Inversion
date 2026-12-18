@@ -1,5 +1,23 @@
 [
   {
+    "fecha": "18/12/2026 16:45",
+    "hora_vela": "2026-12-18 17:15",
+    "icono": "🍏",
+    "ticker": "APC.DE",
+    "nombre": "APC.DE (Apple Inc. - EUR)",
+    "intervalo": "15 MIN",
+    "tipo": "VENTA",
+    "precio": 316.1,
+    "stop_loss": 317.68,
+    "soporte": 305.65,
+    "techo": 316.1,
+    "objetivo": 305.65,
+    "pct_sl": 0.5,
+    "pct_tp": -3.31,
+    "ratio": 4.1,
+    "motivo": "Sobrecompra Techo BB Sup (315.87 €) + RSI 72.9 + Vol +20%"
+  },
+  {
     "fecha": "18/12/2026 16:30",
     "hora_vela": "2026-12-18 17:00",
     "icono": "🌍",
@@ -880,23 +898,5 @@
     "pct_tp": -5.62,
     "ratio": 7.0,
     "motivo": "Sobrecompra Techo BB Sup (42089.78 €) + RSI 82.7 + Vol +20%"
-  },
-  {
-    "fecha": "16/12/2026 22:00",
-    "hora_vela": "2026-12-16 21:00",
-    "icono": "₿",
-    "ticker": "BTC-EUR",
-    "nombre": "BTC-EUR (Bitcoin EUR)",
-    "intervalo": "1 HORA",
-    "tipo": "MOMENTUM",
-    "precio": 41167.75,
-    "stop_loss": 39629.82,
-    "soporte": 39828.96,
-    "techo": 42059.2,
-    "objetivo": 44551.2,
-    "pct_sl": -3.74,
-    "pct_tp": 8.22,
-    "ratio": 2.2,
-    "motivo": "Ruptura RSI 50 (48.3→50.3) > SMA20 & EMA20 (40993.46 €) + Vol"
   }
 ]
