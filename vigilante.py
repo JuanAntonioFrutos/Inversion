@@ -286,7 +286,7 @@ def formatear_mensaje_telegram(nombre: str, ticker: str, etiqueta: str, tipo: st
     )
 
 
-def analizar() -> int:
+def analizar():
     if not os.path.exists(ARCHIVO_CARTERA):
         print("ERROR: No existe cartera_guardada.json")
         return 0
@@ -338,7 +338,7 @@ def analizar() -> int:
                         tipo, precio, rsi_val, hora_vela, motivo = senal
                         clave_unica = f"{ticker}|{intervalo}|{tipo}|{hora_vela}"
                         if clave_unica not in set_memoria:
-                            niveles = calcular_niveles_operativos(df, offset, tipo, precio, float(params["ratio_objetivo"]))
+                            niveles = calcular_niveles_operativos(df, offset, tipo, precio, float(params["ratio_objetivo"]), params)
                             mensaje = formatear_mensaje_telegram(
                                 nombre, ticker, etiqueta, tipo, precio, hora_vela, motivo, niveles
                             )
