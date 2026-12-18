@@ -694,7 +694,7 @@ with st.sidebar:
         help="Permite señal de compra si el precio toca la EMA hasta un 0.5% por debajo."
     )
 
-st.divider()
+    st.divider()
     st.subheader("🛡️ Gestión de Riesgo (Web y Telegram)")
     solo_primera_val = st.checkbox(
         "Entrar solo en la 1ª alerta del mismo activo",
