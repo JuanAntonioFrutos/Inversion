@@ -1,5 +1,23 @@
 [
   {
+    "fecha": "18/12/2026 02:30",
+    "hora_vela": "2026-12-18 02:00",
+    "icono": "₿",
+    "ticker": "BTC-EUR",
+    "nombre": "BTC-EUR (Bitcoin EUR)",
+    "intervalo": "1 HORA",
+    "tipo": "COMPRA",
+    "precio": 41607.31,
+    "stop_loss": 41170.27,
+    "soporte": 41377.16,
+    "techo": 43369.99,
+    "objetivo": 43369.99,
+    "pct_sl": -1.05,
+    "pct_tp": 4.24,
+    "ratio": 4.0,
+    "motivo": "Sobreventa BB Inf (41631.87 €) + RSI 40.4 + EMA20 (42296.24 €) + Vol +20%"
+  },
+  {
     "fecha": "17/12/2026 23:45",
     "hora_vela": "2026-12-17 23:00",
     "icono": "₿",
@@ -880,23 +898,5 @@
     "pct_tp": 1.83,
     "ratio": 2.2,
     "motivo": "Sobreventa BB Inf (3.29 €) + RSI 32.2 + EMA20 (3.32 €) + Vol +20%"
-  },
-  {
-    "fecha": "16/12/2026 09:15",
-    "hora_vela": "2026-12-16 09:00",
-    "icono": "🇩🇪",
-    "ticker": "BY6.F",
-    "nombre": "BY6.F (BYD CO LTD-H - EUR (GF))",
-    "intervalo": "1 HORA",
-    "tipo": "COMPRA",
-    "precio": 6.66,
-    "stop_loss": 6.56,
-    "soporte": 6.59,
-    "techo": 7.04,
-    "objetivo": 7.04,
-    "pct_sl": -1.58,
-    "pct_tp": 5.7,
-    "ratio": 3.6,
-    "motivo": "Sobreventa BB Inf (6.68 €) + RSI 37.0 + EMA20 (6.84 €) + Vol +20%"
   }
 ]
