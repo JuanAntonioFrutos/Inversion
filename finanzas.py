@@ -133,6 +133,7 @@ PARAMS_ESTRATEGIA_DEFECTO = {
     "margen_ema_pct": 0.5,
     "ratio_objetivo": 2.2,
     "exigir_ema50": True,
+    "incluir_compra": True,
     "incluir_momentum": True,
     # --- NUEVOS PARÁMETROS ---
     "solo_primera_alerta": True,
@@ -228,6 +229,7 @@ def obtener_parametros_actuales() -> dict:
         "ratio_objetivo": float(st.session_state.get("param_ratio_objetivo", PARAMS_ESTRATEGIA_DEFECTO["ratio_objetivo"])),
         "exigir_ema50": bool(st.session_state.get("param_exigir_ema50", PARAMS_ESTRATEGIA_DEFECTO["exigir_ema50"])),
         "incluir_momentum": bool(st.session_state.get("param_incluir_momentum", PARAMS_ESTRATEGIA_DEFECTO["incluir_momentum"])),
+        "incluir_compra": bool(st.session_state.get("param_incluir_compra", PARAMS_ESTRATEGIA_DEFECTO["incluir_compra"])),
         "solo_primera_alerta": bool(st.session_state.get("param_solo_primera", True)),
         "usar_sl_tp": bool(st.session_state.get("param_usar_sl_tp", True)),
         "capital_compra": float(st.session_state.get("param_capital_compra", 1000.0)),
@@ -281,6 +283,7 @@ def restablecer_parametros_defecto():
     st.session_state.param_exigir_ema50 = PARAMS_ESTRATEGIA_DEFECTO["exigir_ema50"]
     st.session_state.param_incluir_momentum = PARAMS_ESTRATEGIA_DEFECTO["incluir_momentum"]
     # --- NUEVAS 5 LÍNEAS ---
+    st.session_state.param_incluir_compra = PARAMS_ESTRATEGIA_DEFECTO["incluir_compra"]
     st.session_state.param_solo_primera = PARAMS_ESTRATEGIA_DEFECTO["solo_primera_alerta"]
     st.session_state.param_usar_sl_tp = PARAMS_ESTRATEGIA_DEFECTO["usar_sl_tp"]
     st.session_state.param_capital_compra = PARAMS_ESTRATEGIA_DEFECTO["capital_compra"]
@@ -306,6 +309,7 @@ if "cartera_cargada" not in st.session_state:
     st.session_state.param_exigir_ema50 = bool(params_init["exigir_ema50"])
     st.session_state.param_incluir_momentum = bool(params_init["incluir_momentum"])
     # --- NUEVAS 5 LÍNEAS ---
+    st.session_state.param_incluir_compra = bool(params_init["incluir_compra"])
     st.session_state.param_solo_primera = bool(params_init["solo_primera_alerta"])
     st.session_state.param_usar_sl_tp = bool(params_init["usar_sl_tp"])
     st.session_state.param_capital_compra = float(params_init["capital_compra"])
@@ -625,6 +629,10 @@ with st.sidebar:
         "Exigir Tendencia Alcista (Precio ≥ EMA)",
         key="param_exigir_ema50",
         help="Filtra entradas en contra de tendencia."
+    )
+    incluir_compra_en_lista = st.checkbox(
+        "Incluir alertas Compra (Sobreventa BB + RSI)",
+        key="param_incluir_compra"
     )
     incluir_momentum_en_lista = st.checkbox(
         "Incluir alertas Momentum (Cruce RSI)",
@@ -1012,6 +1020,18 @@ def calcular_indicadores(df: pd.DataFrame, params: dict) -> pd.DataFrame:
 
     df["Senal_Venta"] = (df["Close"] >= df["BB_Superior"]) & (df["RSI"] >= rsi_v) & volumen_valido
 
+
+    ver_compra = bool(params.get("incluir_compra", True))
+    if not ver_compra:
+        df["Senal_Compra"] = False
+    elif exigir_ema:
+        tendencia_alcista = df["Close"] >= (df["EMA_Tendencia"] * margen_ema)
+        df["Senal_Compra"] = (df["RSI"] <= rsi_c) & (df["Close"] <= df["BB_Inferior"]) & volumen_valido & tendencia_alcista
+    else:
+        df["Senal_Compra"] = (df["RSI"] <= rsi_c) & (df["Close"] <= df["BB_Inferior"]) & volumen_valido
+
+
+
     if ver_mom:
         cruce_rsi = (df["RSI"].shift(1) < rsi_m) & (df["RSI"] >= rsi_m)
         if exigir_ema:
@@ -1101,7 +1121,8 @@ def evaluar_vela(ticker: str, df: pd.DataFrame, pos: int, params: dict) -> dict 
     vela_verde = precio >= apertura
     rsi_subiendo = rsi_actual > rsi_anterior
 
-    if rsi_actual <= rsi_c and precio <= bb_inf and volumen_fuerte and tendencia_alcista and rsi_subiendo and vela_verde:
+    ver_compra = bool(params.get("incluir_compra", True))
+    if ver_compra and rsi_actual <= rsi_c and precio <= bb_inf and volumen_fuerte and tendencia_alcista:
         niv = calcular_niveles_operativos(df, pos, "COMPRA", ratio_obj)
         motivo = f"Sobreventa BB Inf ({bb_inf:.2f} €) + RSI {rsi_actual:.1f} + EMA{ema_per} ({ema_t:.2f} €) + Vol {params['vol_extra_pct']:+d}%"
         return {
