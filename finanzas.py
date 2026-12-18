@@ -1859,7 +1859,8 @@ def procesar_y_actualizar(enviar_notificaciones_externas: bool):
     with placeholders["🔔 Alertas Detectadas"]:
         with st.expander("📈 Simular Rentabilidad de los Parámetros Actuales (Backtest con Comisiones)", expanded=False):
             c_bt1, c_bt2 = st.columns(2)
-            cap_bt = c_bt1.number_input("Capital por operación (€)", min_value=50.0, value=float(PARAMS_ACTIVOS["capital_compra"]), step=100.0, key="bt_capital")
+            cap_bt = float(PARAMS_ACTIVOS["capital_compra"])
+            c_bt1.metric("Capital por operación (€)", f"{cap_bt:,.2f} €")
             com_bt = c_bt2.number_input("Comisión ida y vuelta (€)", min_value=0.0, value=2.0, step=0.5, key="bt_comision")
 
             res_actual = simular_backtest_estrategia(datos_por_ticker, PARAMS_ACTIVOS, cap_bt, com_bt)
