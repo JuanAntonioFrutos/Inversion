@@ -280,6 +280,12 @@ def restablecer_parametros_defecto():
     st.session_state.param_ratio_objetivo = PARAMS_ESTRATEGIA_DEFECTO["ratio_objetivo"]
     st.session_state.param_exigir_ema50 = PARAMS_ESTRATEGIA_DEFECTO["exigir_ema50"]
     st.session_state.param_incluir_momentum = PARAMS_ESTRATEGIA_DEFECTO["incluir_momentum"]
+    # --- NUEVAS 5 LÍNEAS ---
+    st.session_state.param_solo_primera = PARAMS_ESTRATEGIA_DEFECTO["solo_primera_alerta"]
+    st.session_state.param_usar_sl_tp = PARAMS_ESTRATEGIA_DEFECTO["usar_sl_tp"]
+    st.session_state.param_capital_compra = PARAMS_ESTRATEGIA_DEFECTO["capital_compra"]
+    st.session_state.param_sl_pct = PARAMS_ESTRATEGIA_DEFECTO["stop_loss_pct"]
+    st.session_state.param_tp_pct = PARAMS_ESTRATEGIA_DEFECTO["take_profit_pct"]
 
 
 # ==========================================
@@ -299,6 +305,12 @@ if "cartera_cargada" not in st.session_state:
     st.session_state.param_ratio_objetivo = float(params_init["ratio_objetivo"])
     st.session_state.param_exigir_ema50 = bool(params_init["exigir_ema50"])
     st.session_state.param_incluir_momentum = bool(params_init["incluir_momentum"])
+    # --- NUEVAS 5 LÍNEAS ---
+    st.session_state.param_solo_primera = bool(params_init["solo_primera_alerta"])
+    st.session_state.param_usar_sl_tp = bool(params_init["usar_sl_tp"])
+    st.session_state.param_capital_compra = float(params_init["capital_compra"])
+    st.session_state.param_sl_pct = float(params_init["stop_loss_pct"])
+    st.session_state.param_tp_pct = float(params_init["take_profit_pct"])
     st.session_state.cartera_cargada = True
 
 if "telegram_enviados_ids" not in st.session_state:
