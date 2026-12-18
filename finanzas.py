@@ -1011,24 +1011,17 @@ def calcular_indicadores(df: pd.DataFrame, params: dict) -> pd.DataFrame:
     volumen_valido = df["Volume"] > (df["Vol_Media_20"] * mult_vol)
     vela_verde = df["Close"] >= df["Open"]
     rsi_subiendo = df["RSI"] > df["RSI"].shift(1)
+    ver_compra = bool(params.get("incluir_compra", True))
 
-    if exigir_ema:
+    if not ver_compra:
+        df["Senal_Compra"] = False
+    elif exigir_ema:
         tendencia_alcista = df["Close"] >= (df["EMA_Tendencia"] * margen_ema)
         df["Senal_Compra"] = (df["RSI"] <= rsi_c) & (df["Close"] <= df["BB_Inferior"]) & volumen_valido & tendencia_alcista & rsi_subiendo & vela_verde
     else:
         df["Senal_Compra"] = (df["RSI"] <= rsi_c) & (df["Close"] <= df["BB_Inferior"]) & volumen_valido & rsi_subiendo & vela_verde
 
     df["Senal_Venta"] = (df["Close"] >= df["BB_Superior"]) & (df["RSI"] >= rsi_v) & volumen_valido
-
-
-    ver_compra = bool(params.get("incluir_compra", True))
-    if not ver_compra:
-        df["Senal_Compra"] = False
-    elif exigir_ema:
-        tendencia_alcista = df["Close"] >= (df["EMA_Tendencia"] * margen_ema)
-        df["Senal_Compra"] = (df["RSI"] <= rsi_c) & (df["Close"] <= df["BB_Inferior"]) & volumen_valido & tendencia_alcista
-    else:
-        df["Senal_Compra"] = (df["RSI"] <= rsi_c) & (df["Close"] <= df["BB_Inferior"]) & volumen_valido
 
 
 
@@ -1122,7 +1115,7 @@ def evaluar_vela(ticker: str, df: pd.DataFrame, pos: int, params: dict) -> dict 
     rsi_subiendo = rsi_actual > rsi_anterior
 
     ver_compra = bool(params.get("incluir_compra", True))
-    if ver_compra and rsi_actual <= rsi_c and precio <= bb_inf and volumen_fuerte and tendencia_alcista:
+    if ver_compra and rsi_actual <= rsi_c and precio <= bb_inf and volumen_fuerte and tendencia_alcista and rsi_subiendo and vela_verde:
         niv = calcular_niveles_operativos(df, pos, "COMPRA", ratio_obj)
         motivo = f"Sobreventa BB Inf ({bb_inf:.2f} €) + RSI {rsi_actual:.1f} + EMA{ema_per} ({ema_t:.2f} €) + Vol {params['vol_extra_pct']:+d}%"
         return {
