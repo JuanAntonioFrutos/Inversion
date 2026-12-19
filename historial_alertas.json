@@ -1,5 +1,23 @@
 [
   {
+    "fecha": "19/12/2026 01:00",
+    "hora_vela": "2026-12-19 00:45",
+    "icono": "₿",
+    "ticker": "BTC-EUR",
+    "nombre": "BTC-EUR (Bitcoin EUR)",
+    "intervalo": "15 MIN",
+    "tipo": "VENTA",
+    "precio": 43321.81,
+    "stop_loss": 44404.85,
+    "soporte": 42550.0,
+    "techo": 43405.45,
+    "objetivo": 40939.11,
+    "pct_sl": 2.5,
+    "pct_tp": -5.5,
+    "ratio": 2.2,
+    "motivo": "Sobrecompra Techo BB Sup (43274.41 €) + RSI 66.3 + Vol +20%"
+  },
+  {
     "fecha": "19/12/2026 00:45",
     "hora_vela": "2026-12-19 00:00",
     "icono": "₿",
@@ -880,23 +898,5 @@
     "pct_tp": -3.6,
     "ratio": 4.5,
     "motivo": "Sobrecompra Techo BB Sup (610.92 €) + RSI 68.1 + Vol +20%"
-  },
-  {
-    "fecha": "17/12/2026 11:30",
-    "hora_vela": "2026-12-17 11:00",
-    "icono": "₿",
-    "ticker": "BTC-EUR",
-    "nombre": "BTC-EUR (Bitcoin EUR)",
-    "intervalo": "15 MIN",
-    "tipo": "VENTA",
-    "precio": 42682.06,
-    "stop_loss": 43010.08,
-    "soporte": 41835.28,
-    "techo": 42796.1,
-    "objetivo": 41835.28,
-    "pct_sl": 0.77,
-    "pct_tp": -1.98,
-    "ratio": 2.5,
-    "motivo": "Sobrecompra Techo BB Sup (42590.09 €) + RSI 70.7 + Vol +20%"
   }
 ]
