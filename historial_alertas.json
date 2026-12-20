@@ -1,5 +1,23 @@
 [
   {
+    "fecha": "20/12/2026 13:30",
+    "hora_vela": "2026-12-20 13:15",
+    "icono": "₿",
+    "ticker": "BTC-EUR",
+    "nombre": "BTC-EUR (Bitcoin EUR)",
+    "intervalo": "15 MIN",
+    "tipo": "VENTA",
+    "precio": 44309.0,
+    "stop_loss": 45416.72,
+    "soporte": 43369.79,
+    "techo": 44380.77,
+    "objetivo": 41872.0,
+    "pct_sl": 2.5,
+    "pct_tp": -5.5,
+    "ratio": 2.2,
+    "motivo": "Sobrecompra Techo BB Sup (44056.61 €) + RSI 76.6 + Vol +20%"
+  },
+  {
     "fecha": "20/12/2026 13:15",
     "hora_vela": "2026-12-20 13:00",
     "icono": "₿",
@@ -880,23 +898,5 @@
     "pct_tp": -4.6,
     "ratio": 5.7,
     "motivo": "Sobrecompra Techo BB Sup (617.28 €) + RSI 71.4 + Vol +20%"
-  },
-  {
-    "fecha": "17/12/2026 15:15",
-    "hora_vela": "2026-12-17 15:30",
-    "icono": "🇩🇪",
-    "ticker": "BY6.F",
-    "nombre": "BY6.F (BYD CO LTD-H - EUR (GF))",
-    "intervalo": "15 MIN",
-    "tipo": "MOMENTUM",
-    "precio": 6.6,
-    "stop_loss": 6.5,
-    "soporte": 6.54,
-    "techo": 6.65,
-    "objetivo": 6.8,
-    "pct_sl": -1.42,
-    "pct_tp": 3.12,
-    "ratio": 2.2,
-    "motivo": "Ruptura RSI 50 (46.1→51.4) > SMA20 & EMA20 (6.59 €) + Vol"
   }
 ]
