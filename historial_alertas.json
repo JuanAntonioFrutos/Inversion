@@ -1,5 +1,23 @@
 [
   {
+    "fecha": "20/12/2026 05:15",
+    "hora_vela": "2026-12-20 05:00",
+    "icono": "₿",
+    "ticker": "BTC-EUR",
+    "nombre": "BTC-EUR (Bitcoin EUR)",
+    "intervalo": "1 HORA",
+    "tipo": "COMPRA",
+    "precio": 43503.48,
+    "stop_loss": 42415.89,
+    "soporte": 43286.85,
+    "techo": 44469.66,
+    "objetivo": 45896.17,
+    "pct_sl": -2.5,
+    "pct_tp": 5.5,
+    "ratio": 2.2,
+    "motivo": "Sobreventa BB Inf (43505.41 €) + RSI 41.7 + EMA20 (43847.88 €) + Vol +20%"
+  },
+  {
     "fecha": "20/12/2026 03:30",
     "hora_vela": "2026-12-20 03:15",
     "icono": "₿",
@@ -880,23 +898,5 @@
     "pct_tp": -1.76,
     "ratio": 2.2,
     "motivo": "Sobrecompra Techo BB Sup (126.87 €) + RSI 74.6 + Vol +20%"
-  },
-  {
-    "fecha": "17/12/2026 15:00",
-    "hora_vela": "2026-12-17 15:30",
-    "icono": "🇩🇪",
-    "ticker": "EQQQ.DE",
-    "nombre": "EQQQ.DE (InvescoMI3 NASDAQ100 ETF      R - XETRA)",
-    "intervalo": "15 MIN",
-    "tipo": "VENTA",
-    "precio": 614.4,
-    "stop_loss": 617.47,
-    "soporte": 607.8,
-    "techo": 614.4,
-    "objetivo": 603.59,
-    "pct_sl": 0.5,
-    "pct_tp": -1.76,
-    "ratio": 2.2,
-    "motivo": "Sobrecompra Techo BB Sup (612.82 €) + RSI 71.8 + Vol +20%"
   }
 ]
