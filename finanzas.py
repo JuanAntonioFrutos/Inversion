@@ -1900,6 +1900,12 @@ def procesar_y_actualizar(enviar_notificaciones_externas: bool):
                 key="bt_plazo_min_dias",
                 help="Ignora las señales de VENTA que lleguen antes de que pasen estos días desde la entrada."
             )
+            if PARAMS_ACTIVOS.get("usar_sl_tp", True) and plazo_min_dias > 0:
+                st.warning(
+                    "⚠️ **Stop Loss / Take Profit están activos:** el SL/TP sigue cerrando operaciones antes "
+                    f"de los {plazo_min_dias} días. Desmarca **Respetar Stop Loss y Take Profit** para probar "
+                    f"las salidas por alerta VENTA tras {plazo_min_dias} días."
+                )
 
             res_actual = simular_backtest_estrategia(datos_por_ticker, PARAMS_ACTIVOS, cap_bt, com_bt)
             res_def = simular_backtest_estrategia(datos_por_ticker, PARAMS_ESTRATEGIA_DEFECTO, cap_bt, com_bt)
