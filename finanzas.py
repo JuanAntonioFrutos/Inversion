@@ -636,7 +636,7 @@ with st.sidebar:
         )
         st.session_state.ticker_seleccionado_grafico = catalogo_completo[etiqueta_elegida_sidebar]
 
-    INTERVALO_VELA = st.selectbox("Temporalidad de vela (recomendado 15m, 1h o 1d)", ["15m", "1h", "1d", "5m"], index=0)
+    INTERVALO_VELA = st.selectbox("Temporalidad de vela (recomendado 15m, 1h o 1d)", ["5m","15m", "1h", "1d" ], index=2)
     ESPERA_SEGUNDOS = st.number_input("Frecuencia de revisión (segundos)", min_value=30, max_value=3600, value=300, step=30)
 
     st.divider()
