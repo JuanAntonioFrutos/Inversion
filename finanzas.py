@@ -611,13 +611,24 @@ with st.sidebar:
                 options=activos_en_espera,
                 key="sel_activo_espera"
             )
+            def mover_a_cartera(etiqueta_mover):
+                if etiqueta_mover not in st.session_state.seleccion_activa:
+                    st.session_state.seleccion_activa = st.session_state.seleccion_activa + [etiqueta_mover]
+                    guardar_cartera_en_disco()
+
+            def mover_a_cartera(etiqueta_mover):
+                if etiqueta_mover not in st.session_state.seleccion_activa:
+                    st.session_state.seleccion_activa = st.session_state.seleccion_activa + [etiqueta_mover]
+                    guardar_cartera_en_disco()
+
             c_esp1, c_esp2 = st.columns(2)
             with c_esp1:
-                if st.button("➕ Mover a Cartera", use_container_width=True):
-                    if sel_espera not in st.session_state.seleccion_activa:
-                        st.session_state.seleccion_activa = st.session_state.seleccion_activa + [sel_espera]
-                        guardar_cartera_en_disco()
-                        st.rerun()
+                st.button(
+                    "➕ Mover a Cartera",
+                    use_container_width=True,
+                    on_click=mover_a_cartera,
+                    args=(sel_espera,)
+                )
             with c_esp2:
                 es_personalizado = sel_espera in st.session_state.tickers_personalizados
                 if st.button(
@@ -629,7 +640,6 @@ with st.sidebar:
                     st.session_state.tickers_personalizados.pop(sel_espera, None)
                     guardar_cartera_en_disco()
                     st.rerun()
-                    
 
 
     with st.expander("💾 Exportar / Importar Cartera (.json)"):
