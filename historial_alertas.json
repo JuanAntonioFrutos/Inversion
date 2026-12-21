@@ -1,5 +1,23 @@
 [
   {
+    "fecha": "21/12/2026 13:15",
+    "hora_vela": "2026-12-21 13:30",
+    "icono": "🇩🇪",
+    "ticker": "REP.DE",
+    "nombre": "REP.DE (REPSOL SA - EUR (GY))",
+    "intervalo": "15 MIN",
+    "tipo": "VENTA",
+    "precio": 27.88,
+    "stop_loss": 29.19,
+    "soporte": 26.81,
+    "techo": 27.88,
+    "objetivo": 25.23,
+    "pct_sl": 4.7,
+    "pct_tp": -9.5,
+    "ratio": 2.0,
+    "motivo": "Sobrecompra Techo BB Sup (27.81 €) + RSI 77.1 + Vol +50%"
+  },
+  {
     "fecha": "21/12/2026 10:00",
     "hora_vela": "2026-12-21 10:00",
     "icono": "🇩🇪",
@@ -880,23 +898,5 @@
     "pct_tp": 3.81,
     "ratio": 4.8,
     "motivo": "Sobreventa BB Inf (41460.41 €) + RSI 23.1 + EMA20 (42147.43 €) + Vol +20%"
-  },
-  {
-    "fecha": "18/12/2026 02:30",
-    "hora_vela": "2026-12-18 02:00",
-    "icono": "₿",
-    "ticker": "BTC-EUR",
-    "nombre": "BTC-EUR (Bitcoin EUR)",
-    "intervalo": "1 HORA",
-    "tipo": "COMPRA",
-    "precio": 41607.31,
-    "stop_loss": 41170.27,
-    "soporte": 41377.16,
-    "techo": 43369.99,
-    "objetivo": 43369.99,
-    "pct_sl": -1.05,
-    "pct_tp": 4.24,
-    "ratio": 4.0,
-    "motivo": "Sobreventa BB Inf (41631.87 €) + RSI 40.4 + EMA20 (42296.24 €) + Vol +20%"
   }
 ]
