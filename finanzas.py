@@ -580,7 +580,7 @@ with st.sidebar:
     st.header("⚙️ Cartera y Temporalidad")
 
     catalogo_completo = obtener_catalogo_actual()
-st.session_state.seleccion_activa = [
+    st.session_state.seleccion_activa = [
         etq for etq in st.session_state.seleccion_activa if etq in catalogo_completo
     ]
 
