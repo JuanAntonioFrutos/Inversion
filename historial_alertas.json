@@ -1,5 +1,23 @@
 [
   {
+    "fecha": "21/12/2026 08:30",
+    "hora_vela": "2026-12-21 08:30",
+    "icono": "🇩🇪",
+    "ticker": "BY6.F",
+    "nombre": "BY6.F (BYD CO LTD-H - EUR (GF))",
+    "intervalo": "15 MIN",
+    "tipo": "VENTA",
+    "precio": 6.7,
+    "stop_loss": 6.87,
+    "soporte": 6.49,
+    "techo": 6.71,
+    "objetivo": 6.34,
+    "pct_sl": 2.5,
+    "pct_tp": -5.5,
+    "ratio": 2.2,
+    "motivo": "Sobrecompra Techo BB Sup (6.67 €) + RSI 74.4 + Vol +20%"
+  },
+  {
     "fecha": "20/12/2026 22:00",
     "hora_vela": "2026-12-20 21:45",
     "icono": "₿",
@@ -880,23 +898,5 @@
     "pct_tp": 5.3,
     "ratio": 2.2,
     "motivo": "Ruptura RSI 50 (48.7→53.9) > SMA20 & EMA20 (42841.26 €) + Vol"
-  },
-  {
-    "fecha": "17/12/2026 16:00",
-    "hora_vela": "2026-12-17 00:00",
-    "icono": "🇩🇪",
-    "ticker": "EQQQ.DE",
-    "nombre": "EQQQ.DE (InvescoMI3 NASDAQ100 ETF      R - XETRA)",
-    "intervalo": "1 DÍA",
-    "tipo": "MOMENTUM",
-    "precio": 617.7,
-    "stop_loss": 555.39,
-    "soporte": 558.18,
-    "techo": 624.9,
-    "objetivo": 754.79,
-    "pct_sl": -10.09,
-    "pct_tp": 22.19,
-    "ratio": 2.2,
-    "motivo": "Ruptura RSI 50 (45.0→55.0) > SMA20 & EMA20 (602.37 €) + Vol"
   }
 ]
