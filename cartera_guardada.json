@@ -21,8 +21,7 @@
     "EQQQ.DE (InvescoMI3 NASDAQ100 ETF      R - XETRA)",
     "AUM5.F (AM S&P 500 SWAP ETF EUR ACC - EUR (GF))",
     "IBE1.DE (IBERDROLA SA - EUR (GY))",
-    "SAB.MC (BANCO DE SABADELL - Madrid Stock Exchange CATS)",
-    "BTC-EUR (Bitcoin EUR)"
+    "SAB.MC (BANCO DE SABADELL - Madrid Stock Exchange CATS)"
   ],
   "niveles_manuales": {},
   "parametros_estrategia": {
