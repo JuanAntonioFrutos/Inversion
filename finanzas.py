@@ -658,11 +658,11 @@ with st.sidebar:
         help="Filtra entradas en contra de tendencia."
     )
     incluir_compra_en_lista = st.checkbox(
-        "Incluir alertas Compra (Sobreventa BB + RSI)",
+        "Incluir alertas COMPRAR (Sobreventa BB + RSI)",
         key="param_incluir_compra"
     )
     incluir_momentum_en_lista = st.checkbox(
-        "Incluir alertas Momentum (Cruce RSI)",
+        "Incluir alertas MOMENTUM (Cruce RSI)",
         key="param_incluir_momentum"
     )
 
