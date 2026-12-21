@@ -347,8 +347,14 @@ def evaluar_perfil_parametros(params: dict) -> tuple[str, str, str]:
         return "🔵 Equilibrado (Estándar)", "Sensibilidad similar a la estrategia recomendada por defecto.", "#38bdf8"
 
 
-def simular_backtest_estrategia(datos_dict: dict, params: dict, capital_op: float = 1000.0, comision_total: float = 2.0) -> dict:
-    """Simula el resultado económico respetando los botones de 1ª alerta y uso de SL/TP."""
+def simular_backtest_estrategia(
+    datos_dict: dict,
+    params: dict,
+    capital_op: float = 1000.0,
+    comision_total: float = 2.0,
+    plazo_min_dias: int = 0
+) -> dict:
+    """Simula el resultado económico respetando los botones de 1ª alerta, uso de SL/TP y franja mínima de días."""
     ops = []
     solo_primera = bool(params.get("solo_primera_alerta", True))
     usar_sl_tp = bool(params.get("usar_sl_tp", True))
@@ -367,6 +373,7 @@ def simular_backtest_estrategia(datos_dict: dict, params: dict, capital_op: floa
                     i += 1
                     continue
 
+                fecha_entrada = df.index[i]
                 sl = entrada * (1.0 - sl_pct / 100.0)
                 tp = entrada * (1.0 + tp_pct / 100.0)
                 titulos = capital_op / entrada
@@ -375,6 +382,8 @@ def simular_backtest_estrategia(datos_dict: dict, params: dict, capital_op: floa
                 vela_salida = len(df) - 1
 
                 for j in range(i + 1, len(df)):
+                    dias_abierta = (df.index[j] - fecha_entrada).days
+
                     if usar_sl_tp:
                         low_j = float(df["Low"].iloc[j])
                         high_j = float(df["High"].iloc[j])
@@ -389,18 +398,19 @@ def simular_backtest_estrategia(datos_dict: dict, params: dict, capital_op: floa
                             vela_salida = j
                             break
                     else:
-                        alerta_salida = evaluar_vela(ticker, df, j, params)
-                        if alerta_salida and alerta_salida["tipo"] == "VENTA":
-                            salida = float(alerta_salida["niveles"]["precio"])
-                            motivo_cierre = "Alerta VENTA 🔴"
-                            vela_salida = j
-                            break
+                        if dias_abierta >= plazo_min_dias:
+                            alerta_salida = evaluar_vela(ticker, df, j, params)
+                            if alerta_salida and alerta_salida["tipo"] == "VENTA":
+                                salida = float(alerta_salida["niveles"]["precio"])
+                                motivo_cierre = f"Alerta VENTA 🔴 ({dias_abierta}d)" if plazo_min_dias > 0 else "Alerta VENTA 🔴"
+                                vela_salida = j
+                                break
 
                 pnl_neto = ((salida - entrada) * titulos) - comision_total
                 ops.append({
                     "Activo": ticker,
                     "Señal": alerta["tipo"],
-                    "Fecha Entrada": df.index[i].strftime("%d/%m %H:%M"),
+                    "Fecha Entrada": fecha_entrada.strftime("%d/%m %H:%M"),
                     "Entrada (€)": round(entrada, 2),
                     "Salida (€)": round(salida, 2),
                     "Resultado": motivo_cierre,
@@ -435,7 +445,6 @@ def simular_backtest_estrategia(datos_dict: dict, params: dict, capital_op: floa
         "beneficio_medio": beneficio_medio,
         "detalle": ops
     }
-
 def obtener_catalogo_actual() -> dict:
     return {**CATALOGO_TRADE_REPUBLIC, **st.session_state.tickers_personalizados}
 
@@ -1880,10 +1889,17 @@ def procesar_y_actualizar(enviar_notificaciones_externas: bool):
 
     with placeholders["🔔 Alertas Detectadas"]:
         with st.expander("📈 Simular Rentabilidad de los Parámetros Actuales (Backtest con Comisiones)", expanded=False):
-            c_bt1, c_bt2 = st.columns(2)
+            c_bt1, c_bt2, c_bt3 = st.columns(3)
             cap_bt = float(PARAMS_ACTIVOS["capital_compra"])
             c_bt1.metric("Capital por operación (€)", f"{cap_bt:,.2f} €")
             com_bt = c_bt2.number_input("Comisión ida y vuelta (€)", min_value=0.0, value=2.0, step=0.5, key="bt_comision")
+            plazo_min_dias = c_bt3.selectbox(
+                "Franja temporal mínima (días)",
+                options=[0, 15, 30],
+                format_func=lambda x: "Sin mínimo (1ª VENTA)" if x == 0 else f"Mínimo {x} días",
+                key="bt_plazo_min_dias",
+                help="Ignora las señales de VENTA que lleguen antes de que pasen estos días desde la entrada."
+            )
 
             res_actual = simular_backtest_estrategia(datos_por_ticker, PARAMS_ACTIVOS, cap_bt, com_bt)
             res_def = simular_backtest_estrategia(datos_por_ticker, PARAMS_ESTRATEGIA_DEFECTO, cap_bt, com_bt)
