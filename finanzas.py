@@ -630,11 +630,7 @@ with st.sidebar:
                     guardar_cartera_en_disco()
                     st.rerun()
                     
-        "Activos vigilados (se guarda automáticamente)",
-        options=list(catalogo_completo.keys()),
-        key="seleccion_activa",
-        on_change=guardar_cartera_en_disco
-    )
+
 
     with st.expander("💾 Exportar / Importar Cartera (.json)"):
         st.download_button(
