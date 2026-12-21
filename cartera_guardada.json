@@ -21,25 +21,26 @@
     "EQQQ.DE (InvescoMI3 NASDAQ100 ETF      R - XETRA)",
     "AUM5.F (AM S&P 500 SWAP ETF EUR ACC - EUR (GF))",
     "IBE1.DE (IBERDROLA SA - EUR (GY))",
-    "SAB.MC (BANCO DE SABADELL - Madrid Stock Exchange CATS)"
+    "SAB.MC (BANCO DE SABADELL - Madrid Stock Exchange CATS)",
+    "BTC-EUR (Bitcoin EUR)"
   ],
   "niveles_manuales": {},
   "parametros_estrategia": {
-    "rsi_compra": 20,
-    "rsi_venta": 70,
-    "rsi_momentum": 50,
-    "vol_extra_pct": 50,
-    "ema_periodo": 50,
+    "rsi_compra": 15,
+    "rsi_venta": 55,
+    "rsi_momentum": 40,
+    "vol_extra_pct": -20,
+    "ema_periodo": 20,
     "margen_ema_pct": 0.0,
-    "ratio_objetivo": 2.2,
+    "ratio_objetivo": 1.0,
     "exigir_ema50": false,
     "incluir_momentum": false,
-    "incluir_compra": true,
-    "solo_primera_alerta": true,
+    "incluir_compra": false,
+    "solo_primera_alerta": false,
     "usar_sl_tp": false,
-    "capital_compra": 2000.0,
-    "stop_loss_pct": 4.7,
-    "take_profit_pct": 9.5,
-    "intervalo": "1h"
+    "capital_compra": 50.0,
+    "stop_loss_pct": 0.5,
+    "take_profit_pct": 1.0,
+    "intervalo": "5m"
   }
 }
