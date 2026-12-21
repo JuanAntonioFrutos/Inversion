@@ -34,6 +34,12 @@
     "margen_ema_pct": 3.0,
     "ratio_objetivo": 2.2,
     "exigir_ema50": false,
-    "incluir_momentum": true
+    "incluir_momentum": true,
+    "incluir_compra": true,
+    "solo_primera_alerta": true,
+    "usar_sl_tp": true,
+    "capital_compra": 2000.0,
+    "stop_loss_pct": 4.7,
+    "take_profit_pct": 9.5
   }
 }
