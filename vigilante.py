@@ -43,6 +43,7 @@ PARAMS_DEFECTO = {
     "capital_compra": 1000.0,
     "stop_loss_pct": 2.5,
     "take_profit_pct": 5.5,
+    "intervalo": "1d",
 }
 
 TEMPORALIDADES = [
@@ -328,8 +329,14 @@ def analizar():
     nuevas_alertas = 0
     min_velas = max(55, int(params["ema_periodo"]) + 5)
 
+    intervalo_cfg = str(params.get("intervalo", "1d"))
+    temporalidades_activas = [t for t in TEMPORALIDADES if t[1] == intervalo_cfg]
+    if not temporalidades_activas:
+        temporalidades_activas = [("1 DÍA", "1d", "6mo", 1)]
+    
+    
     for nombre, ticker in pares:
-        for etiqueta, intervalo, periodo, velas_atras in TEMPORALIDADES:
+        for etiqueta, intervalo, periodo, velas_atras in temporalidades_activas:
             try:
                 df = yf.download(ticker, period=periodo, interval=intervalo, progress=False)
                 if df.empty or len(df) < min_velas:
