@@ -1908,12 +1908,6 @@ def procesar_y_actualizar(enviar_notificaciones_externas: bool):
                 f"{res_actual['beneficio_medio']:+,.2f} €"
             )
 
-            m_bt4.metric(
-                "Media por Operación",
-                f"{res_actual['beneficio_medio']:+,.2f} €"
-            )
-
-            # ⬇️ AÑADE AQUÍ LA NUEVA LÍNEA ⬇️
             st.caption(
                 f"📌 **Operaciones aún abiertas (no incluidas en las métricas cerradas):** "
                 f"`{res_actual['abiertas']}` | **P&L latente estimado:** `{res_actual['pnl_abierto']:+,.2f} €`"
@@ -1923,12 +1917,6 @@ def procesar_y_actualizar(enviar_notificaciones_externas: bool):
                 st.dataframe(pd.DataFrame(res_actual["detalle"]), use_container_width=True, hide_index=True)
             else:
                 st.info("No hay operaciones de compra/momentum suficientes en este periodo con los filtros actuales.")
-
-            if res_actual["detalle"]:
-                st.dataframe(pd.DataFrame(res_actual["detalle"]), use_container_width=True, hide_index=True)
-            else:
-                st.info("No hay operaciones de compra/momentum suficientes en este periodo con los filtros actuales.")
-
     if not alertas_filtradas:
         alertas_placeholder.info("Ningún activo cumple las condiciones con los parámetros actuales.")
     else:
