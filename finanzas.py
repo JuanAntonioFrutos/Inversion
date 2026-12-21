@@ -385,9 +385,10 @@ def simular_backtest_estrategia(
                 motivo_cierre = "Abierta (fin periodo)"
                 vela_salida = len(df) - 1
 
-                for j in range(i + 1, len(df)):
+for j in range(i + 1, len(df)):
                     dias_abierta = (df.index[j] - fecha_entrada).days
 
+                    # 1. Red de seguridad: Stop Loss y Take Profit (si el check está activo)
                     if usar_sl_tp:
                         low_j = float(df["Low"].iloc[j])
                         high_j = float(df["High"].iloc[j])
@@ -401,14 +402,15 @@ def simular_backtest_estrategia(
                             motivo_cierre = f"Objetivo TP (+{tp_pct:.1f}%) 🎯"
                             vela_salida = j
                             break
-                    else:
-                        if dias_abierta >= plazo_min_dias:
-                            alerta_salida = evaluar_vela(ticker, df, j, params)
-                            if alerta_salida and alerta_salida["tipo"] == "VENTA":
-                                salida = float(alerta_salida["niveles"]["precio"])
-                                motivo_cierre = f"Alerta VENTA 🔴 ({dias_abierta}d)" if plazo_min_dias > 0 else "Alerta VENTA 🔴"
-                                vela_salida = j
-                                break
+
+                    # 2. Salida híbrida: Alerta de VENTA (siempre activa si ya pasó el plazo mínimo)
+                    if dias_abierta >= plazo_min_dias:
+                        alerta_salida = evaluar_vela(ticker, df, j, params)
+                        if alerta_salida and alerta_salida["tipo"] == "VENTA":
+                            salida = float(alerta_salida["niveles"]["precio"])
+                            motivo_cierre = f"Alerta VENTA 🔴 ({dias_abierta}d)" if plazo_min_dias > 0 else "Alerta VENTA 🔴"
+                            vela_salida = j
+                            break
 
                 pnl_neto = ((salida - entrada) * titulos) - comision_total
                 ops.append({
