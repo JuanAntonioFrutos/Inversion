@@ -586,6 +586,45 @@ with st.sidebar:
     ]
 
     seleccionados_etiquetas = st.multiselect(
+    # --- NUEVA CAJA: BANCO DE ACTIVOS EN ESPERA (no entran en cálculos ni señales) ---
+    activos_en_espera = [
+        etq for etq in st.session_state.tickers_personalizados.keys()
+        if etq not in st.session_state.seleccion_activa
+    ]
+    # También incluimos los del catálogo base que hayas apartado de la cartera activa
+    for etq_cat in CATALOGO_TRADE_REPUBLIC.keys():
+        if etq_cat not in st.session_state.seleccion_activa and etq_cat not in activos_en_espera:
+            activos_en_espera.append(etq_cat)
+
+    with st.expander(f"⏸️ Activos en espera / Banco ({len(activos_en_espera)})", expanded=False):
+        st.caption("Estos activos NO entran en cálculos, backtest ni alertas. Al quitar uno de la cartera superior, aparece aquí automáticamente.")
+        if not activos_en_espera:
+            st.info("No hay activos en espera.")
+        else:
+            sel_espera = st.selectbox(
+                "Selecciona un activo guardado:",
+                options=activos_en_espera,
+                key="sel_activo_espera"
+            )
+            c_esp1, c_esp2 = st.columns(2)
+            with c_esp1:
+                if st.button("➕ Mover a Cartera", use_container_width=True):
+                    if sel_espera not in st.session_state.seleccion_activa:
+                        st.session_state.seleccion_activa = st.session_state.seleccion_activa + [sel_espera]
+                        guardar_cartera_en_disco()
+                        st.rerun()
+            with c_esp2:
+                es_personalizado = sel_espera in st.session_state.tickers_personalizados
+                if st.button(
+                    "🗑️ Borrar def.",
+                    use_container_width=True,
+                    disabled=not es_personalizado,
+                    help="Solo los activos buscados/añadidos por ti se pueden borrar definitivamente del JSON."
+                ):
+                    st.session_state.tickers_personalizados.pop(sel_espera, None)
+                    guardar_cartera_en_disco()
+                    st.rerun()
+                    
         "Activos vigilados (se guarda automáticamente)",
         options=list(catalogo_completo.keys()),
         key="seleccion_activa",
