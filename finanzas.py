@@ -650,13 +650,13 @@ with st.sidebar:
 
     col_p1, col_p2 = st.columns(2)
     with col_p1:
-        rsi_compra_val = st.number_input(
+       rsi_compra_val = st.number_input(
             "RSI Compra (≤)",
             min_value=15,
             max_value=45,
             step=1,
             key="param_rsi_compra",
-            help="Por defecto: 32"
+            help="🔼 Subir: MÁS señales y MÁS riesgo (compra sin sobreventa extrema). 🔽 Bajar: menos señales, más exigente. Por defecto: 32"
         )
         rsi_mom_val = st.number_input(
             "RSI Momentum",
@@ -664,7 +664,7 @@ with st.sidebar:
             max_value=60,
             step=1,
             key="param_rsi_momentum",
-            help="Por defecto: 50"
+            help="🔼 Subir: menos señales y entrada más tardía. 🔽 Bajar: MÁS señales y MÁS riesgo de falso rebote. Por defecto: 50"
         )
         ema_periodo_val = st.number_input(
             "EMA Tendencia",
@@ -672,7 +672,7 @@ with st.sidebar:
             max_value=200,
             step=5,
             key="param_ema_periodo",
-            help="Por defecto: 50 periodos"
+            help="🔼 Subir (ej. 50): tendencia más sólida, menos señales y menos ruido. 🔽 Bajar: MÁS señales y MÁS riesgo por giros rápidos. Por defecto: 50 periodos"
         )
     with col_p2:
         rsi_venta_val = st.number_input(
@@ -681,7 +681,7 @@ with st.sidebar:
             max_value=85,
             step=1,
             key="param_rsi_venta",
-            help="Por defecto: 68"
+            help="🔼 Subir: menos señales de venta, deja correr ganancias pero MÁS riesgo de que se gire. 🔽 Bajar: vende antes (menos riesgo, corta beneficios pronto). Por defecto: 68"
         )
         vol_extra_val = st.number_input(
             "Volumen vs Media (%)",
@@ -689,7 +689,7 @@ with st.sidebar:
             max_value=100,
             step=5,
             key="param_vol_extra_pct",
-            help="Por defecto: +15% sobre la media de 20 velas"
+            help="🔼 Subir: menos señales pero mejor confirmadas (menos riesgo). 🔽 Bajar: MÁS señales y MÁS riesgo de entradas débiles. Por defecto: +15% sobre la media de 20 velas"
         )
         ratio_obj_val = st.number_input(
             "Ratio R/B objetivo",
@@ -698,7 +698,7 @@ with st.sidebar:
             step=0.1,
             format="%.1f",
             key="param_ratio_objetivo",
-            help="Por defecto: 2.2 (1 : 2.2)"
+            help="No cambia el nº de entradas. 🔼 Subir: objetivo más lejano (menos aciertos, más riesgo de volver a entrada/SL). 🔽 Bajar: se alcanza antes con menos ganancia. Por defecto: 2.2 (1 : 2.2)"
         )
 
     margen_ema_val = st.slider(
@@ -708,9 +708,8 @@ with st.sidebar:
         step=0.1,
         format="%.1f%%",
         key="param_margen_ema_pct",
-        help="Permite señal de compra si el precio toca la EMA hasta un 0.5% por debajo."
-    )
-
+        help="🔼 Subir: MÁS señales y MÁS riesgo de comprar alejado de la media (más caro). 🔽 Bajar: menos señales, exige apoyo casi exacto en la EMA. Por defecto: 0.5% por debajo."
+    ) 
     st.divider()
     st.subheader("🛡️ Gestión de Riesgo (Web y Telegram)")
     solo_primera_val = st.checkbox(
