@@ -141,6 +141,7 @@ PARAMS_ESTRATEGIA_DEFECTO = {
     "capital_compra": 1000.0,
     "stop_loss_pct": 2.5,
     "take_profit_pct": 5.5,
+    "intervalo": "1d",
 }
 
 # Catálogo base de activos populares en Trade Republic (EUR)
@@ -235,6 +236,7 @@ def obtener_parametros_actuales() -> dict:
         "capital_compra": float(st.session_state.get("param_capital_compra", 1000.0)),
         "stop_loss_pct": float(st.session_state.get("param_sl_pct", 2.5)),
         "take_profit_pct": float(st.session_state.get("param_tp_pct", 5.5)),
+        "intervalo": str(st.session_state.get("param_intervalo", PARAMS_ESTRATEGIA_DEFECTO["intervalo"])),
     }
 
 
@@ -289,6 +291,7 @@ def restablecer_parametros_defecto():
     st.session_state.param_capital_compra = PARAMS_ESTRATEGIA_DEFECTO["capital_compra"]
     st.session_state.param_sl_pct = PARAMS_ESTRATEGIA_DEFECTO["stop_loss_pct"]
     st.session_state.param_tp_pct = PARAMS_ESTRATEGIA_DEFECTO["take_profit_pct"]
+    st.session_state.param_intervalo = PARAMS_ESTRATEGIA_DEFECTO["intervalo"]
 
 
 # ==========================================
@@ -315,6 +318,7 @@ if "cartera_cargada" not in st.session_state:
     st.session_state.param_capital_compra = float(params_init["capital_compra"])
     st.session_state.param_sl_pct = float(params_init["stop_loss_pct"])
     st.session_state.param_tp_pct = float(params_init["take_profit_pct"])
+    st.session_state.param_intervalo = str(params_init.get("intervalo", "1d"))
     st.session_state.cartera_cargada = True
 
 if "telegram_enviados_ids" not in st.session_state:
@@ -636,7 +640,12 @@ with st.sidebar:
         )
         st.session_state.ticker_seleccionado_grafico = catalogo_completo[etiqueta_elegida_sidebar]
 
-    INTERVALO_VELA = st.selectbox("Temporalidad de vela (recomendado 15m, 1h o 1d)", ["5m","15m", "1h", "1d" ], index=2)
+    INTERVALO_VELA = st.selectbox(
+        "Temporalidad de vela (recomendado 1d)",
+        ["5m", "15m", "1h", "1d"],
+        key="param_intervalo",
+        help="Al pulsar 'Guardar al Bot', vigilante.py usará esta misma temporalidad."
+    )
     ESPERA_SEGUNDOS = st.number_input("Frecuencia de revisión (segundos)", min_value=30, max_value=3600, value=300, step=30)
 
     st.divider()
@@ -1907,8 +1916,8 @@ def procesar_y_actualizar(enviar_notificaciones_externas: bool):
                     f"las salidas por alerta VENTA tras {plazo_min_dias} días."
                 )
 
-            res_actual = simular_backtest_estrategia(datos_por_ticker, PARAMS_ACTIVOS, cap_bt, com_bt)
-            res_def = simular_backtest_estrategia(datos_por_ticker, PARAMS_ESTRATEGIA_DEFECTO, cap_bt, com_bt)
+            res_actual = simular_backtest_estrategia(datos_por_ticker, PARAMS_ACTIVOS, cap_bt, com_bt, plazo_min_dias)
+            res_def = simular_backtest_estrategia(datos_por_ticker, PARAMS_ESTRATEGIA_DEFECTO, cap_bt, com_bt, plazo_min_dias)
 
             m_bt1, m_bt2, m_bt3, m_bt4 = st.columns(4)
             m_bt1.metric(
