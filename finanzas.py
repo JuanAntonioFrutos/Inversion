@@ -650,7 +650,7 @@ with st.sidebar:
 
     col_p1, col_p2 = st.columns(2)
     with col_p1:
-       rsi_compra_val = st.number_input(
+        rsi_compra_val = st.number_input(
             "RSI Compra (≤)",
             min_value=15,
             max_value=45,
