@@ -580,12 +580,17 @@ with st.sidebar:
     st.header("⚙️ Cartera y Temporalidad")
 
     catalogo_completo = obtener_catalogo_actual()
-
-    st.session_state.seleccion_activa = [
+st.session_state.seleccion_activa = [
         etq for etq in st.session_state.seleccion_activa if etq in catalogo_completo
     ]
 
     seleccionados_etiquetas = st.multiselect(
+        "Activos vigilados (se guarda automáticamente)",
+        options=list(catalogo_completo.keys()),
+        key="seleccion_activa",
+        on_change=guardar_cartera_en_disco
+    )
+
     # --- NUEVA CAJA: BANCO DE ACTIVOS EN ESPERA (no entran en cálculos ni señales) ---
     activos_en_espera = [
         etq for etq in st.session_state.tickers_personalizados.keys()
