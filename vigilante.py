@@ -307,7 +307,7 @@ def analizar():
     if isinstance(datos, dict):
         params.update(datos.get("parametros_estrategia", {}))
         lista_cruda.extend(datos.get("seleccion_activa", []))
-        pers = datos.get("tickers_personalizados", {})
+       # pers = datos.get("tickers_personalizados", {})
         if isinstance(pers, dict):
             lista_cruda.extend(pers.keys())
         elif isinstance(pers, list):
