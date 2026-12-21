@@ -385,7 +385,7 @@ def simular_backtest_estrategia(
                 motivo_cierre = "Abierta (fin periodo)"
                 vela_salida = len(df) - 1
 
-for j in range(i + 1, len(df)):
+                for j in range(i + 1, len(df)):
                     dias_abierta = (df.index[j] - fecha_entrada).days
 
                     # 1. Red de seguridad: Stop Loss y Take Profit (si el check está activo)
