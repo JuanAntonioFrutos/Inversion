@@ -419,6 +419,7 @@ def simular_backtest_estrategia(datos_dict: dict, params: dict, capital_op: floa
     ganadoras = sum(1 for o in ops_cerradas if o["P&L Neto (€)"] > 0)
     pnl_total = sum(o["P&L Neto (€)"] for o in ops_cerradas)
     pnl_abierto = sum(o["P&L Neto (€)"] for o in ops_abiertas)
+    capital_paralizado = len(ops_abiertas) * capital_op
 
     win_rate = (ganadoras / total_ops * 100) if total_ops > 0 else 0.0
     beneficio_medio = (pnl_total / total_ops) if total_ops > 0 else 0.0
@@ -426,6 +427,7 @@ def simular_backtest_estrategia(datos_dict: dict, params: dict, capital_op: floa
     return {
         "total_ops": total_ops,
         "abiertas": len(ops_abiertas),
+        "capital_paralizado": capital_paralizado,
         "ganadoras": ganadoras,
         "win_rate": win_rate,
         "pnl_total": pnl_total,
@@ -1908,9 +1910,16 @@ def procesar_y_actualizar(enviar_notificaciones_externas: bool):
                 f"{res_actual['beneficio_medio']:+,.2f} €"
             )
 
-            st.caption(
-                f"📌 **Operaciones aún abiertas (no incluidas en las métricas cerradas):** "
-                f"`{res_actual['abiertas']}` | **P&L latente estimado:** `{res_actual['pnl_abierto']:+,.2f} €`"
+            st.markdown(
+                f"""
+                <div style="font-size: 16px; background-color: #1e2129; border-left: 4px solid #38bdf8;
+                            padding: 10px 14px; border-radius: 6px; margin: 10px 0; color: #f0f2f6;">
+                    📌 <b>Operaciones abiertas:</b> {res_actual['abiertas']} &nbsp;|&nbsp;
+                    💼 <b>Capital paralizado:</b> {res_actual['capital_paralizado']:,.2f} € &nbsp;|&nbsp;
+                    📊 <b>P&amp;L latente estimado:</b> {res_actual['pnl_abierto']:+,.2f} €
+                </div>
+                """,
+                unsafe_allow_html=True
             )
 
             if res_actual["detalle"]:
