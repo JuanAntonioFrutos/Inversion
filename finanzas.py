@@ -412,17 +412,24 @@ def simular_backtest_estrategia(datos_dict: dict, params: dict, capital_op: floa
             else:
                 i += 1
 
-    total_ops = len(ops)
-    ganadoras = sum(1 for o in ops if o["P&L Neto (€)"] > 0)
-    pnl_total = sum(o["P&L Neto (€)"] for o in ops)
+    ops_cerradas = [o for o in ops if o["Resultado"] != "Abierta (fin periodo)"]
+    ops_abiertas = [o for o in ops if o["Resultado"] == "Abierta (fin periodo)"]
+
+    total_ops = len(ops_cerradas)
+    ganadoras = sum(1 for o in ops_cerradas if o["P&L Neto (€)"] > 0)
+    pnl_total = sum(o["P&L Neto (€)"] for o in ops_cerradas)
+    pnl_abierto = sum(o["P&L Neto (€)"] for o in ops_abiertas)
+
     win_rate = (ganadoras / total_ops * 100) if total_ops > 0 else 0.0
     beneficio_medio = (pnl_total / total_ops) if total_ops > 0 else 0.0
 
     return {
         "total_ops": total_ops,
+        "abiertas": len(ops_abiertas),
         "ganadoras": ganadoras,
         "win_rate": win_rate,
         "pnl_total": pnl_total,
+        "pnl_abierto": pnl_abierto,
         "beneficio_medio": beneficio_medio,
         "detalle": ops
     }
