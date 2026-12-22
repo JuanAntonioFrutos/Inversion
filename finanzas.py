@@ -1656,6 +1656,7 @@ with tab_principal:
     with placeholders["📊 Resumen Técnico"]:
         st.subheader("📊 Resumen Técnico (Pincha en una fila para ver su gráfica)")
         tabla_placeholder = st.empty()
+        avisos_tabla_placeholder = st.empty()
 
 # ------------------------------------------
 # PESTAÑA 2: GRÁFICAS INDEPENDIENTES SINCRONIZADAS (MÓVIL / PC)
@@ -1839,6 +1840,7 @@ with tab_calculadora:
 # PROCESAMIENTO DE DATOS Y ACTUALIZACIÓN
 # ==========================================
 def procesar_y_actualizar(enviar_notificaciones_externas: bool):
+    avisos_datos = []
     mapa_ticker_a_nombre = {v: k for k, v in catalogo_completo.items()}
     resumen_mercado = []
     datos_por_ticker = {}
@@ -1853,10 +1855,10 @@ def procesar_y_actualizar(enviar_notificaciones_externas: bool):
                 datos.columns = datos.columns.get_level_values(0)
 
             if datos.empty:
-                st.warning(f"⚠️ Sin datos en Yahoo Finance para {ticker}")
+                avisos_datos.append(f"⚠️ Sin datos en Yahoo Finance para **{ticker}**")
                 continue
             if len(datos) < min_velas:
-                st.warning(f"⚠️ {ticker} solo tiene {len(datos)} velas (hacen falta {min_velas} para la EMA).")
+                avisos_datos.append(f"⚠️ **{ticker}** solo tiene {len(datos)} velas (hacen falta {min_velas} para la EMA).")
                 continue
 
             df_ind = calcular_indicadores(datos, PARAMS_ACTIVOS)
@@ -2073,6 +2075,11 @@ def procesar_y_actualizar(enviar_notificaciones_externas: bool):
                 if st.session_state.ticker_seleccionado_grafico != ticker_clicado:
                     st.session_state.ticker_seleccionado_grafico = ticker_clicado
                     st.rerun()
+
+    if avisos_datos:
+        avisos_tabla_placeholder.warning("\n\n".join(avisos_datos))
+    else:
+        avisos_tabla_placeholder.empty()
 
     ticker_actual = st.session_state.ticker_seleccionado_grafico
     if ticker_actual in datos_por_ticker:
