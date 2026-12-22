@@ -1,5 +1,23 @@
 [
   {
+    "fecha": "22/12/2026 09:15",
+    "hora_vela": "2026-12-22 09:45",
+    "icono": "🇪🇸",
+    "ticker": "SAB.MC",
+    "nombre": "SAB.MC (BANCO DE SABADELL - Madrid Stock Exchange CATS)",
+    "intervalo": "15 MIN",
+    "tipo": "VENTA",
+    "precio": 3.42,
+    "stop_loss": 3.44,
+    "soporte": 3.35,
+    "techo": 3.42,
+    "objetivo": 3.39,
+    "pct_sl": 0.5,
+    "pct_tp": -1.0,
+    "ratio": 2.0,
+    "motivo": "Sobrecompra Techo BB Sup (3.42 €) + RSI 78.3 + Vol -20%"
+  },
+  {
     "fecha": "22/12/2026 09:00",
     "hora_vela": "2026-12-22 09:30",
     "icono": "🇪🇸",
@@ -880,23 +898,5 @@
     "pct_tp": 1.76,
     "ratio": 2.2,
     "motivo": "Sobreventa BB Inf (41322.05 €) + RSI 32.0 + EMA20 (41586.75 €) + Vol +20%"
-  },
-  {
-    "fecha": "18/12/2026 10:15",
-    "hora_vela": "2026-12-18 10:00",
-    "icono": "🇪🇸",
-    "ticker": "SAB.MC",
-    "nombre": "SAB.MC (BANCO DE SABADELL - Madrid Stock Exchange CATS)",
-    "intervalo": "1 HORA",
-    "tipo": "MOMENTUM",
-    "precio": 3.33,
-    "stop_loss": 3.22,
-    "soporte": 3.24,
-    "techo": 3.34,
-    "objetivo": 3.57,
-    "pct_sl": -3.25,
-    "pct_tp": 7.15,
-    "ratio": 2.2,
-    "motivo": "Ruptura RSI 50 (49.6→55.0) > SMA20 & EMA20 (3.31 €) + Vol"
   }
 ]
