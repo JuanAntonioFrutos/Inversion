@@ -2063,10 +2063,11 @@ def procesar_y_actualizar(enviar_notificaciones_externas: bool):
         filas_seleccionadas = evento_tabla.selection.rows
         if filas_seleccionadas:
             indice_fila = filas_seleccionadas[0]
-            ticker_clicado = df_resumen.iloc[indice_fila]["Ticker"]
-            if st.session_state.ticker_seleccionado_grafico != ticker_clicado:
-                st.session_state.ticker_seleccionado_grafico = ticker_clicado
-                st.rerun()
+            if 0 <= indice_fila < len(df_resumen):
+                ticker_clicado = df_resumen.iloc[indice_fila]["Ticker"]
+                if st.session_state.ticker_seleccionado_grafico != ticker_clicado:
+                    st.session_state.ticker_seleccionado_grafico = ticker_clicado
+                    st.rerun()
 
     ticker_actual = st.session_state.ticker_seleccionado_grafico
     if ticker_actual in datos_por_ticker:
