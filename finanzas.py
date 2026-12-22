@@ -1853,10 +1853,10 @@ def procesar_y_actualizar(enviar_notificaciones_externas: bool):
                 
             nombre_mostrar = mapa_ticker_a_nombre.get(ticker, ticker)
             if datos.empty:
-                avisos_datos.append(f" Sin datos en Yahoo Finance para **{nombre_mostrar}**")
+                avisos_datos.append(f"⚠️ Sin datos en Yahoo Finance para **{nombre_mostrar}**")
                 continue
             if len(datos) < min_velas:
-                avisos_datos.append(f" **{nombre_mostrar}** solo tiene {len(datos)} velas (hacen falta {min_velas} para la EMA).")
+                avisos_datos.append(f"⚠️ **{nombre_mostrar}** solo tiene {len(datos)} velas (hacen falta {min_velas} para la EMA).")
                 continue
 
             df_ind = calcular_indicadores(datos, PARAMS_ACTIVOS)
