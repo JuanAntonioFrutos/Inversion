@@ -1852,7 +1852,11 @@ def procesar_y_actualizar(enviar_notificaciones_externas: bool):
             if isinstance(datos.columns, pd.MultiIndex):
                 datos.columns = datos.columns.get_level_values(0)
 
-            if datos.empty or len(datos) < min_velas:
+            if datos.empty:
+                st.warning(f"⚠️ Sin datos en Yahoo Finance para {ticker}")
+                continue
+            if len(datos) < min_velas:
+                st.warning(f"⚠️ {ticker} solo tiene {len(datos)} velas (hacen falta {min_velas} para la EMA).")
                 continue
 
             df_ind = calcular_indicadores(datos, PARAMS_ACTIVOS)
