@@ -1,6 +1,24 @@
 [
   {
     "fecha": "22/12/2026 09:00",
+    "hora_vela": "2026-12-22 09:30",
+    "icono": "🇪🇸",
+    "ticker": "SAB.MC",
+    "nombre": "SAB.MC (BANCO DE SABADELL - Madrid Stock Exchange CATS)",
+    "intervalo": "15 MIN",
+    "tipo": "VENTA",
+    "precio": 3.42,
+    "stop_loss": 3.43,
+    "soporte": 3.35,
+    "techo": 3.42,
+    "objetivo": 3.38,
+    "pct_sl": 0.5,
+    "pct_tp": -1.0,
+    "ratio": 2.0,
+    "motivo": "Sobrecompra Techo BB Sup (3.41 €) + RSI 76.6 + Vol -20%"
+  },
+  {
+    "fecha": "22/12/2026 09:00",
     "hora_vela": "2026-12-22 09:00",
     "icono": "🇩🇪",
     "ticker": "IBE1.DE",
@@ -880,23 +898,5 @@
     "pct_tp": 7.15,
     "ratio": 2.2,
     "motivo": "Ruptura RSI 50 (49.6→55.0) > SMA20 & EMA20 (3.31 €) + Vol"
-  },
-  {
-    "fecha": "18/12/2026 10:15",
-    "hora_vela": "2026-12-18 10:00",
-    "icono": "₿",
-    "ticker": "BTC-EUR",
-    "nombre": "BTC-EUR (Bitcoin EUR)",
-    "intervalo": "15 MIN",
-    "tipo": "COMPRA",
-    "precio": 41301.24,
-    "stop_loss": 41016.58,
-    "soporte": 41222.69,
-    "techo": 41919.01,
-    "objetivo": 42028.14,
-    "pct_sl": -0.69,
-    "pct_tp": 1.76,
-    "ratio": 2.2,
-    "motivo": "Sobreventa BB Inf (41363.93 €) + RSI 33.0 + EMA20 (41620.42 €) + Vol +20%"
   }
 ]
