@@ -1,5 +1,23 @@
 [
   {
+    "fecha": "22/12/2026 09:00",
+    "hora_vela": "2026-12-22 09:30",
+    "icono": "🇩🇪",
+    "ticker": "IBE1.DE",
+    "nombre": "IBE1.DE (IBERDROLA SA - EUR (GY))",
+    "intervalo": "15 MIN",
+    "tipo": "VENTA",
+    "precio": 23.66,
+    "stop_loss": 23.78,
+    "soporte": 23.3,
+    "techo": 23.66,
+    "objetivo": 23.42,
+    "pct_sl": 0.5,
+    "pct_tp": -1.0,
+    "ratio": 2.0,
+    "motivo": "Sobrecompra Techo BB Sup (23.62 €) + RSI 66.9 + Vol -20%"
+  },
+  {
     "fecha": "22/12/2026 08:45",
     "hora_vela": "2026-12-22 09:00",
     "icono": "🇪🇸",
@@ -880,23 +898,5 @@
     "pct_tp": 1.76,
     "ratio": 2.2,
     "motivo": "Sobreventa BB Inf (41414.37 €) + RSI 35.3 + EMA20 (41654.02 €) + Vol +20%"
-  },
-  {
-    "fecha": "18/12/2026 09:45",
-    "hora_vela": "2026-12-17 00:00",
-    "icono": "🇩🇪",
-    "ticker": "ICGA.F",
-    "nombre": "ICGA.F (ISHARES MSCI CHINA USD ACC - EUR (GF))",
-    "intervalo": "1 DÍA",
-    "tipo": "MOMENTUM",
-    "precio": 4.52,
-    "stop_loss": 4.22,
-    "soporte": 4.24,
-    "techo": 4.54,
-    "objetivo": 5.18,
-    "pct_sl": -6.67,
-    "pct_tp": 14.68,
-    "ratio": 2.2,
-    "motivo": "Ruptura RSI 50 (47.5→52.8) > SMA20 & EMA20 (4.47 €) + Vol"
   }
 ]
