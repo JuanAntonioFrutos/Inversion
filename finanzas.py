@@ -1855,10 +1855,10 @@ def procesar_y_actualizar(enviar_notificaciones_externas: bool):
                 datos.columns = datos.columns.get_level_values(0)
 
             if datos.empty:
-                avisos_datos.append(f"⚠️ Sin datos en Yahoo Finance para **{ticker}**")
+                avisos_datos.append(f"⚠️ Sin datos en Yahoo Finance para **{nombre_mostrar}**")
                 continue
             if len(datos) < min_velas:
-                avisos_datos.append(f"⚠️ **{ticker}** solo tiene {len(datos)} velas (hacen falta {min_velas} para la EMA).")
+                avisos_datos.append(f"⚠️ **{nombre_mostrar}** solo tiene {len(datos)} velas (hacen falta {min_velas} para la EMA).")
                 continue
 
             df_ind = calcular_indicadores(datos, PARAMS_ACTIVOS)
@@ -2077,7 +2077,9 @@ def procesar_y_actualizar(enviar_notificaciones_externas: bool):
                     st.rerun()
 
     if avisos_datos:
-        avisos_tabla_placeholder.warning("\n\n".join(avisos_datos))
+        avisos_tabla_placeholder.warning(
+            "**Activos omitidos de la tabla:**\n\n" + "\n\n".join(avisos_datos)
+        )
     else:
         avisos_tabla_placeholder.empty()
 
