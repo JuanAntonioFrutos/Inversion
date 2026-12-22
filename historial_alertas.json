@@ -1,5 +1,23 @@
 [
   {
+    "fecha": "22/12/2026 08:45",
+    "hora_vela": "2026-12-22 09:15",
+    "icono": "🇪🇸",
+    "ticker": "SAB.MC",
+    "nombre": "SAB.MC (BANCO DE SABADELL - Madrid Stock Exchange CATS)",
+    "intervalo": "15 MIN",
+    "tipo": "VENTA",
+    "precio": 3.42,
+    "stop_loss": 3.44,
+    "soporte": 3.35,
+    "techo": 3.42,
+    "objetivo": 3.38,
+    "pct_sl": 0.5,
+    "pct_tp": -1.0,
+    "ratio": 2.0,
+    "motivo": "Sobrecompra Techo BB Sup (3.40 €) + RSI 78.5 + Vol -20%"
+  },
+  {
     "fecha": "22/12/2026 08:30",
     "hora_vela": "2026-12-22 09:00",
     "icono": "🇪🇸",
@@ -880,23 +898,5 @@
     "pct_tp": 2.53,
     "ratio": 3.2,
     "motivo": "Sobreventa BB Inf (6.50 €) + RSI 33.4 + EMA20 (6.60 €) + Vol +20%"
-  },
-  {
-    "fecha": "18/12/2026 09:30",
-    "hora_vela": "2026-12-18 10:00",
-    "icono": "🇪🇸",
-    "ticker": "SAB.MC",
-    "nombre": "SAB.MC (BANCO DE SABADELL - Madrid Stock Exchange CATS)",
-    "intervalo": "15 MIN",
-    "tipo": "VENTA",
-    "precio": 3.32,
-    "stop_loss": 3.34,
-    "soporte": 3.27,
-    "techo": 3.32,
-    "objetivo": 3.26,
-    "pct_sl": 0.59,
-    "pct_tp": -1.76,
-    "ratio": 2.2,
-    "motivo": "Sobrecompra Techo BB Sup (3.32 €) + RSI 62.2 + Vol +20%"
   }
 ]
