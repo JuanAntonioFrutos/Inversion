@@ -1,6 +1,24 @@
 [
   {
     "fecha": "22/12/2026 09:00",
+    "hora_vela": "2026-12-22 09:00",
+    "icono": "🇩🇪",
+    "ticker": "IBE1.DE",
+    "nombre": "IBE1.DE (IBERDROLA SA - EUR (GY))",
+    "intervalo": "1 HORA",
+    "tipo": "VENTA",
+    "precio": 23.66,
+    "stop_loss": 23.78,
+    "soporte": 23.25,
+    "techo": 23.66,
+    "objetivo": 23.42,
+    "pct_sl": 0.5,
+    "pct_tp": -1.0,
+    "ratio": 2.0,
+    "motivo": "Sobrecompra Techo BB Sup (23.61 €) + RSI 68.1 + Vol -20%"
+  },
+  {
+    "fecha": "22/12/2026 09:00",
     "hora_vela": "2026-12-22 09:30",
     "icono": "🇩🇪",
     "ticker": "IBE1.DE",
@@ -880,23 +898,5 @@
     "pct_tp": 1.76,
     "ratio": 2.2,
     "motivo": "Sobreventa BB Inf (41363.93 €) + RSI 33.0 + EMA20 (41620.42 €) + Vol +20%"
-  },
-  {
-    "fecha": "18/12/2026 10:00",
-    "hora_vela": "2026-12-18 09:45",
-    "icono": "₿",
-    "ticker": "BTC-EUR",
-    "nombre": "BTC-EUR (Bitcoin EUR)",
-    "intervalo": "15 MIN",
-    "tipo": "COMPRA",
-    "precio": 41380.01,
-    "stop_loss": 41119.88,
-    "soporte": 41326.51,
-    "techo": 41919.01,
-    "objetivo": 42108.3,
-    "pct_sl": -0.63,
-    "pct_tp": 1.76,
-    "ratio": 2.2,
-    "motivo": "Sobreventa BB Inf (41414.37 €) + RSI 35.3 + EMA20 (41654.02 €) + Vol +20%"
   }
 ]
