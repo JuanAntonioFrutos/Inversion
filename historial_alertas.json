@@ -1,6 +1,24 @@
 [
   {
     "fecha": "22/12/2026 08:45",
+    "hora_vela": "2026-12-22 09:00",
+    "icono": "🇪🇸",
+    "ticker": "SAB.MC",
+    "nombre": "SAB.MC (BANCO DE SABADELL - Madrid Stock Exchange CATS)",
+    "intervalo": "1 HORA",
+    "tipo": "VENTA",
+    "precio": 3.42,
+    "stop_loss": 3.43,
+    "soporte": 3.28,
+    "techo": 3.42,
+    "objetivo": 3.38,
+    "pct_sl": 0.5,
+    "pct_tp": -1.0,
+    "ratio": 2.0,
+    "motivo": "Sobrecompra Techo BB Sup (3.41 €) + RSI 72.9 + Vol -20%"
+  },
+  {
+    "fecha": "22/12/2026 08:45",
     "hora_vela": "2026-12-22 09:15",
     "icono": "🇪🇸",
     "ticker": "SAB.MC",
@@ -880,23 +898,5 @@
     "pct_tp": 14.68,
     "ratio": 2.2,
     "motivo": "Ruptura RSI 50 (47.5→52.8) > SMA20 & EMA20 (4.47 €) + Vol"
-  },
-  {
-    "fecha": "18/12/2026 09:45",
-    "hora_vela": "2026-12-18 10:00",
-    "icono": "🇩🇪",
-    "ticker": "BY6.F",
-    "nombre": "BY6.F (BYD CO LTD-H - EUR (GF))",
-    "intervalo": "1 HORA",
-    "tipo": "COMPRA",
-    "precio": 6.49,
-    "stop_loss": 6.45,
-    "soporte": 6.49,
-    "techo": 6.65,
-    "objetivo": 6.65,
-    "pct_sl": -0.5,
-    "pct_tp": 2.53,
-    "ratio": 3.2,
-    "motivo": "Sobreventa BB Inf (6.50 €) + RSI 33.4 + EMA20 (6.60 €) + Vol +20%"
   }
 ]
