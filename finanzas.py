@@ -1839,6 +1839,7 @@ with tab_calculadora:
 # PROCESAMIENTO DE DATOS Y ACTUALIZACIÓN
 # ==========================================
 def procesar_y_actualizar(enviar_notificaciones_externas: bool):
+    mapa_ticker_a_nombre = {v: k for k, v in catalogo_completo.items()}
     resumen_mercado = []
     datos_por_ticker = {}
     alertas_detectadas_sesion = []
@@ -1861,7 +1862,7 @@ def procesar_y_actualizar(enviar_notificaciones_externas: bool):
 
             col_ema_nombre = f"EMA {PARAMS_ACTIVOS['ema_periodo']}"
             resumen_mercado.append({
-                "Activo": f"{obtener_icono_activo(ticker)} {ticker}",
+                "Activo": mapa_ticker_a_nombre.get(ticker, f"{obtener_icono_activo(ticker)} {ticker}"),
                 "Ticker": ticker,
                 "Precio (€)": round(float(ultima["Close"]), 2),
                 col_ema_nombre: round(float(ultima["EMA_Tendencia"]), 2),
