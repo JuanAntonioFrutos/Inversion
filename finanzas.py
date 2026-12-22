@@ -1853,7 +1853,8 @@ def procesar_y_actualizar(enviar_notificaciones_externas: bool):
             datos = yf.download(ticker, period=periodo, interval=INTERVALO_VELA, progress=False)
             if isinstance(datos.columns, pd.MultiIndex):
                 datos.columns = datos.columns.get_level_values(0)
-
+                
+            nombre_mostrar = mapa_ticker_a_nombre.get(ticker, ticker)
             if datos.empty:
                 avisos_datos.append(f"⚠️ Sin datos en Yahoo Finance para **{nombre_mostrar}**")
                 continue
